@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - "v*"
+  # Dispatching on a branch is a dry run: it waits for the gate and builds.
+  # Only tag refs publish.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,14 +16,84 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  lint:
-    uses: ./.github/workflows/lint.yml
+  gate:
+    # Lint and Tests already ran when this commit was pushed to main. Wait for
+    # those runs instead of repeating the whole matrix on the tag.
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for Lint and Tests on this commit
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const headSha = context.sha;
+            const required = ["Lint", "Tests"];
+            const timeoutMs = 60 * 60 * 1000;
+            const pollMs = 30 * 1000;
+            const startedAt = Date.now();
 
-  tests:
-    uses: ./.github/workflows/test.yml
+            while (Date.now() - startedAt < timeoutMs) {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
+                owner,
+                repo,
+                event: "push",
+                head_sha: headSha,
+                per_page: 100,
+              });
+
+              const latestByName = new Map();
+              for (const run of runs) {
+                if (!required.includes(run.name)) {
+                  continue;
+                }
+
+                const current = latestByName.get(run.name);
+                if (!current || new Date(run.created_at) > new Date(current.created_at)) {
+                  latestByName.set(run.name, run);
+                }
+              }
+
+              const missing = required.filter((name) => !latestByName.has(name));
+              const pending = Array.from(latestByName.values()).filter(
+                (run) => run.status !== "completed",
+              );
+
+              if (missing.length === 0 && pending.length === 0) {
+                const failed = Array.from(latestByName.values()).filter(
+                  (run) => run.conclusion !== "success",
+                );
+
+                for (const run of latestByName.values()) {
+                  core.info(`${run.name}: ${run.conclusion} (${run.html_url})`);
+                }
+
+                if (failed.length > 0) {
+                  core.setFailed(
+                    `Required workflows did not all succeed for ${headSha}: ${failed
+                      .map((run) => `${run.name}=${run.conclusion}`)
+                      .join(", ")}. Re-run their failed jobs, then re-run this workflow.`,
+                  );
+                }
+                return;
+              }
+
+              core.info(
+                `Waiting for workflows on ${headSha}. Missing: ${missing.join(", ") || "none"}. Pending: ${pending
+                  .map((run) => run.name)
+                  .join(", ") || "none"}.`,
+              );
+              await new Promise((resolve) => setTimeout(resolve, pollMs));
+            }
+
+            core.setFailed(
+              `Timed out waiting for Lint and Tests on ${headSha}. Release only commits pushed to main; re-run this workflow once their runs have finished.`,
+            );
 
   build:
-    needs: [lint, tests]
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout tagged commit
@@ -37,6 +110,7 @@ jobs:
         run: uv sync --locked
 
       - name: Check release version
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
@@ -66,6 +140,7 @@ jobs:
 
   publish:
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment:
       name: pypi

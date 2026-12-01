@@ -230,7 +230,10 @@ link: `([#123](https://github.com/confusius-tools/voxeldata/pull/123))`.
   do not release from an unmerged feature branch.
 - Update `project.version` and `uv.lock`, then tag the tested `main` commit with
   matching `vVERSION`. `.github/workflows/publish.yml` gates PyPI Trusted Publishing
-  on lint, the OS/Python test matrix, docs, build, and the `pypi` environment approval.
+  on the Lint and Tests runs made when that commit was pushed to `main` (it waits
+  for them rather than repeating the matrix), then docs, build, and the `pypi`
+  environment approval. Push `main` before the tag; if a job was cancelled, re-run
+  it and then the publish run. Dispatching the workflow on a branch is a dry run.
 - Never move published tags or replace published artifacts.
 
 Keep publishing setup out of the README; inspect the workflow rather than
