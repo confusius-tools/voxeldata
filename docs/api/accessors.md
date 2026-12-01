@@ -40,7 +40,7 @@ an array without changing its dimension order.
 `.vd.get_relative_affine(other, via=...)` returns the relative matrix through a
 shared named frame; it does not transform the array. Read frames with
 `.vd.affines[name]`; update them through `set_affine` and `remove_affine`. The
-returned frame dictionary is a shallow copy, not a mutation interface. The actual
+returned frame dictionary is a copy, not a mutation interface. The actual
 index and advanced selection state remain accessible through `.vd.index`.
 
 Geometry operations require a voxel-to-world index; `set_voxel_to_world`

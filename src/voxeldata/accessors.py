@@ -352,12 +352,14 @@ class VoxelDataAccessor:
         Returns
         -------
         dict[str, numpy.ndarray]
-            Shallow dictionary copy of named frames mapping the current world
-            frame to each named frame. Use `set_affine` and `remove_affine` to
-            update the index; assigning or deleting dictionary entries only
-            changes this copy. Matrix arrays are shared with the index.
+            Copy of the named frames mapping the current world frame to each
+            named frame. Use `set_affine` and `remove_affine` to update the index;
+            changing the returned dictionary or its matrices has no effect on it.
         """
-        return dict(_require_index(self._obj).named_affines)
+        return {
+            name: affine.copy()
+            for name, affine in _require_index(self._obj).named_affines.items()
+        }
 
     def set_affine(
         self,

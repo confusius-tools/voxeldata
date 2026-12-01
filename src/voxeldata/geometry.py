@@ -149,7 +149,8 @@ class VoxelToWorldIndex(Index):
         named_affines: Mapping[str, npt.ArrayLike] | None = None,
     ) -> None:
         self._index = index
-        self.voxel_to_world = np.asarray(voxel_to_world, dtype=np.float64)
+        # Copied so later mutation of the caller's matrix cannot move this array.
+        self.voxel_to_world = np.array(voxel_to_world, dtype=np.float64)
         self.units = units
         self.named_affines = _normalize_named_affines(
             named_affines, self.voxel_to_world.shape[:-2]
@@ -804,7 +805,8 @@ def _normalize_named_affines(
         return {}
     result: dict[str, npt.NDArray[np.float64]] = {}
     for name, affine in named_affines.items():
-        array = np.asarray(affine, dtype=np.float64)
+        # Copied so later mutation of the caller's matrix cannot change the frame.
+        array = np.array(affine, dtype=np.float64)
         if array.shape not in ((4, 4), (*geometry_shape, 4, 4)):
             raise ValueError(
                 f"Named affine {name!r} must have shape (4, 4) or {(*geometry_shape, 4, 4)}, got {array.shape}."
@@ -1000,7 +1002,8 @@ class VoxelToWorldTransform(CoordinateTransform):
                     f"Voxel coordinate {dim!r} must be 1D, got shape {values.shape}."
                 )
 
-        affine = np.asarray(voxel_to_world, dtype=np.float64)
+        # Copied so later mutation of the caller's matrix cannot move the grid.
+        affine = np.array(voxel_to_world, dtype=np.float64)
         coords = {
             str(dim): np.asarray(values)
             for dim, values in (geometry_coords or {}).items()
