@@ -8,8 +8,8 @@ from typing import Any, Literal, SupportsFloat, SupportsIndex
 import numpy as np
 import xarray as xr
 
-from voxeldata._coordinates import get_coordinate_spacing_info, get_representative_step
 from voxeldata._dims import CORE_DIMS, TIME_DIM, VOXEL_DIMS
+from voxeldata.coordinates import get_coordinate_spacing_info, get_representative_step
 from voxeldata.geometry import (
     get_voxel_to_world_index,
     get_voxel_to_world_spatial_dims,

@@ -30,9 +30,9 @@ from xarray import Index, Variable
 from xarray.core.indexing import IndexSelResult
 from xarray.indexes import CoordinateTransform, CoordinateTransformIndex
 
-from voxeldata._coordinates import get_representative_step
 from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
 from voxeldata._geometry import voxel_affines_match
+from voxeldata.coordinates import get_representative_step
 
 
 def _is_scalar_indexer(indexer: Any) -> bool:

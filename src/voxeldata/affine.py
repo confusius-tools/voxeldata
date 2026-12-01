@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING, Literal, TypeAlias
 import numpy as np
 import xarray as xr
 
-from voxeldata._coordinates import get_representative_step
 from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
+from voxeldata.coordinates import get_representative_step
 from voxeldata.geometry import (
     attach_voxel_to_world_index,
     get_array_origin,

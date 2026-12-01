@@ -450,3 +450,43 @@ def test_relabelling_through_xarray_points_to_assign_geometry_coords(
 
     with pytest.raises(ValueError, match="assign_geometry_coords"):
         _ = relabelled.vd.voxel_to_world
+
+
+def test_representative_step_distinguishes_uniform_and_irregular_sampling() -> None:
+    """The step is exact for uniform sampling and a flagged median otherwise."""
+    assert vd.get_representative_step(np.array([0.0, 0.5, 1.0])) == (0.5, False)
+    assert vd.get_representative_step(np.array([0.0, 1.0, 2.0, 4.0])) == (1.0, True)
+    assert vd.get_representative_step(np.array([3.0])) == (None, False)
+    # Narrow unsigned labels must not wrap around when they decrease.
+    assert vd.get_representative_step(np.array([4, 2, 0], dtype=np.uint8)) == (
+        -2.0,
+        False,
+    )
+    # A 1.5 % drift is uniform only under a looser tolerance.
+    drifting = np.array([0.0, 1.0, 2.0, 3.015])
+    assert vd.get_representative_step(drifting)[1]
+    assert not vd.get_representative_step(drifting, uniformity_tolerance=0.02)[1]
+
+
+def test_coordinate_spacing_info_requires_one_step_for_every_series(
+    sample_voxeldata_view_time: xr.DataArray,
+) -> None:
+    """Dependent timestamps have a spacing only when every series shares it."""
+    shared = vd.get_coordinate_spacing_info("time", sample_voxeldata_view_time)
+    uneven = sample_voxeldata_view_time.assign_coords(
+        time=(("time", "view"), [[0.0, 10.0], [0.5, 11.0], [1.0, 12.0]])
+    )
+    differing = vd.get_coordinate_spacing_info("time", uneven)
+    labels = sample_voxeldata_view_time.isel(time=0).assign_coords(
+        tag=("view", ["a", "b"])
+    )
+
+    assert (shared.value, shared.median, shared.warn_msg) == (0.5, 0.5, None)
+    assert (differing.value, differing.median) == (None, 0.75)
+    assert differing.warn_msg is not None and "differs across" in differing.warn_msg
+    assert vd.get_coordinate_spacing_info("view", labels).value == 10.0
+    missing = vd.get_coordinate_spacing_info(
+        "time", sample_voxeldata_view_time.isel(time=[0])
+    )
+    assert missing.value is None and "single coordinate point" in str(missing.warn_msg)
+    assert vd.get_coordinate_spacing_info("absent", labels).warn_msg is not None

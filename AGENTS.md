@@ -109,15 +109,16 @@ optional backends, so also verify base-only installs when changing dependencies.
 - `affine.py`, `accessors.py`: geometry operations and the flat `.vd` interface.
 - `create.py`, `validation.py`, `masks.py`: construction and model/grid validation.
 - `extract/`: binary extraction, label reductions, and reconstruction.
-- `_dims.py`, `_coordinates.py`: shared internal dimension/coordinate helpers.
+- `coordinates.py`: public coordinate spacing helpers; `_dims.py`, `_geometry.py`:
+  shared internal dimension names and geometry comparisons.
 - `__init__.py`: public exports and accessor registration; `tests/conftest.py`:
   shared function-scoped fixtures; `docs/api/`: API documentation.
 
 ### Module organization
 
 - **Cross-module shared utilities** live in `voxeldata/_<topic>.py` with public
-  function names (e.g. `voxeldata/_coordinates.py` exports
-  `get_coordinate_spacing_info`, not `_get_coordinate_spacing_info`) — the leading
+  function names (e.g. `voxeldata/_geometry.py` exports
+  `voxel_affines_match`, not `_voxel_affines_match`) — the leading
   `_` on the module conveys "internal API", names inside it are not prefixed.
   Group by topic; don't pile everything into one file.
 - **Module-private shared helpers** live in `<module>/_utils.py` (e.g.

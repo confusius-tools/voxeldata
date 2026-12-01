@@ -1,4 +1,4 @@
-"""Coordinate spacing helpers shared across voxeldata modules."""
+"""Coordinate spacing helpers for uniformly and non-uniformly sampled dimensions."""
 
 from __future__ import annotations
 
@@ -87,7 +87,7 @@ class CoordinateSpacingInfo:
 def get_coordinate_spacing_info(
     dim: str,
     data: xr.DataArray,
-    uniformity_tolerance: float,
+    uniformity_tolerance: float = 1e-2,
 ) -> CoordinateSpacingInfo:
     """Compute coordinate spacing information for a single dimension.
 
@@ -97,7 +97,7 @@ def get_coordinate_spacing_info(
         Dimension name.
     data : xarray.DataArray
         DataArray whose coordinate to inspect.
-    uniformity_tolerance : float
+    uniformity_tolerance : float, default: 1e-2
         Maximum allowed per-interval relative deviation from the median consecutive
         difference.
 

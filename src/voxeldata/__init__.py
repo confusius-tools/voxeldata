@@ -24,6 +24,11 @@ from voxeldata.affine import (
     reindex_voxels,
     reindex_voxels_like,
 )
+from voxeldata.coordinates import (
+    CoordinateSpacingInfo,
+    get_coordinate_spacing_info,
+    get_representative_step,
+)
 from voxeldata.create import create_voxeldata
 from voxeldata.extract import extract_with_labels, extract_with_mask, unmask
 from voxeldata.geometry import (
@@ -68,6 +73,7 @@ __all__ = [
     "TIME_DIM",
     "VOXEL_DIMS",
     "WORLD_DIMS",
+    "CoordinateSpacingInfo",
     "TransformCenter",
     "VoxelDataAccessor",
     "VoxelToWorldIndex",
@@ -93,8 +99,10 @@ __all__ = [
     "get_array_origin",
     "get_array_spacing",
     "get_bounding_box",
+    "get_coordinate_spacing_info",
     "get_geometry_center",
     "get_relative_affine",
+    "get_representative_step",
     "get_voxel_to_world_affine",
     "get_voxel_to_world_direction_matrix",
     "get_voxel_to_world_index",
