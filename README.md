@@ -129,7 +129,7 @@ Canonicalization and validation use one entry point:
 entry points; canonicalization no longer returns unchecked arrays.
 `.vd.get_relative_affine(other, via=...)` returns a matrix, not a transformed
 array. Read named frames with `.vd.affines[name]`; use `set_affine` and
-`remove_affine` for validated updates. Advanced index state is available through
+`remove_affine` for validated updates. Frames are expressed in `.vd.world_units`. Advanced index state is available through
 `.vd.index`, rather than redundant geometry properties on the accessor.
 
 ## World-space transforms

@@ -131,6 +131,8 @@ assert moving.isel(time=0, view=1).vd.geometry_dims == ()
   the grid raise `KeyError`, and `tolerance` bounds nearest matches per world axis.
 - **Frames and composition:** named frames live on the index, not in array attrs.
   Each frame is shared `(4, 4)` or has the complete ordered geometry batch shape.
+  Frames are expressed in `.vd.world_units`, like the world coordinates they map
+  from; `.vd.convert_world_units()` converts both.
   `.vd.apply(action, geometry_dims=("view",))` aligns action axes by name and may
   introduce new dependencies. `.vd.get_relative_affine(other, "lab")` aligns frame dependencies by
   name and rejects differing labels/order on shared axes. Returned NumPy batches

@@ -139,6 +139,7 @@ class VoxelToWorldIndex(Index):
         Shared physical unit of the world coordinates.
     named_affines : mapping[str, numpy.typing.ArrayLike], optional
         World-to-reference matrices, shared `(4, 4)` or full geometry-shaped stacks.
+        Named frames are expressed in `units`, like the world coordinates.
     """
 
     def __init__(

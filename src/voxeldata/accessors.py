@@ -359,7 +359,8 @@ class VoxelDataAccessor:
         -------
         dict[str, numpy.ndarray]
             Copy of the named frames mapping the current world frame to each
-            named frame. Use `set_affine` and `remove_affine` to update the index;
+            named frame, both expressed in `world_units`. Use `set_affine` and
+            `remove_affine` to update the index;
             changing the returned dictionary or its matrices has no effect on it.
         """
         return {
@@ -381,7 +382,9 @@ class VoxelDataAccessor:
         name : str
             Frame name.
         affine : numpy.typing.ArrayLike
-            Homogeneous `(4, 4)` frame, or a full stack in `geometry_dims` order.
+            Homogeneous `(4, 4)` frame, or a full stack in `geometry_dims` order,
+            mapping world coordinates to the named frame. Both sides use
+            `world_units`: a frame has no unit of its own.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 
