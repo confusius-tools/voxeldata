@@ -446,9 +446,11 @@ class VoxelToWorldIndex(Index):
             defaulting to `"nearest"`.
         tolerance : float, optional
             Maximum absolute distance, in world units, between a requested label and
-            the matched voxel's world coordinate. If not provided, `1e-8` absorbs
-            float roundoff only. Forwarded unchanged to `CoordinateTransformIndex.sel`
-            when the query doesn't resolve independently per axis.
+            the matched voxel's world coordinate, for exact and nearest lookup alike.
+            If not provided, exact lookup uses `1e-8` to absorb float roundoff and
+            nearest lookup accepts any label within the axis range. Forwarded
+            unchanged to `CoordinateTransformIndex.sel` when the query doesn't
+            resolve independently per axis.
 
         Returns
         -------
@@ -462,8 +464,8 @@ class VoxelToWorldIndex(Index):
             selects world coordinates; select all geometry dependencies first.
         KeyError
             If an independently-resolved world coordinate label is farther than
-            `tolerance` from every voxel and `method` is not `"nearest"`, or falls
-            outside the axis's range by more than `tolerance`.
+            `tolerance` from every voxel (for nearest lookup, only when a tolerance
+            is given), or falls outside the axis's range by more than `tolerance`.
         """
         transform = self._index.transform
         assert isinstance(transform, VoxelToWorldTransform)
@@ -499,13 +501,26 @@ class VoxelToWorldIndex(Index):
         # `CoordinateTransformIndex.sel`, which supports only nearest lookup with
         # all axes given at once.
         if len(single_axis) != len(coord_labels):
+            # Xarray's transform index only accepts Variable/DataArray labels;
+            # scalars become 0D variables so a point query returns one sample.
+            point_labels = {
+                name: label
+                if isinstance(label, Variable | xr.DataArray)
+                else Variable((), label)
+                if np.ndim(label) == 0
+                else label
+                for name, label in coord_labels.items()
+            }
             return self._index.sel(
-                coord_labels, method=method or "nearest", tolerance=tolerance
+                point_labels, method=method or "nearest", tolerance=tolerance
             )
 
         # Each axis-aligned coordinate resolves on its own voxel dimension. This
         # path supports slices, exact lookup, and nearest lookup.
         dim_indexers: dict[Hashable, Any] = {}
+        # An explicit tolerance also bounds nearest matches, as for ordinary
+        # Xarray indexes; without one, nearest lookup accepts any in-range label.
+        bound_matches = method != "nearest" or tolerance is not None
         if tolerance is None:
             tolerance = 1e-8
         for name, (row, column) in single_axis.items():
@@ -525,7 +540,7 @@ class VoxelToWorldIndex(Index):
                     )
                     matched = len(range(*hit.indices(1))) == 1
                 else:
-                    matched = method == "nearest" or bool(
+                    matched = not bound_matches or bool(
                         np.all(
                             np.abs(np.asarray(label, dtype=np.float64) - plane)
                             <= tolerance
@@ -560,7 +575,7 @@ class VoxelToWorldIndex(Index):
                     & (label_array >= np.min(world_axis) - tolerance)
                     & (label_array <= np.max(world_axis) + tolerance)
                 )
-                if method != "nearest":
+                if bound_matches:
                     snapped = np.rint(np.nan_to_num(position)).astype(int)
                     valid &= np.abs(label_array - world_axis[snapped]) <= tolerance
                 if not np.all(valid):

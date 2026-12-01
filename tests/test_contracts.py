@@ -195,6 +195,42 @@ def test_save_rejects_reserved_geometry_attributes(
     assert not path.exists()
 
 
+def test_nearest_lookup_honours_explicit_tolerance(
+    sample_voxeldata_3d: xr.DataArray,
+) -> None:
+    """A tolerance bounds nearest matches; without one any in-range label matches."""
+    # World x is 3 * i + 30, so 31.2 lies 1.2 from the nearest sample at 30.
+    assert sample_voxeldata_3d.sel(x=31.2, method="nearest").i.item() == 0
+    assert (
+        sample_voxeldata_3d.sel(x=31.2, method="nearest", tolerance=1.5).i.item() == 0
+    )
+    with pytest.raises(KeyError, match="not found along dimension 'i'"):
+        sample_voxeldata_3d.sel(x=31.2, method="nearest", tolerance=1.0)
+
+    plane = sample_voxeldata_3d.isel(k=0)
+    assert plane.sel(z=10.4, method="nearest").dims == ("j", "i")
+    with pytest.raises(KeyError, match="does not match the fixed plane"):
+        plane.sel(z=10.4, method="nearest", tolerance=0.1)
+
+
+def test_oblique_point_lookup_accepts_scalar_labels(
+    sample_voxeldata_3d_oblique: xr.DataArray,
+) -> None:
+    """Scalar world labels on an oblique grid select the single nearest sample."""
+    expected = sample_voxeldata_3d_oblique.isel(k=1, j=2, i=3)
+    point = {name: float(expected[name]) for name in ("z", "y", "x")}
+
+    result = sample_voxeldata_3d_oblique.sel(point)
+
+    assert result.dims == ()
+    assert result.item() == expected.item() == 23.0
+    assert {dim: result[dim].item() for dim in ("k", "j", "i")} == {
+        "k": 1,
+        "j": 2,
+        "i": 3,
+    }
+
+
 def test_extraction_and_restoration_keep_leading_dim_order(
     sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
 ) -> None:
