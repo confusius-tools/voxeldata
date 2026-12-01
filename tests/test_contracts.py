@@ -490,3 +490,58 @@ def test_coordinate_spacing_info_requires_one_step_for_every_series(
     )
     assert missing.value is None and "single coordinate point" in str(missing.warn_msg)
     assert vd.get_coordinate_spacing_info("absent", labels).warn_msg is not None
+
+
+def test_convert_world_units_keeps_physical_positions(
+    sample_voxeldata_3d_oblique: xr.DataArray, named_affines: dict[str, np.ndarray]
+) -> None:
+    """Converting rescales the affine and frames; relabelling the unit does not."""
+    data = sample_voxeldata_3d_oblique.vd.set_affine("lab", named_affines["lab"])
+
+    result = data.vd.convert_world_units("um")
+
+    assert result.vd.world_units == result.x.attrs["units"] == "um"
+    np.testing.assert_array_equal(result.values, data.values)
+    for name in ("z", "y", "x"):
+        np.testing.assert_allclose(result[name], data[name] * 1000)
+        # Named frames are converted too, so applying one stays consistent.
+        np.testing.assert_allclose(
+            result.vd.apply("lab")[name], data.vd.apply("lab")[name] * 1000
+        )
+    np.testing.assert_array_equal(data.vd.set_world_units("um").x, data.x)
+    # A round trip restores a grid that combines with the original again.
+    restored = result.vd.convert_world_units("mm")
+    np.testing.assert_allclose(restored.vd.voxel_to_world, data.vd.voxel_to_world)
+    np.testing.assert_array_equal((restored + data).values, 2 * data.values)
+    with pytest.raises(ValueError, match="Unrecognized length unit"):
+        data.vd.convert_world_units("px")
+
+
+def test_convert_world_units_rescales_every_grid_and_restores_voxel_dims(
+    sample_voxeldata_views: xr.DataArray, view_affines: np.ndarray
+) -> None:
+    """Stacked affines convert together, as do scalar-selected arrays."""
+    expected = view_affines.copy()
+    expected[:, :3, :] /= 1000
+
+    result = sample_voxeldata_views.isel(k=1).vd.convert_world_units("m")
+
+    assert result.dims == ("view", "k", "j", "i")
+    np.testing.assert_allclose(result.vd.voxel_to_world, expected)
+    np.testing.assert_array_equal(result.k, [1])
+
+
+def test_relative_affine_rejects_mixed_units(
+    sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
+) -> None:
+    """Frames follow their array's unit, so they cannot be composed across units."""
+    data = sample_voxeldata_3d.vd.set_affine("lab", named_affines["lab"])
+    converted = data.vd.convert_world_units("um")
+
+    with pytest.raises(ValueError, match="convert_world_units"):
+        data.vd.get_relative_affine(converted, "lab")
+    np.testing.assert_allclose(
+        converted.vd.convert_world_units("mm").vd.get_relative_affine(data, "lab"),
+        np.eye(4),
+        atol=1e-12,
+    )

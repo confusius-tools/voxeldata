@@ -31,6 +31,7 @@ from voxeldata.affine import (
 from voxeldata.geometry import (
     VoxelToWorldIndex,
     attach_voxel_to_world_index,
+    convert_length_units,
     get_array_origin,
     get_array_spacing,
     get_voxel_to_world_affine,
@@ -550,8 +551,57 @@ class VoxelDataAccessor:
         )
         return _maybe_inplace(self._obj, result, inplace)
 
+    def convert_world_units(self, units: str, *, inplace: bool = False) -> xr.DataArray:
+        """Express the geometry in another length unit, keeping physical positions.
+
+        The voxel-to-world affine and the translations of named frames are
+        rescaled, so every voxel stays at the same physical place: a grid with
+        1 mm spacing becomes a grid with 1000 um spacing. Samples and native
+        voxel labels are unchanged. Use `set_world_units` instead to relabel the
+        unit without rescaling.
+
+        Parameters
+        ----------
+        units : str
+            Target length unit: `"mm"`, `"cm"`, `"m"`, `"um"`/`"µm"`, or `"nm"`.
+        inplace : bool, default: False
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.DataArray
+            DataArray whose world coordinates and named frames use `units`.
+
+        Raises
+        ------
+        ValueError
+            If the current or target unit is not a recognized length unit, or the
+            DataArray has no voxel-to-world index.
+        """
+        _require_index(self._obj)
+        data = restore_scalar_voxel_dims(self._obj, inplace=inplace)
+        index = _require_index(data)
+        factor = float(convert_length_units(1.0, index.units, units))
+        scale = np.diag([factor, factor, factor, 1.0])
+        unscale = np.diag([1 / factor, 1 / factor, 1 / factor, 1.0])
+        result = attach_voxel_to_world_index(
+            data,
+            scale @ index.voxel_to_world,
+            geometry_dims=index.geometry_dims,
+            units=units,
+            # Frames share the array's unit: both of their sides are rescaled,
+            # which leaves rotations alone and converts translations.
+            named_affines={
+                name: scale @ frame @ unscale
+                for name, frame in index.named_affines.items()
+            },
+        )
+        return _maybe_inplace(self._obj, result, inplace)
+
     def set_world_units(self, units: str, *, inplace: bool = False) -> xr.DataArray:
-        """Change the world coordinate unit.
+        """Relabel the world coordinate unit without rescaling the geometry.
+
+        Use `convert_world_units` to change unit while keeping physical positions.
 
         Parameters
         ----------
@@ -769,7 +819,8 @@ class VoxelDataAccessor:
         Raises
         ------
         ValueError
-            If either array lacks voxel-to-world geometry.
+            If either array lacks voxel-to-world geometry, or their world units
+            differ.
         KeyError
             If `via` is not a named affine on either array's index.
         """

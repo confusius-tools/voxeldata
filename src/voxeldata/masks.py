@@ -68,7 +68,9 @@ def check_spatial_alignment(
     spatial_da, data = arrays
     if spatial_da.vd.world_units != data.vd.world_units:
         raise ValueError(
-            f"{name} does not share data's voxel grid: spatial units differ."
+            f"{name} does not share data's voxel grid: spatial units differ "
+            f"({spatial_da.vd.world_units!r} and {data.vd.world_units!r}). Convert "
+            "one with .vd.convert_world_units()."
         )
 
     # `xr.align` groups indexes to compare by (coordinate name, dims order) before ever

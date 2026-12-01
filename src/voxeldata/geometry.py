@@ -688,7 +688,8 @@ class VoxelToWorldIndex(Index):
         raise ValueError(
             "Cannot automatically align VoxelToWorldIndex-backed arrays with "
             f"different world coordinates or units using join={how!r}. Resample "
-            "one array onto the other's grid or convert its units first."
+            "one array onto the other's grid, or convert its units with "
+            ".vd.convert_world_units() first."
         )
 
     def reindex_like(self, other: Index) -> dict[Hashable, Any]:
@@ -715,7 +716,8 @@ class VoxelToWorldIndex(Index):
         raise ValueError(
             "Cannot automatically reindex VoxelToWorldIndex-backed arrays with "
             "different world coordinates or units. Resample one array onto the "
-            "other's grid or convert its units first."
+            "other's grid, or convert its units with .vd.convert_world_units() "
+            "first."
         )
 
     def equals(

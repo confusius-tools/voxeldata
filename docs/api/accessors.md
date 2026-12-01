@@ -23,6 +23,8 @@ data.vd.apply("lab")    # apply a stored named frame
 (`z/y/x`), and `.vd.spacing` returns only physical sample spacing along active
 native voxel axes (`k/j/i`). Both account for cropping and striding. The spatial
 unit is `.vd.world_units`; these properties never include nonspatial coordinates.
+`.vd.set_world_units()` relabels the unit, while `.vd.convert_world_units()`
+rescales the affine and named frames so that physical positions are kept.
 
 Use `.vd.dt` for the interval of a shared time coordinate, in its own units
 (normally seconds). It returns `None` for irregular sampling or fewer than two

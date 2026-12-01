@@ -112,7 +112,9 @@ restores scalar-selected spatial dimensions, but does not restore selected nonsp
 Both account for retained voxel labels after cropping or striding. `.vd.origin`
 and `.vd.spacing` expose the same spatial-only values, keyed by `z/y/x` and
 `k/j/i`, respectively. `.vd.world_units` and `.vd.set_world_units(...)` describe
-world-coordinate units, not signal-value or time units.
+world-coordinate units, not signal-value or time units. Arrays in different units
+do not combine; `.vd.convert_world_units("mm")` rescales the geometry and named
+frames to another length unit, keeping every voxel at the same physical place.
 
 Use `.vd.dt` for the time sampling interval, in the time coordinate's units
 (normally seconds). It returns `None` for irregular sampling or fewer than two

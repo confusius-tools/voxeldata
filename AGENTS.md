@@ -49,7 +49,10 @@ API details belong in `docs/api/` and the README, not session logs.
   `.vd.origin`/`.vd.spacing` describe only spatial geometry (`z/y/x` world origin
   and `k/j/i` physical sample spacing). `.vd.dt` reports shared time sampling;
   select additional timestamp dependencies first. `.vd.world_units` describes
-  world-coordinate units, not signal or time units. `.vd.bounding_box` and
+  world-coordinate units, not signal or time units; named frames are expressed in
+  the same unit. Mixing units raises, including in `get_relative_affine`;
+  `.vd.convert_world_units` rescales affine and frames, `.vd.set_world_units`
+  only relabels. `.vd.bounding_box` and
   `.vd.geometry_center` return world-axis dictionaries enclosing all grids:
   `(min, max)` tuples and scalar centers, respectively. Select geometry
   dependencies first for grid-specific summaries.

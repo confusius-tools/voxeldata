@@ -176,7 +176,7 @@ def get_relative_affine(
     Raises
     ------
     ValueError
-        If either array lacks voxel-to-world geometry.
+        If either array lacks voxel-to-world geometry, or their world units differ.
     KeyError
         If `via` is not a named affine on either array's index.
     """
@@ -186,6 +186,13 @@ def get_relative_affine(
         raise KeyError(f"'{via}' not found in da's named affines.")
     if via not in other_index.named_affines:
         raise KeyError(f"'{via}' not found in other's named affines.")
+    if self_index.units != other_index.units:
+        # Frames are expressed in their own array's world units, so composing
+        # them across units would silently rescale the result.
+        raise ValueError(
+            f"World units differ ({self_index.units!r} and {other_index.units!r}). "
+            "Convert one array with .vd.convert_world_units() first."
+        )
     self_affine = np.asarray(self_index.named_affines[via], dtype=np.float64)
     other_affine = np.asarray(other_index.named_affines[via], dtype=np.float64)
     self_dims = self_index.geometry_dims if self_affine.ndim > 2 else ()
