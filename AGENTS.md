@@ -9,8 +9,7 @@ VoxelData is a modality-independent model for spatially referenced
 validation, extraction, and reconstruction—not probe hardware, acquisition
 policies, slice-timing correction, or modality-specific analysis.
 
-API details belong in `docs/api/` and the README; planned work belongs in
-`ROADMAP.md`, not session logs.
+API details belong in `docs/api/` and the README, not session logs.
 
 ## Data Model: VoxelData
 

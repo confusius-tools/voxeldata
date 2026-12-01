@@ -146,10 +146,8 @@ assert moving.isel(time=0, view=1).vd.geometry_dims == ()
   interval, or `None` for irregular sampling or fewer than two timestamps. Timing
   values and attrs survive slicing and canonicalization. Auxiliary coordinates such as `slice_time(time, k)` remain
   consumer-defined; VoxelData does not interpret them or supply acquisition defaults.
-- **Persistence:** Python pickle round-trips preserve geometry dependencies and
-  named frames. VoxelData does not provide a Zarr/NetCDF serializer: external
-  serializers must save ordered `geometry_dims`, affine stacks, units, native voxel
-  labels, and named frames, and pass `geometry_dims` explicitly when restoring them.
+- **Persistence:** Python pickle and [`voxeldata.io`](api/io.md) Zarr/NetCDF
+  round-trips preserve geometry dependencies and named frames.
 
 !!! warning "Unsupported geometry-axis reindexing"
     Native Xarray `.reindex()` is unsupported on dimensions listed in
@@ -185,6 +183,13 @@ small, eager metadata; arbitrary `slice_time` coordinates remain ordinary metada
     Build arrays from raw data with spacing, origin, direction, or a full
     voxel-to-world affine.
 
+-   [:lucide-save:{ .lg .middle } **Persistence**](api/io.md)
+
+    ---
+
+    Save and load arrays, datasets, and trees as Zarr or NetCDF without storing
+    dense world coordinates.
+
 -   [:lucide-shield-check:{ .lg .middle } **Validation**](api/validation.md)
 
     ---
@@ -198,6 +203,19 @@ small, eager metadata; arbitrary `slice_time` coordinates remain ordinary metada
 
     Apply, rebase, and relate world frames, including named affine frames for
     multi-space workflows.
+
+-   [:lucide-scan:{ .lg .middle } **Extraction**](api/extract.md)
+
+    ---
+
+    Extract samples with binary masks, aggregate them by labeled regions, and
+    reconstruct the voxel grid.
+
+-   [:lucide-layers:{ .lg .middle } **Masks and labels**](api/masks.md)
+
+    ---
+
+    Check that masks and label maps share the data's physical grid.
 
 -   [:lucide-mouse-pointer-click:{ .lg .middle } **Accessors**](api/accessors.md)
 
@@ -218,7 +236,10 @@ small, eager metadata; arbitrary `slice_time` coordinates remain ordinary metada
 
 - [Geometry](api/geometry.md)
 - [Creation](api/create.md)
+- [Persistence](api/io.md)
 - [Validation](api/validation.md)
 - [Affine operations](api/affine.md)
+- [Extraction](api/extract.md)
+- [Masks and labels](api/masks.md)
 - [Accessors](api/accessors.md)
 - [Dimensions](api/dims.md)

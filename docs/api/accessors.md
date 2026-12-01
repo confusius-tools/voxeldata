@@ -15,6 +15,7 @@ data = vd.create_voxeldata(
 
 data.vd.origin          # {'z': 0.0, 'y': 0.0, 'x': 0.0}
 data.vd.spacing         # {'k': 0.5, 'j': 0.1, 'i': 0.1}
+data = data.vd.set_affine("lab", np.eye(4))
 data.vd.apply("lab")    # apply a stored named frame
 ```
 
@@ -44,7 +45,8 @@ returned frame dictionary is a copy, not a mutation interface. The actual
 index and advanced selection state remain accessible through `.vd.index`.
 
 Geometry operations require a voxel-to-world index; `set_voxel_to_world`
-bootstraps one on a plain DataArray. Extraction and label aggregation use
+bootstraps one on a plain DataArray whose `k/j/i` dimensions have integer
+coordinates. Extraction and label aggregation use
 `.vd.extract_with_mask(...)` and `.vd.extract_with_labels(...)`. Reconstruction
 is available on geometry-free signals through `.vd.unmask(mask)`, using the
 VoxelData mask's output geometry.

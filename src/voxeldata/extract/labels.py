@@ -120,16 +120,16 @@ def extract_with_labels(
     TypeError
         If labels are not an integer VoxelData array.
     ValueError
-        If grids do not match, dimensions, reduction, or backend chunking are
-        unsupported, labels are all background, or a stacked layer has zero or
-        multiple distinct ids.
+        If grids do not match, dimensions or reduction are unsupported, labels
+        are all background, or a stacked layer has zero or multiple distinct ids.
 
     Notes
     -----
     Uses Xarray's grouped reductions, automatically accelerated by flox when
     installed and enabled. Dask-backed signal data remain lazy. With flox, median
     requires each group to fit within a single Dask chunk; explicitly rechunk the
-    spatial dimensions when needed. Label metadata are evaluated eagerly to
+    spatial dimensions when needed, otherwise the backend raises its own error
+    (currently `pandas.errors.InvalidIndexError`). Label metadata are evaluated eagerly to
     determine groups. No modality-specific acquisition metadata are required.
     """
     data = canonicalize_voxeldata(data, allow_extra_dims=True, preserve_dim_order=True)

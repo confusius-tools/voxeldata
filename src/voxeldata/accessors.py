@@ -123,7 +123,7 @@ class VoxelDataAccessor:
         TypeError
             If labels do not have integer dtype.
         ValueError
-            If grids, dimensions, reduction, labels, or backend chunks are invalid.
+            If grids, dimensions, reduction, or labels are invalid.
 
         See Also
         --------
@@ -159,7 +159,8 @@ class VoxelDataAccessor:
         TypeError
             If the mask is not boolean or binary numeric.
         ValueError
-            If mask geometry or signal dimensions/count are invalid.
+            If mask geometry or signal dimensions/count are invalid, or
+            `fill_value` cannot be represented in the signal dtype.
 
         See Also
         --------

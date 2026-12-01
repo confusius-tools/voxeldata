@@ -260,8 +260,6 @@ referenced array.
 
 ## Development
 
-See the [roadmap](ROADMAP.md) for planned geometry and extraction work.
-
 ```bash
 uv sync            # install dependencies
 just test          # run tests
