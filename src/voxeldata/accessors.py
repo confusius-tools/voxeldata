@@ -764,6 +764,13 @@ class VoxelDataAccessor:
         -------
         (4, 4) numpy.ndarray
             Affine mapping this DataArray's world coordinates to `other`'s.
+
+        Raises
+        ------
+        ValueError
+            If either array lacks voxel-to-world geometry.
+        KeyError
+            If `via` is not a named affine on either array's index.
         """
         from voxeldata.affine import get_relative_affine
 
