@@ -133,6 +133,45 @@ def test_inplace_setters_reject_scalar_selected_voxel_dims(
         mutate(sample_voxeldata_3d.isel(k=1))
 
 
+def test_missing_named_frame_raises_key_error(
+    sample_voxeldata_3d: xr.DataArray,
+) -> None:
+    """Applying or removing an unknown frame names the missing key."""
+    with pytest.raises(KeyError, match="lab"):
+        sample_voxeldata_3d.vd.apply("lab")
+    with pytest.raises(KeyError, match="lab"):
+        sample_voxeldata_3d.vd.remove_affine("lab")
+
+
+def test_set_voxel_to_world_keeps_existing_units(
+    sample_voxeldata_3d: xr.DataArray,
+) -> None:
+    """Replacing the affine keeps non-default units unless new ones are given."""
+    data = sample_voxeldata_3d.vd.set_world_units("um")
+
+    assert data.vd.set_voxel_to_world(np.eye(4)).vd.world_units == "um"
+    assert data.vd.set_voxel_to_world(np.eye(4), units="m").vd.world_units == "m"
+
+
+def test_concat_requires_matching_geometry_dependencies(
+    sample_voxeldata_views: xr.DataArray, sample_voxeldata_3d: xr.DataArray
+) -> None:
+    """Geometry concatenation rejects foreign dims, shared grids, and other units."""
+    first = sample_voxeldata_views.isel(view=[0])
+    second = sample_voxeldata_views.isel(view=[1])
+    index = first.vd.index
+
+    with pytest.raises(ValueError, match="already depend on that geometry dimension"):
+        vd.VoxelToWorldIndex.concat([index, second.vd.index], "time")
+    with pytest.raises(ValueError, match="geometry-dependent along"):
+        vd.VoxelToWorldIndex.concat([index, sample_voxeldata_3d.vd.index], "view")
+    for other in (second.vd.set_world_units("m"), second.isel(i=slice(1, None))):
+        with pytest.raises(ValueError, match="different spatial geometry"):
+            vd.VoxelToWorldIndex.concat([index, other.vd.index], "view")
+        with pytest.raises(ValueError, match="Cannot automatically align"):
+            xr.concat([first, other], dim="view", join="outer")
+
+
 def test_unmask_preserves_signal_identity_and_coordinates(
     sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
 ) -> None:
@@ -200,6 +239,73 @@ def test_save_rejects_reserved_geometry_attributes(
     with pytest.raises(ValueError, match="reserved for persisted geometry"):
         vd.save(xr.Dataset({"signal": data}), tmp_path / "dataset.zarr")
     assert not path.exists()
+
+
+def test_equal_indexes_join_and_reindex_without_indexers(
+    sample_voxeldata_3d: xr.DataArray, voxel_affine: np.ndarray
+) -> None:
+    """Equal grids align as themselves; a different grid is rejected."""
+    index = sample_voxeldata_3d.vd.index
+    same = sample_voxeldata_3d.copy(deep=True).vd.index
+    shifted = sample_voxeldata_3d.vd.translate([1.0, 0.0, 0.0]).vd.index
+
+    assert index.join(same) is index
+    assert index.reindex_like(same) == {}
+    with pytest.raises(ValueError, match="Cannot automatically align"):
+        index.join(shifted)
+    with pytest.raises(ValueError, match="Cannot automatically reindex"):
+        index.reindex_like(shifted)
+
+
+def test_transform_equality_repr_and_reverse_contracts(
+    sample_voxeldata_3d: xr.DataArray, sample_voxeldata_views: xr.DataArray
+) -> None:
+    """Transforms compare by type, describe themselves, and reverse one geometry."""
+    labels = {dim: sample_voxeldata_3d[dim].values for dim in ("k", "j", "i")}
+    affine = sample_voxeldata_3d.vd.voxel_to_world
+    transform = vd.VoxelToWorldTransform(labels, affine)
+    stacked = vd.VoxelToWorldTransform(
+        labels,
+        sample_voxeldata_views.vd.voxel_to_world,
+        geometry_coords={"view": [10, 20]},
+    )
+
+    assert transform.equals(vd.VoxelToWorldTransform(labels, affine))
+    assert not transform.equals(stacked)
+    assert repr(transform) == (
+        "VoxelToWorldTransform(dims=('k', 'j', 'i'), coord_names=('z', 'y', 'x'))"
+    )
+    positions = transform.reverse({"z": 11.0, "y": 24.0, "x": 39.0})
+    assert {dim: float(value) for dim, value in positions.items()} == {
+        "k": 1.0,
+        "j": 2.0,
+        "i": 3.0,
+    }
+    with pytest.raises(ValueError, match="requires a single geometry"):
+        stacked.reverse({"z": 11.0, "y": 24.0, "x": 39.0})
+
+
+def test_multidimensional_voxel_indexer_drops_geometry(
+    sample_voxeldata_3d: xr.DataArray,
+) -> None:
+    """A voxel axis indexed onto new dimensions no longer has a regular grid."""
+    indexer = xr.DataArray([[0, 1], [1, 0]], dims=("row", "column"))
+
+    result = sample_voxeldata_3d.isel(k=indexer)
+
+    assert not vd.has_voxel_to_world_index(result)
+
+
+def test_restore_keeps_geometry_while_a_voxel_dim_is_still_fixed(
+    sample_voxeldata_3d: xr.DataArray,
+) -> None:
+    """Restoring is a no-op until every scalar-selected voxel dim is back."""
+    plane = sample_voxeldata_3d.isel(k=1)
+
+    result = vd.restore_voxel_to_world_index(plane)
+
+    assert result is plane
+    assert result.vd.index.fixed_voxel_coords == {"k": 1.0}
 
 
 def test_nearest_lookup_honours_explicit_tolerance(
