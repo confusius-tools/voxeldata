@@ -9,6 +9,13 @@ import xarray as xr
 import voxeldata as vd
 
 
+def test_version_matches_installed_distribution() -> None:
+    """The package exposes the version of its installed distribution."""
+    from importlib import metadata
+
+    assert vd.__version__ == metadata.version("voxeldata")
+
+
 def test_grids_with_different_units_are_not_equal(
     sample_voxeldata_3d: xr.DataArray,
 ) -> None:

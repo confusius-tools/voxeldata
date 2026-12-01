@@ -7,6 +7,8 @@ space. A VoxelData array is an `xarray.DataArray` with native voxel dimensions
 coordinates `(z, y, x)` from a voxel-to-world affine.
 """
 
+from importlib import metadata
+
 from voxeldata._dims import CORE_DIMS, TIME_DIM, VOXEL_DIMS, WORLD_DIMS
 from voxeldata.accessors import VoxelDataAccessor
 from voxeldata.affine import (
@@ -59,6 +61,8 @@ from voxeldata.validation import (
     validate_voxeldata,
 )
 
+__version__ = metadata.version("voxeldata")
+
 __all__ = [
     "CORE_DIMS",
     "TIME_DIM",
@@ -68,6 +72,7 @@ __all__ = [
     "VoxelDataAccessor",
     "VoxelToWorldIndex",
     "VoxelToWorldTransform",
+    "__version__",
     "apply_affine",
     "apply_flip",
     "apply_rotation",
