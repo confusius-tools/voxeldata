@@ -26,8 +26,8 @@ def unmask(
     ----------
     signals : numpy.ndarray or xarray.DataArray
         Samples shaped `(..., space)`, one value per selected mask voxel. A
-        DataArray must have `space` last; its leading dimension coordinates,
-        including timestamp attributes, are preserved.
+        DataArray must have `space` last; its name, attributes, and every
+        coordinate that does not depend on `space` are preserved.
     mask : xarray.DataArray
         Boolean or binary numeric VoxelData mask. Supplies native voxel labels,
         any extra feature axes, units, geometry dependencies, and named frames.
@@ -38,9 +38,11 @@ def unmask(
         Leading dimension coordinates for NumPy input. Missing coordinates use
         zero-based positions. Ignored for DataArray input.
     attrs : dict, optional
-        Attributes to attach to the reconstructed array.
+        Attributes to attach to the reconstructed array. If not provided, a
+        DataArray's own attributes are kept and NumPy input gets none.
     fill_value : float, default: 0.0
-        Value assigned outside the mask, cast to the signal dtype.
+        Value assigned outside the mask. It must be representable in the signal
+        dtype; convert integer signals to float before filling with NaN.
 
     Returns
     -------
@@ -54,7 +56,8 @@ def unmask(
         If signals have an unsupported type or the mask is not boolean/binary.
     ValueError
         If mask geometry or dimensions are invalid, signal count does not match,
-        or leading dimension names/coordinates are inconsistent.
+        leading dimension names/coordinates are inconsistent, or `fill_value`
+        cannot be represented in the signal dtype.
 
     Notes
     -----
@@ -129,6 +132,15 @@ def unmask(
             f"'signals' must be Numpy array or DataArray, got {type(signals)}"
         )
 
+    # A silent cast would turn NaN into an arbitrary integer outside the mask.
+    with np.errstate(invalid="ignore"):
+        cast_fill = np.asarray(fill_value).astype(signals.dtype)
+    if not np.array_equal(cast_fill, fill_value, equal_nan=True):
+        raise ValueError(
+            f"fill_value {fill_value!r} cannot be represented in the signal dtype "
+            f"{signals.dtype}; convert the signals first, e.g. with astype(float)."
+        )
+
     spatial_dims = list(mask.dims)
     spatial_shape = tuple(mask.sizes[d] for d in spatial_dims)
     extra_dims = [d for d in signals.dims if d != "space"]
@@ -147,8 +159,6 @@ def unmask(
         output_flat[:, mask_flat] = signals_flat
 
         coords = {d: mask.coords[d] for d in spatial_dims}
-        for d in extra_dims:
-            coords[d] = signals.coords[d]
     else:
         output_shape = spatial_shape
         output_dims = spatial_dims
@@ -159,11 +169,21 @@ def unmask(
 
         coords = {d: mask.coords[d] for d in spatial_dims}
 
+    # Keep every signal coordinate that survives without `space`, including
+    # auxiliary and scalar ones; mask coordinates define the spatial axes.
+    coords.update(
+        {
+            name: coord
+            for name, coord in signals.coords.items()
+            if "space" not in coord.dims and name not in coords
+        }
+    )
     result = xr.DataArray(
         output_data,
         dims=output_dims,
         coords=coords,
-        attrs=attrs if attrs is not None else {},
+        name=signals.name,
+        attrs=dict(signals.attrs) if attrs is None else attrs,
     )
     return attach_voxel_to_world_index(
         result,

@@ -145,13 +145,14 @@ class VoxelDataAccessor:
             Original boolean or binary numeric VoxelData mask. Supplies native
             labels, extra feature axes, units, geometry, and named frames.
         fill_value : float, default: 0.0
-            Value outside the mask, cast to the signal dtype.
+            Value outside the mask; it must be representable in the signal dtype.
 
         Returns
         -------
         xarray.DataArray
-            Eager reconstructed VoxelData array. Leading signal coordinates and
-            timestamp attributes are preserved; samples are not label-realigned.
+            Eager reconstructed VoxelData array. The signal name, attributes, and
+            coordinates independent of `space` are preserved; samples are not
+            label-realigned.
 
         Raises
         ------

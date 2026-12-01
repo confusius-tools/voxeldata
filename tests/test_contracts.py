@@ -124,6 +124,51 @@ def test_inplace_setters_reject_scalar_selected_voxel_dims(
         mutate(sample_voxeldata_3d.isel(k=1))
 
 
+def test_unmask_preserves_signal_identity_and_coordinates(
+    sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
+) -> None:
+    """Reconstruction keeps the name, attributes, and non-space coordinates."""
+    mask = make_sample_voxeldata_mask()
+    mask.values[0, :, 1:3] = True
+    data = sample_voxeldata_3dt.assign_coords(
+        condition=("time", ["a", "b", "a", "b"]), run=3
+    )
+    signals = data.vd.extract_with_mask(mask)
+
+    result = signals.vd.unmask(mask)
+
+    assert result.name == "intensity"
+    assert result.attrs == {"units": "a.u."}
+    assert result.coords["run"].item() == 3
+    assert result.coords["condition"].dims == ("time",)
+    np.testing.assert_array_equal(result.coords["condition"], ["a", "b", "a", "b"])
+    assert result.coords["time"].attrs == {"units": "s"}
+    np.testing.assert_array_equal(result.values, data.where(mask, 0.0).values)
+    assert vd.unmask(signals, mask, attrs={"kind": "map"}).attrs == {"kind": "map"}
+
+
+def test_unmask_rejects_fill_value_outside_signal_dtype(
+    sample_voxeldata_3d: xr.DataArray, make_sample_voxeldata_mask
+) -> None:
+    """A fill value the signal dtype cannot hold raises instead of being cast."""
+    mask = make_sample_voxeldata_mask()
+    mask.values[1, 0, :2] = True
+    signals = sample_voxeldata_3d.astype(np.int64).vd.extract_with_mask(mask)
+
+    with pytest.raises(ValueError, match="cannot be represented"):
+        signals.vd.unmask(mask, fill_value=np.nan)
+    with pytest.raises(ValueError, match="cannot be represented"):
+        signals.vd.unmask(mask, fill_value=0.5)
+
+    filled = signals.vd.unmask(mask, fill_value=-1)
+    assert filled.dtype == np.int64
+    np.testing.assert_array_equal(
+        filled.values, sample_voxeldata_3d.astype(np.int64).where(mask, -1).values
+    )
+    as_float = signals.astype(float).vd.unmask(mask, fill_value=np.nan)
+    assert np.isnan(as_float.values[~mask.values]).all()
+
+
 def test_extraction_and_restoration_keep_leading_dim_order(
     sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
 ) -> None:

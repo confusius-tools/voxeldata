@@ -82,8 +82,9 @@ and matching physical grids.
   VoxelData does not silently gather an entire volume into one chunk.
 - Reconstruction is eager and positional in the `space` samples. It preserves the
   mask's native labels, units, affine, and named frames, and the signal table's
-  leading dimension coordinates/attributes. It does not realign samples using a
-  `space` MultiIndex or copy arbitrary auxiliary coordinates from the signal table.
+  name, attributes, and every coordinate that does not depend on `space`. It does
+  not realign samples using a `space` MultiIndex. A fill value that the signal
+  dtype cannot represent, such as NaN for integers, raises.
 - No acquisition units/reference/duration defaults are added. Existing timestamp
   attributes are retained where timestamp coordinates are preserved.
 
