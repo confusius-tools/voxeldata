@@ -1,5 +1,7 @@
 """Cross-cutting contracts: ownership, units, scalar-selected axes, and metadata."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 import xarray as xr
@@ -167,6 +169,30 @@ def test_unmask_rejects_fill_value_outside_signal_dtype(
     )
     as_float = signals.astype(float).vd.unmask(mask, fill_value=np.nan)
     assert np.isnan(as_float.values[~mask.values]).all()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "voxel_to_world",
+        "voxel_to_world_units",
+        "voxel_to_world_named_affines",
+        "voxel_to_world_geometry_dims",
+    ],
+)
+@pytest.mark.parametrize("suffix", [".zarr", ".nc"])
+def test_save_rejects_reserved_geometry_attributes(
+    sample_voxeldata_3d: xr.DataArray, tmp_path: Path, name: str, suffix: str
+) -> None:
+    """User attributes must not be overwritten by persisted geometry metadata."""
+    data = sample_voxeldata_3d.assign_attrs({name: "mine"})
+    path = tmp_path / f"array{suffix}"
+
+    with pytest.raises(ValueError, match="reserved for persisted geometry"):
+        vd.save(data, path)
+    with pytest.raises(ValueError, match="reserved for persisted geometry"):
+        vd.save(xr.Dataset({"signal": data}), tmp_path / "dataset.zarr")
+    assert not path.exists()
 
 
 def test_extraction_and_restoration_keep_leading_dim_order(

@@ -77,7 +77,10 @@ API details belong in `docs/api/` and the README; planned work belongs in
   (Dask arrays) are independent; `all` combines runtime extras, not development
   tools. Preserve lazy signal data during extraction; masks/labels may be eager.
   Flox median may require explicit rechunking. `unmask` is eager and positional,
-  preserving the mask's labels, geometry dependencies, units, and named frames.
+  preserving the mask's labels, geometry dependencies, units, and named frames, and
+  the signals' name, attributes, and coordinates independent of `space`. A fill
+  value the signal dtype cannot represent raises. Saving rejects user attributes
+  named like persisted geometry metadata.
 
 ## Commands
 

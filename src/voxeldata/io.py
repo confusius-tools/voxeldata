@@ -20,6 +20,9 @@ _GEOMETRY_ARRAY_ATTRS = (
 )
 """Structured geometry attributes JSON-encoded for NetCDF storage."""
 
+_GEOMETRY_ATTRS = (*_GEOMETRY_ARRAY_ATTRS, "voxel_to_world_units")
+"""Attribute names reserved for persisted geometry metadata."""
+
 _TREE_NAME_ATTR = "__voxeldata_tree_name__"
 """Reserved root attribute preserving a DataTree's otherwise unstored name."""
 
@@ -147,7 +150,10 @@ def save(
     Raises
     ------
     ValueError
-        If the extension is unsupported or the input is not valid VoxelData.
+        If the extension is unsupported, the input is not valid VoxelData, or a
+        spatial array has attributes reserved for geometry metadata
+        (`voxel_to_world`, `voxel_to_world_units`, `voxel_to_world_named_affines`,
+        `voxel_to_world_geometry_dims`).
     TypeError
         If the input type is unsupported, a container is saved to NetCDF, or
         attributes are unsupported by NetCDF.
@@ -389,7 +395,18 @@ def _serialize_array(
     -------
     xarray.DataArray
         Shallow copy with serializable geometry and no derived world coordinates.
+
+    Raises
+    ------
+    ValueError
+        If the array already has attributes reserved for geometry metadata.
     """
+    reserved = sorted(set(_GEOMETRY_ATTRS) & set(data.attrs))
+    if reserved:
+        raise ValueError(
+            f"Attributes {reserved} are reserved for persisted geometry metadata; "
+            "rename or remove them before saving."
+        )
     metadata = {
         "voxel_to_world": data.vd.voxel_to_world,
         "voxel_to_world_units": data.vd.world_units,
