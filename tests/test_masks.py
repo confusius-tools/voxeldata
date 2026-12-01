@@ -96,7 +96,7 @@ def test_labels_reject_uninterpreted_nonspatial_axis(
     sample_voxeldata_3dt, make_sample_voxeldata_mask
 ):
     labels = make_sample_voxeldata_mask(int).expand_dims(layer=[1, 2])
-    with pytest.raises(ValueError, match="optionally preceded by a mask dimension"):
+    with pytest.raises(ValueError, match=r"\['layer'\] are missing from data"):
         vd.extract_with_labels(sample_voxeldata_3dt, labels)
 
 

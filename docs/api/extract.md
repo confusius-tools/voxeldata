@@ -69,7 +69,8 @@ and matching physical grids.
   overlapping layers and repeated or negative nonzero ids are supported.
 - Binary masks flatten all their dimensions into `space`, including any extra
   feature/geometry axes such as channel or view. Other signal dimensions are
-  retained. Label maps are spatial-only, optionally with a leading `mask` axis.
+  retained. Label maps likewise reduce all their dimensions, pooling each region
+  across extra axes such as per-view grids; a `mask` axis stacks layers instead.
   The model's existing canonical leading-axis ordering is applied first.
 - A shared spatial mask/map may span geometry dependencies only when the affine
   matrices agree. Grid origins may differ by at most `1e-5` times the shortest

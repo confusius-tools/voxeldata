@@ -73,7 +73,9 @@ API details belong in `docs/api/` and the README, not session logs.
   `.vd.reindex_voxels()` and `.vd.reindex_voxels_like()` are distinct, supported APIs.
   Select all geometry dependencies before a separate world-coordinate lookup.
 - Binary extraction flattens all mask dimensions, including extra feature axes.
-  Label maps are spatial-only, optionally stacked along `mask`. Shared spatial
+  Label maps reduce all their dimensions except `mask`, which stacks layers: a
+  region pools its samples across any nonspatial data dimensions the map has,
+  such as per-view grids. Shared spatial
   maps may span unmatched geometry dependencies only when physical grids agree;
   check native labels, affine geometry, and units, not merely array shapes.
 - Base extraction must work without flox/Dask. Extras `accel` (flox) and `lazy`

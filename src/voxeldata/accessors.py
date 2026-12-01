@@ -108,8 +108,9 @@ class VoxelDataAccessor:
         Parameters
         ----------
         labels : xarray.DataArray
-            Spatial integer VoxelData label map, optionally stacked along `mask`.
-            Background zero is excluded. Physical grids must agree.
+            Integer VoxelData label map, optionally spanning nonspatial data
+            dimensions and stacked along `mask`. Background zero is excluded.
+            Physical grids must agree.
         reduction : {"mean", "sum", "median", "min", "max", "var", "std"}, default: "mean"
             Reduction applied to voxel samples in each region.
 

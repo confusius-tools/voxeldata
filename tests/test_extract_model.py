@@ -290,3 +290,80 @@ def test_shared_affine_mask_matches_common_feature_labels_before_flattening():
     np.testing.assert_array_equal(
         data.vd.extract_with_mask(mask.sel(view=[10, 20])), [20]
     )
+
+
+def _view_labels(data: xr.DataArray) -> xr.DataArray:
+    """Return a per-view label map whose regions sit at different voxels per view.
+
+    Parameters
+    ----------
+    data : xarray.DataArray
+        `(time, view, k, j, i)` samples on per-view grids.
+
+    Returns
+    -------
+    xarray.DataArray
+        `(view, k, j, i)` map: region 1 spans both views, region 2 only the second.
+    """
+    labels = data.isel(time=0).drop_vars("time").astype(int) * 0
+    labels.data[0, 0] = 1
+    labels.data[1, 1] = 1
+    labels.data[1, 0, 0] = 2
+    return labels
+
+
+def test_labels_spanning_grids_pool_each_region_across_them(
+    sample_voxeldata_view_time, label_backend
+):
+    """A map with a geometry dimension reduces each region over every grid."""
+    data = sample_voxeldata_view_time
+    labels = _view_labels(data)
+    expected = [
+        [frame[labels.values == region].mean() for region in (1, 2)]
+        for frame in data.values
+    ]
+
+    result = vd.extract_with_labels(data, labels)
+    reordered = vd.extract_with_labels(
+        data.transpose("view", "time", ...), labels.transpose("k", "view", "j", "i")
+    )
+
+    assert result.dims == ("time", "region")
+    np.testing.assert_array_equal(result.region, [1, 2])
+    np.testing.assert_allclose(result, expected)
+    # Views are paired by name, whatever the order of dimensions.
+    np.testing.assert_allclose(reordered, expected)
+
+
+def test_stacked_layers_spanning_grids_keep_overlapping_regions(
+    sample_voxeldata_view_time, label_backend
+):
+    """Overlapping mask layers may differ per grid and are named by `mask`."""
+    data = sample_voxeldata_view_time
+    first = _view_labels(data) == 1
+    second = xr.ones_like(first)
+    layers = xr.concat([first, second], dim="mask").astype(int)
+    layers = layers.assign_coords(mask=["patch", "everything"])
+    expected = [[frame[first.values].mean(), frame.mean()] for frame in data.values]
+
+    result = vd.extract_with_labels(data, layers)
+
+    assert result.dims == ("time", "region")
+    assert list(result.region.values) == ["patch", "everything"]
+    np.testing.assert_allclose(result, expected)
+
+
+def test_labels_spanning_grids_must_match_their_order(sample_voxeldata_view_time):
+    """Per-grid maps are never paired with grids by position alone."""
+    labels = _view_labels(sample_voxeldata_view_time).isel(view=[1, 0])
+
+    with pytest.raises(ValueError, match="does not share data's voxel grid"):
+        vd.extract_with_labels(sample_voxeldata_view_time, labels)
+
+
+def test_shared_labels_reject_grids_that_differ(sample_voxeldata_view_time):
+    """A map without the geometry dimension cannot stand for differing grids."""
+    labels = _view_labels(sample_voxeldata_view_time).isel(view=0, drop=True)
+
+    with pytest.raises(ValueError, match="geometry varies along 'view'"):
+        vd.extract_with_labels(sample_voxeldata_view_time, labels)

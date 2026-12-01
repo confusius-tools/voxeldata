@@ -6,7 +6,6 @@ from typing import Literal
 import numpy as np
 import xarray as xr
 
-from voxeldata._dims import VOXEL_DIMS
 from voxeldata.masks import ensure_labels
 from voxeldata.validation import canonicalize_voxeldata
 
@@ -102,26 +101,32 @@ def extract_with_labels(
     data : xarray.DataArray
         VoxelData array with arbitrary nonspatial dimensions.
     labels : xarray.DataArray
-        Spatial VoxelData label map with dimensions `(k, j, i)`, or stacked masks
-        with dimensions `(mask, k, j, i)`. Each stacked layer must contain exactly
-        one distinct nonzero value. Geometry, units, and native voxel labels must
-        match the data. Select varying data geometry before using a shared map.
+        VoxelData label map with dimensions `(k, j, i)`, optionally preceded by
+        nonspatial data dimensions such as `(view, k, j, i)` when grids differ
+        along them, and optionally stacked along `mask`. Every label dimension
+        other than `mask` is reduced: a region pools the samples carrying its id
+        across all of them. Each stacked layer must contain exactly one distinct
+        nonzero value. Geometry, units, and labels on shared dimensions must
+        match the data. A map without a geometry dimension of the data is shared
+        along it, which requires equal grids; otherwise include that dimension
+        in the map or select a geometry first.
     reduction : {"mean", "sum", "median", "min", "max", "var", "std"}, default: "mean"
         Reduction applied across voxel samples belonging to each region.
 
     Returns
     -------
     xarray.DataArray
-        Region-aggregated samples, retaining nonspatial dimensions and replacing
-        native voxel dimensions with `region`.
+        Region-aggregated samples, retaining data dimensions absent from the
+        labels and replacing the others with `region`.
 
     Raises
     ------
     TypeError
         If labels are not an integer VoxelData array.
     ValueError
-        If grids do not match, dimensions or reduction are unsupported, labels
-        are all background, or a stacked layer has zero or multiple distinct ids.
+        If grids do not match, labels have a dimension other than `mask` that
+        data lacks, the reduction is unsupported, labels are all background, or
+        a stacked layer has zero or multiple distinct ids.
 
     Notes
     -----
@@ -134,9 +139,11 @@ def extract_with_labels(
     """
     data = canonicalize_voxeldata(data, allow_extra_dims=True, preserve_dim_order=True)
     labels = ensure_labels(labels, data, "labels")
-    if tuple(labels.dims) not in (VOXEL_DIMS, ("mask", *VOXEL_DIMS)):
+    missing = [dim for dim in labels.dims if dim != "mask" and dim not in data.dims]
+    if missing:
         raise ValueError(
-            "Labels must have spatial dimensions, optionally preceded by a mask dimension."
+            f"Label dimensions {missing!r} are missing from data. Labels may only "
+            "add a `mask` dimension to the data dimensions they span."
         )
 
     if reduction not in _VALID_REDUCTIONS:
