@@ -67,3 +67,58 @@ def test_returned_frames_do_not_alias_the_index(
 
     np.testing.assert_array_equal(data.vd.affines["lab"], expected)
     assert data.vd.origin == {"z": 10.0, "y": 20.0, "x": 30.0}
+
+
+def test_metadata_setters_restore_scalar_selected_voxel_dims(
+    sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
+) -> None:
+    """Setters restore a scalar-selected voxel dim without moving the plane."""
+    plane = sample_voxeldata_3d.isel(k=1)
+    expected_origin = {"z": 11.0, "y": 20.0, "x": 30.0}
+
+    with_frame = plane.vd.set_affine("lab", named_affines["lab"])
+    with_units = plane.vd.set_world_units("um")
+    without_frame = with_frame.isel(k=0).vd.remove_affine("lab")
+    replaced = plane.vd.set_voxel_to_world(np.eye(4))
+    rebased = plane.vd.reindex_voxels()
+
+    for result in (with_frame, with_units, without_frame, rebased):
+        assert result.dims == ("k", "j", "i")
+        assert result.vd.origin == expected_origin
+        np.testing.assert_array_equal(result.values, plane.values[np.newaxis])
+    np.testing.assert_array_equal(with_frame.vd.affines["lab"], named_affines["lab"])
+    assert with_units.vd.world_units == "um"
+    assert without_frame.vd.affines == {}
+    assert replaced.vd.origin == {"z": 1.0, "y": 0.0, "x": 0.0}
+    np.testing.assert_array_equal(with_frame.k.values, [1])
+    np.testing.assert_array_equal(rebased.k.values, [0])
+
+
+def test_reindex_voxels_like_restores_scalar_selected_voxel_dims(
+    sample_voxeldata_3d: xr.DataArray,
+) -> None:
+    """A scalar-selected plane adopts the labels of its restored reference."""
+    reference = sample_voxeldata_3d.isel(k=[1])
+    plane = sample_voxeldata_3d.isel(k=1).vd.reindex_voxels()
+
+    result = plane.isel(k=0).vd.reindex_voxels_like(reference.isel(k=0))
+
+    np.testing.assert_array_equal(result.k.values, [1])
+    assert result.vd.origin == reference.vd.origin
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda plane: plane.vd.set_affine("lab", np.eye(4), inplace=True),
+        lambda plane: plane.vd.set_world_units("um", inplace=True),
+        lambda plane: plane.vd.set_voxel_to_world(np.eye(4), inplace=True),
+        lambda plane: plane.vd.reindex_voxels(inplace=True),
+    ],
+)
+def test_inplace_setters_reject_scalar_selected_voxel_dims(
+    sample_voxeldata_3d: xr.DataArray, mutate
+) -> None:
+    """In-place mutation cannot restore a missing voxel dim."""
+    with pytest.raises(ValueError, match="inplace=True needs all native voxel dims"):
+        mutate(sample_voxeldata_3d.isel(k=1))

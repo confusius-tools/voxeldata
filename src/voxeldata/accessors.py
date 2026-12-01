@@ -25,6 +25,7 @@ from voxeldata.affine import (
     get_geometry_center,
     reindex_voxels,
     reindex_voxels_like,
+    restore_scalar_voxel_dims,
 )
 from voxeldata.geometry import (
     VoxelToWorldIndex,
@@ -377,7 +378,7 @@ class VoxelDataAccessor:
         affine : numpy.typing.ArrayLike
             Homogeneous `(4, 4)` frame, or a full stack in `geometry_dims` order.
         inplace : bool, default: False
-            Whether to modify the DataArray in-place.
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
@@ -397,7 +398,7 @@ class VoxelDataAccessor:
         name : str
             Frame name to remove.
         inplace : bool, default: False
-            Whether to modify the DataArray in-place.
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
@@ -449,7 +450,7 @@ class VoxelDataAccessor:
         named_affines : mapping[str, numpy.typing.ArrayLike], optional
             Named affine frames for the new geometry.
         inplace : bool, default: False
-            Whether to modify the DataArray in-place.
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
@@ -469,8 +470,13 @@ class VoxelDataAccessor:
             if units is not None
             else (existing.units if existing is not None else "mm")
         )
+        data = (
+            self._obj
+            if existing is None
+            else restore_scalar_voxel_dims(self._obj, inplace=inplace)
+        )
         result = attach_voxel_to_world_index(
-            self._obj,
+            data,
             voxel_to_world,
             geometry_dims=geometry_dims,
             units=resolved_units,
@@ -486,7 +492,7 @@ class VoxelDataAccessor:
         units : str
             New world coordinate unit.
         inplace : bool, default: False
-            Whether to modify the DataArray in-place.
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
@@ -639,13 +645,14 @@ class VoxelDataAccessor:
         Parameters
         ----------
         inplace : bool, default: False
-            Whether to modify the DataArray in-place.
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
         xarray.DataArray
             DataArray with voxel coordinates `0, 1, ..., n - 1`.
         """
+        restore_scalar_voxel_dims(self._obj, inplace=inplace)
         return _maybe_inplace(self._obj, reindex_voxels(self._obj), inplace)
 
     def reindex_voxels_like(
@@ -664,13 +671,14 @@ class VoxelDataAccessor:
         atol : float, default: 1e-6
             Absolute tolerance for the world-coordinate alignment check.
         inplace : bool, default: False
-            Whether to modify the DataArray in-place.
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
         xarray.DataArray
             DataArray aligned on `reference`'s voxel grid.
         """
+        restore_scalar_voxel_dims(self._obj, inplace=inplace)
         return _maybe_inplace(
             self._obj,
             reindex_voxels_like(self._obj, reference, atol=atol),
@@ -745,15 +753,22 @@ class VoxelDataAccessor:
         named_affines : mapping[str, numpy.typing.ArrayLike], optional
             New named frames; defaults to the index's current frames.
         inplace : bool, default: False
-            Whether to modify the DataArray in-place.
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
         xarray.DataArray
-            DataArray with the replaced index.
+            DataArray with the replaced index. Scalar-selected voxel dims are
+            restored unless modifying in place.
+
+        Raises
+        ------
+        ValueError
+            If voxel dims are missing and `inplace` is set.
         """
+        data = restore_scalar_voxel_dims(self._obj, inplace=inplace)
         result = attach_voxel_to_world_index(
-            self._obj,
+            data,
             index.voxel_to_world,
             geometry_dims=index.geometry_dims,
             units=index.units if units is None else units,

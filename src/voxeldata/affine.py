@@ -221,6 +221,40 @@ def _require_voxel_to_world_index(da: xr.DataArray) -> "VoxelToWorldIndex":
     return index
 
 
+def restore_scalar_voxel_dims(
+    da: xr.DataArray, *, inplace: bool = False
+) -> xr.DataArray:
+    """Restore scalar-selected voxel dimensions before a geometry operation.
+
+    Parameters
+    ----------
+    da : xarray.DataArray
+        Array with voxel-to-world geometry.
+    inplace : bool, default: False
+        Whether the caller modifies `da` in place, which cannot add dimensions.
+
+    Returns
+    -------
+    xarray.DataArray
+        `da` unchanged when it has all native voxel dims, otherwise `da` with
+        scalar-selected voxel dims restored as trailing singletons. Leading
+        dimensions keep their order.
+
+    Raises
+    ------
+    ValueError
+        If voxel dims are missing and `inplace` is set, or the array cannot be
+        canonicalized.
+    """
+    from voxeldata.validation import canonicalize_voxeldata
+
+    if set(VOXEL_DIMS) <= set(da.dims):
+        return da
+    if inplace:
+        raise ValueError("inplace=True needs all native voxel dims; use inplace=False.")
+    return canonicalize_voxeldata(da, preserve_dim_order=True)
+
+
 def apply_affine(
     da: xr.DataArray,
     affine: "npt.NDArray[np.float64] | str",
@@ -277,16 +311,9 @@ def apply_affine(
     >>> float(result.coords["x"].isel(k=0, j=0, i=0))
     10.0
     """
-    from voxeldata.validation import canonicalize_voxeldata
-
     _require_voxel_to_world_index(da)
     # Restore scalar-selected axes before composing square homogeneous matrices.
-    if not set(VOXEL_DIMS) <= set(da.dims):
-        if inplace:
-            raise ValueError(
-                "inplace=True needs all native voxel dims; use inplace=False."
-            )
-        da = canonicalize_voxeldata(da)
+    da = restore_scalar_voxel_dims(da, inplace=inplace)
     index = _require_voxel_to_world_index(da)
     applied_key = affine if isinstance(affine, str) else None
     if applied_key is not None:
@@ -693,7 +720,8 @@ def reindex_voxels(da: xr.DataArray) -> xr.DataArray:
         `da` with voxel coordinates rebased to `0, 1, ..., dim - 1` and an updated
         `voxel_to_world` affine. World coordinates are unchanged. Each geometry
         retains its origin, direction, and spatial scalings. Rebasing is performed
-        for every geometry without evaluating world coordinates.
+        for every geometry without evaluating world coordinates. Scalar-selected
+        voxel dims are restored first.
 
     Raises
     ------
@@ -701,11 +729,9 @@ def reindex_voxels(da: xr.DataArray) -> xr.DataArray:
         If `da` lacks voxel-to-world geometry, or if world spacing is undefined for
         any voxel dimension.
     """
+    _require_voxel_to_world_index(da)
+    da = restore_scalar_voxel_dims(da)
     index = _require_voxel_to_world_index(da)
-    if tuple(index.voxel_dims) != VOXEL_DIMS:
-        raise ValueError(
-            "Canonicalize scalar-selected voxel dimensions before reindexing."
-        )
     label_from_position = np.eye(4)
     for axis, dim in enumerate(VOXEL_DIMS):
         labels = np.asarray(da.coords[dim].values)
@@ -758,7 +784,8 @@ def reindex_voxels_like(
     xarray.DataArray
         `data` with voxel coordinates and `voxel_to_world` replaced by `reference`'s.
         World coordinates are unchanged, since `data` and `reference` are verified to
-        already occupy the same world grid.
+        already occupy the same world grid. Scalar-selected voxel dims of either
+        array are restored first.
 
     Raises
     ------
@@ -771,6 +798,8 @@ def reindex_voxels_like(
         raise ValueError("data must have a voxel-to-world index.")
     if not has_voxel_to_world_index(reference):
         raise ValueError("reference must have a voxel-to-world index.")
+    data = restore_scalar_voxel_dims(data)
+    reference = restore_scalar_voxel_dims(reference)
     source_index = _require_voxel_to_world_index(data)
     reference_index = _require_voxel_to_world_index(reference)
     if get_voxel_to_world_spatial_dims(data) != get_voxel_to_world_spatial_dims(
