@@ -8,12 +8,13 @@ is enough to make ``data.vd`` available.
 from __future__ import annotations
 
 import warnings
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 import xarray as xr
 
-from voxeldata._dims import TIME_DIM
+from voxeldata._dims import TIME_DIM, WORLD_DIMS
 from voxeldata.affine import (
     TransformCenter,
     apply_affine,
@@ -483,6 +484,68 @@ class VoxelDataAccessor:
             geometry_dims=geometry_dims,
             units=resolved_units,
             named_affines=named_affines,
+        )
+        return _maybe_inplace(self._obj, result, inplace)
+
+    def assign_geometry_coords(
+        self,
+        coords: Mapping[str, Any] | None = None,
+        *,
+        inplace: bool = False,
+        **coords_kwargs: Any,
+    ) -> xr.DataArray:
+        """Relabel geometry dimensions, keeping every grid at its position.
+
+        Xarray's `assign_coords` cannot tell the index that labels changed, so
+        relabelling a geometry dimension through it invalidates the array. This
+        assigns the labels and rebuilds the index with them. Data, affines, and
+        named frames keep their order; use `.isel()`/`.sel()` to reorder.
+
+        Parameters
+        ----------
+        coords : mapping[str, Any], optional
+            New labels keyed by geometry dimension, as accepted by
+            `DataArray.assign_coords`.
+        inplace : bool, default: False
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
+        **coords_kwargs : Any
+            Keyword form of `coords`.
+
+        Returns
+        -------
+        xarray.DataArray
+            DataArray whose geometry dimensions carry the new labels.
+
+        Raises
+        ------
+        ValueError
+            If a key is not a geometry dimension, or the DataArray has no
+            voxel-to-world index.
+        """
+        labels = {**(coords or {}), **coords_kwargs}
+        _require_index(self._obj)
+        data = restore_scalar_voxel_dims(self._obj, inplace=inplace)
+        index = _require_index(data)
+        unknown = [dim for dim in labels if dim not in index.geometry_dims]
+        if unknown:
+            raise ValueError(
+                f"{unknown!r} are not geometry dimensions {index.geometry_dims!r}; "
+                "use assign_coords for other coordinates."
+            )
+        relabeled = data.drop_vars(WORLD_DIMS)
+        for dim, values in labels.items():
+            # Plain labels keep the attributes of the coordinate they replace.
+            if dim in data.coords and not isinstance(
+                values, xr.DataArray | xr.Variable | tuple
+            ):
+                values = (dim, np.asarray(values), data.coords[dim].attrs)
+            relabeled = relabeled.assign_coords({dim: values})
+        result = attach_voxel_to_world_index(
+            relabeled,
+            index.voxel_to_world,
+            geometry_dims=index.geometry_dims,
+            units=index.units,
+            named_affines=index.named_affines,
         )
         return _maybe_inplace(self._obj, result, inplace)
 

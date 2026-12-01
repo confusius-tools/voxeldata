@@ -95,8 +95,10 @@ assert data.vd.geometry_dims == ("view",)
 
 **Limitation:** native Xarray `.reindex()` is unsupported on geometry dimensions;
 use `.isel()` or `.sel()` to select/reorder existing labels instead. Alignment that
-changes those labels is also unsupported. This does not affect the explicit
-`.vd.reindex_voxels()` and `.vd.reindex_voxels_like()` geometry operations.
+changes those labels is also unsupported. To relabel a geometry dimension, use
+`.vd.assign_geometry_coords(view=[...])` rather than `assign_coords`, which cannot
+update the index. This does not affect the explicit `.vd.reindex_voxels()` and
+`.vd.reindex_voxels_like()` geometry operations.
 
 Creation preserves the supplied nonspatial dimension order. For example, both
 `(time, view, k, j, i)` and `(view, time, k, j, i)` are valid.

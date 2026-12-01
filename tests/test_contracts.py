@@ -409,3 +409,44 @@ def test_oblique_point_lookup_honours_explicit_tolerance(
     assert plane.sel(off_plane, method="nearest").item() == expected
     with pytest.raises(KeyError, match="farther than the tolerance"):
         plane.sel(off_plane, method="nearest", tolerance=0.3)
+
+
+def test_assign_geometry_coords_relabels_without_moving_grids(
+    sample_voxeldata_views: xr.DataArray, view_affines: np.ndarray
+) -> None:
+    """Relabelling keeps data, affines, and frames at their positions."""
+    frames = np.stack([np.eye(4), np.diag([2.0, 2.0, 2.0, 1.0])])
+    data = sample_voxeldata_views.vd.set_affine("lab", frames)
+    data.coords["view"].attrs["units"] = "deg"
+
+    result = data.vd.assign_geometry_coords(view=[-5.0, 5.0])
+
+    assert result.coords["view"].attrs == {"units": "deg"}
+    np.testing.assert_array_equal(result.vd.voxel_to_world, view_affines)
+    np.testing.assert_array_equal(result.vd.affines["lab"], frames)
+    second = result.sel(view=5.0)
+    np.testing.assert_array_equal(second.values, data.isel(view=1).values)
+    np.testing.assert_array_equal(second.vd.voxel_to_world, view_affines[1])
+    np.testing.assert_array_equal(second.vd.affines["lab"], frames[1])
+    # The input keeps its labels unless modified in place.
+    np.testing.assert_array_equal(data.coords["view"], [10, 20])
+    assert data.vd.assign_geometry_coords({"view": [1, 2]}, inplace=True) is data
+    np.testing.assert_array_equal(data.sel(view=2).vd.voxel_to_world, view_affines[1])
+
+
+def test_assign_geometry_coords_rejects_other_dimensions(
+    sample_voxeldata_view_time: xr.DataArray,
+) -> None:
+    """Only geometry dimensions are relabelled through the index."""
+    with pytest.raises(ValueError, match="not geometry dimensions"):
+        sample_voxeldata_view_time.vd.assign_geometry_coords(k=[5, 6])
+
+
+def test_relabelling_through_xarray_points_to_assign_geometry_coords(
+    sample_voxeldata_views: xr.DataArray,
+) -> None:
+    """Labels replaced behind the index's back fail with the supported remedy."""
+    relabelled = sample_voxeldata_views.assign_coords(view=[1, 2])
+
+    with pytest.raises(ValueError, match="assign_geometry_coords"):
+        _ = relabelled.vd.voxel_to_world

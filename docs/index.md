@@ -156,8 +156,10 @@ assert moving.isel(time=0, view=1).vd.geometry_dims == ()
     alignment that changes their labels. Xarray may bypass the custom world index
     during these operations, leaving stale geometry. VoxelData access/validation
     rejects mismatching indexed geometry labels; Xarray's raw world coordinates
-    cannot perform this parent-array check. Replacing geometry-axis labels directly
-    has the same restriction. Concatenation is supported along existing geometry
+    cannot perform this parent-array check. Replacing geometry-axis labels with
+    `assign_coords` has the same restriction; relabel them with
+    `.vd.assign_geometry_coords(view=[...])`, which rebuilds the index with the
+    new labels. Concatenation is supported along existing geometry
     axes with matching other coordinates; concatenating native voxel axes is not.
     The explicit `.vd.reindex_voxels()` and `.vd.reindex_voxels_like()` operations
     rebuild the geometry and are not affected by this restriction.

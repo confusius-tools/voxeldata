@@ -1537,8 +1537,11 @@ def get_voxel_to_world_index(data: xr.DataArray) -> VoxelToWorldIndex | None:
                     data.coords[dim].values, labels
                 ):
                     raise ValueError(
-                        f"Geometry coordinate {dim!r} no longer matches the affine index. "
-                        "Use .isel()/.sel() rather than .reindex(), alignment, or coordinate replacement on geometry dimensions."
+                        f"Geometry coordinate {dim!r} no longer matches the "
+                        "affine index. Relabel geometry dimensions with "
+                        ".vd.assign_geometry_coords() rather than .assign_coords(), "
+                        "and select or reorder them with .isel()/.sel() rather "
+                        "than .reindex() or alignment."
                     )
             return index
     return None

@@ -367,7 +367,7 @@ def test_stale_geometry_after_unsupported_reindex_is_rejected(
         result = data.assign_coords(view=[10, 20])
     with pytest.raises(ValueError, match="no longer matches the affine index"):
         result.vd.validate()
-    with pytest.raises(ValueError, match="Use .isel"):
+    with pytest.raises(ValueError, match=r"\.isel\(\)/\.sel\(\) rather than \.reindex"):
         _ = result.vd.voxel_to_world
 
 

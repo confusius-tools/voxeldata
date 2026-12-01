@@ -66,6 +66,10 @@ API details belong in `docs/api/` and the README, not session logs.
 - Native `.reindex()`/alignment changing geometry labels is unsupported. Use
   `.isel()`/`.sel()`; `.vd` validation detects indexed-label mismatches, but raw
   world-coordinate access cannot. Do not monkey-patch Xarray to work around this.
+  Relabel geometry dimensions with `.vd.assign_geometry_coords()`, never
+  `assign_coords`: Xarray does not notify the index.
+- World lookup never matches points outside the grid; `tolerance` bounds nearest
+  matches per world axis, on axis-aligned and oblique geometry alike.
   `.vd.reindex_voxels()` and `.vd.reindex_voxels_like()` are distinct, supported APIs.
   Select all geometry dependencies before a separate world-coordinate lookup.
 - Binary extraction flattens all mask dimensions, including extra feature axes.
