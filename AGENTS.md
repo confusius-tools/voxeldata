@@ -53,7 +53,7 @@ API details belong in `docs/api/` and the README; planned work belongs in
   dependencies first for grid-specific summaries.
 - Named frames live on `VoxelToWorldIndex.named_affines`. Frames are finite, homogeneous
   world-frame `(4, 4)` matrices or full geometry-shaped stacks. Named frames need not
-  share scales; index equality remains geometry-only.
+  share scales; index equality compares geometry and units, never frames.
 - Applying a frame re-expresses other frames as `frame @ inv(action)`, aligned by
   dependency names, and stores an exact shared identity for the applied name.
   `set_voxel_to_world` drops frames with a warning unless explicitly supplied;

@@ -594,8 +594,8 @@ class VoxelToWorldIndex(Index):
             return self
         raise ValueError(
             "Cannot automatically align VoxelToWorldIndex-backed arrays with "
-            f"different world coordinates using join={how!r}. Resample one array "
-            "onto the other's grid first."
+            f"different world coordinates or units using join={how!r}. Resample "
+            "one array onto the other's grid or convert its units first."
         )
 
     def reindex_like(self, other: Index) -> dict[Hashable, Any]:
@@ -621,8 +621,8 @@ class VoxelToWorldIndex(Index):
             return {}
         raise ValueError(
             "Cannot automatically reindex VoxelToWorldIndex-backed arrays with "
-            "different world coordinates. Resample one array onto the other's grid "
-            "first."
+            "different world coordinates or units. Resample one array onto the "
+            "other's grid or convert its units first."
         )
 
     def equals(
@@ -645,8 +645,9 @@ class VoxelToWorldIndex(Index):
         Returns
         -------
         bool
-            Whether the two indexes have equal affines and wrapped transforms (or,
-            with geometry dimensions excluded, matching remaining geometry).
+            Whether the two indexes have equal units, affines, and wrapped transforms
+            (or, with geometry dimensions excluded, matching remaining geometry).
+            Named frames are not compared.
         """
         if not isinstance(other, VoxelToWorldIndex):
             return False
@@ -682,7 +683,8 @@ class VoxelToWorldIndex(Index):
                 )
             )
         return (
-            self.voxel_to_world.shape == other.voxel_to_world.shape
+            self.units == other.units
+            and self.voxel_to_world.shape == other.voxel_to_world.shape
             and voxel_affines_match(self.voxel_to_world, other.voxel_to_world)
             and bool(
                 cast(Index, self._index).equals(
