@@ -132,7 +132,7 @@ def extract_with_labels(
     spatial dimensions when needed. Label metadata are evaluated eagerly to
     determine groups. No modality-specific acquisition metadata are required.
     """
-    data = canonicalize_voxeldata(data, allow_extra_dims=True)
+    data = canonicalize_voxeldata(data, allow_extra_dims=True, preserve_dim_order=True)
     labels = ensure_labels(labels, data, "labels")
     if tuple(labels.dims) not in (VOXEL_DIMS, ("mask", *VOXEL_DIMS)):
         raise ValueError(

@@ -122,3 +122,28 @@ def test_inplace_setters_reject_scalar_selected_voxel_dims(
     """In-place mutation cannot restore a missing voxel dim."""
     with pytest.raises(ValueError, match="inplace=True needs all native voxel dims"):
         mutate(sample_voxeldata_3d.isel(k=1))
+
+
+def test_extraction_and_restoration_keep_leading_dim_order(
+    sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
+) -> None:
+    """Nonspatial dimensions keep their input order, even with `time` first."""
+    data = sample_voxeldata_3dt.expand_dims(run=[1, 2], axis=1).copy(deep=True)
+    data.data = np.arange(data.size, dtype=float).reshape(data.shape)
+    assert data.dims == ("time", "run", "k", "j", "i")
+    mask = make_sample_voxeldata_mask()
+    mask.values[0, 1, :] = True
+    labels = mask.astype(int)
+
+    signals = data.vd.extract_with_mask(mask)
+    regions = data.vd.extract_with_labels(labels)
+    restored = data.isel(k=0).vd.translate([1.0, 0.0, 0.0])
+
+    assert signals.dims == ("time", "run", "space")
+    np.testing.assert_array_equal(signals.values, data.values[:, :, 0, 1, :])
+    assert regions.dims == ("time", "run", "region")
+    np.testing.assert_allclose(
+        regions.sel(region=1).values, data.values[:, :, 0, 1, :].mean(axis=-1)
+    )
+    assert restored.dims == ("time", "run", "k", "j", "i")
+    assert signals.vd.unmask(mask).dims == ("time", "run", "k", "j", "i")

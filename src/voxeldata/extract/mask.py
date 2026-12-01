@@ -128,7 +128,8 @@ def extract_with_mask(
     """
     if join not in ("exact", "inner"):
         raise ValueError("join must be 'exact' or 'inner'.")
-    data = canonicalize_voxeldata(data)
+    # Only the mask's canonical order defines `space`; data keeps its own order.
+    data = canonicalize_voxeldata(data, preserve_dim_order=True)
     mask = canonicalize_voxeldata(mask)
     check_mask_dtype(mask, "mask")
     data, mask = _match_mask_labels(data, mask, join)
