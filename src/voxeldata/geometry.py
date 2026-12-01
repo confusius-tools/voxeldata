@@ -448,9 +448,9 @@ class VoxelToWorldIndex(Index):
             Maximum absolute distance, in world units, between a requested label and
             the matched voxel's world coordinate, for exact and nearest lookup alike.
             If not provided, exact lookup uses `1e-8` to absorb float roundoff and
-            nearest lookup accepts any label within the axis range. Forwarded
-            unchanged to `CoordinateTransformIndex.sel` when the query doesn't
-            resolve independently per axis.
+            nearest lookup accepts any label within the axis range. Point-wise
+            lookup on oblique geometry follows the same rule per world axis: points
+            outside the grid never match.
 
         Returns
         -------
@@ -463,9 +463,9 @@ class VoxelToWorldIndex(Index):
             If `data` still carries geometry-dependent (stacked) geometry and `labels`
             selects world coordinates; select all geometry dependencies first.
         KeyError
-            If an independently-resolved world coordinate label is farther than
-            `tolerance` from every voxel (for nearest lookup, only when a tolerance
-            is given), or falls outside the axis's range by more than `tolerance`.
+            If a world coordinate label or point is farther than `tolerance` from
+            every voxel (for nearest lookup, only when a tolerance is given), or
+            falls outside the grid by more than `tolerance`.
         """
         transform = self._index.transform
         assert isinstance(transform, VoxelToWorldTransform)
@@ -511,9 +511,14 @@ class VoxelToWorldIndex(Index):
                 else label
                 for name, label in coord_labels.items()
             }
-            return self._index.sel(
-                point_labels, method=method or "nearest", tolerance=tolerance
-            )
+            # Unmatched positions are NaN; the delegated lookup rounds them before
+            # they are rejected below, which would otherwise warn on the cast.
+            with np.errstate(invalid="ignore"):
+                result = self._index.sel(
+                    point_labels, method=method or "nearest", tolerance=tolerance
+                )
+            self._require_point_matches(point_labels, tolerance)
+            return result
 
         # Each axis-aligned coordinate resolves on its own voxel dimension. This
         # path supports slices, exact lookup, and nearest lookup.
@@ -585,6 +590,78 @@ class VoxelToWorldIndex(Index):
                     )
                 dim_indexers[dim] = np.rint(position).astype(int)
         return IndexSelResult(dim_indexers)
+
+    def _require_point_matches(
+        self, point_labels: Mapping[Hashable, Any], tolerance: float | None
+    ) -> None:
+        """Reject world points that the oblique lookup cannot honestly match.
+
+        `CoordinateTransformIndex.sel` clamps points outside the grid to its
+        nearest edge sample and ignores `tolerance`. This applies the same rules
+        as the axis-aligned path.
+
+        Parameters
+        ----------
+        point_labels : mapping[Hashable, Any]
+            Requested `z`/`y`/`x` labels, as arrays or Xarray objects of one shape.
+        tolerance : float, optional
+            Maximum absolute distance, in world units and per world axis, between a
+            requested point and its matched voxel. If not provided, any point
+            inside the grid matches.
+
+        Raises
+        ------
+        KeyError
+            If a point lies outside the grid, has no matching voxel label, or is
+            farther than `tolerance` from its matched voxel.
+        """
+        transform = self._index.transform
+        assert isinstance(transform, VoxelToWorldTransform)
+        affine = np.asarray(transform.voxel_to_world, dtype=np.float64)
+        world = np.stack(
+            [
+                np.asarray(getattr(point_labels[name], "values", point_labels[name]))
+                for name in WORLD_DIMS
+            ]
+        ).astype(np.float64)
+        points = world.reshape(len(WORLD_DIMS), -1)
+        voxels = (
+            np.linalg.inv(affine) @ np.vstack([points, np.ones(points.shape[1])])
+        )[:-1]
+
+        # The grid edge nearest to each point: active dimensions are clamped to
+        # their label range, and a scalar-selected dimension keeps the point's own
+        # value so that distance from the selected plane is only bounded by an
+        # explicit tolerance, as on the axis-aligned path.
+        edge = voxels.copy()
+        matched = voxels.copy()
+        found = np.ones(points.shape[1], dtype=bool)
+        for row, dim in enumerate(VOXEL_DIMS):
+            if dim in transform.fixed_voxel_coords:
+                matched[row] = transform.fixed_voxel_coords[dim]
+                continue
+            voxel_axis = np.asarray(transform.active_voxel_coords[dim], np.float64)
+            edge[row] = np.clip(voxels[row], np.min(voxel_axis), np.max(voxel_axis))
+            position = _reverse_lookup_positions(voxels[row], voxel_axis)
+            found &= ~np.isnan(position)
+            matched[row] = voxel_axis[np.rint(np.nan_to_num(position)).astype(int)]
+
+        linear, offset = affine[:-1, :-1], affine[:-1, -1:]
+        # Without a tolerance, only float roundoff separates a point from the grid.
+        grid_tolerance = 1e-8 if tolerance is None else tolerance
+        valid = found & np.all(
+            np.abs(points - (linear @ edge + offset)) <= grid_tolerance, axis=0
+        )
+        if tolerance is not None:
+            valid &= np.all(
+                np.abs(points - (linear @ matched + offset)) <= tolerance, axis=0
+            )
+        if not np.all(valid):
+            point = dict(zip(WORLD_DIMS, points[:, ~valid][:, 0].tolist(), strict=True))
+            raise KeyError(
+                f"World point {point!r} not found: it lies outside the grid or "
+                "farther than the tolerance from the nearest voxel."
+            )
 
     def join(self, other: Index, how: str = "inner") -> Self:
         """Reject implicit alignment of different world grids with a useful error.

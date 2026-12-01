@@ -127,7 +127,8 @@ assert moving.isel(time=0, view=1).vd.geometry_dims == ()
   fixed: `(k, j, i)` map to `(z, y, x)`.
 - **World lookup:** select a scalar on *every* geometry dimension first, then make a
   separate world-coordinate `.sel()` call. A combined geometry/world lookup cannot
-  be resolved by Xarray's independent indexes and raises an error.
+  be resolved by Xarray's independent indexes and raises an error. Points outside
+  the grid raise `KeyError`, and `tolerance` bounds nearest matches per world axis.
 - **Frames and composition:** named frames live on the index, not in array attrs.
   Each frame is shared `(4, 4)` or has the complete ordered geometry batch shape.
   `.vd.apply(action, geometry_dims=("view",))` aligns action axes by name and may

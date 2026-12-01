@@ -367,3 +367,45 @@ def test_extraction_and_restoration_keep_leading_dim_order(
     )
     assert restored.dims == ("time", "run", "k", "j", "i")
     assert signals.vd.unmask(mask).dims == ("time", "run", "k", "j", "i")
+
+
+def test_oblique_point_lookup_rejects_points_outside_the_grid(
+    sample_voxeldata_3d_oblique: xr.DataArray, oblique_affine: np.ndarray
+) -> None:
+    """Oblique lookup matches in-grid points only, never the clamped edge sample."""
+    inside = dict(zip("zyx", (oblique_affine @ [0.6, 1.4, 2.6, 1])[:3], strict=True))
+    outside = dict(zip("zyx", (oblique_affine @ [3, 1, 1, 1])[:3], strict=True))
+
+    result = sample_voxeldata_3d_oblique.sel(inside, method="nearest")
+
+    assert result.item() == sample_voxeldata_3d_oblique.isel(k=1, j=1, i=3).item()
+    with pytest.raises(KeyError, match="outside the grid"):
+        sample_voxeldata_3d_oblique.sel(outside, method="nearest")
+    points = {
+        name: xr.DataArray([inside[name], outside[name]], dims="point")
+        for name in "zyx"
+    }
+    with pytest.raises(KeyError, match="outside the grid"):
+        sample_voxeldata_3d_oblique.sel(points, method="nearest")
+
+
+def test_oblique_point_lookup_honours_explicit_tolerance(
+    sample_voxeldata_3d_oblique: xr.DataArray, oblique_affine: np.ndarray
+) -> None:
+    """A tolerance bounds the world distance to the matched oblique voxel."""
+    # The matched voxel (1, 1, 3) lies at most 0.2 away along any world axis.
+    point = dict(zip("zyx", (oblique_affine @ [0.6, 1.4, 2.6, 1])[:3], strict=True))
+    expected = sample_voxeldata_3d_oblique.isel(k=1, j=1, i=3).item()
+
+    result = sample_voxeldata_3d_oblique.sel(point, method="nearest", tolerance=0.21)
+
+    assert result.item() == expected
+    with pytest.raises(KeyError, match="farther than the tolerance"):
+        sample_voxeldata_3d_oblique.sel(point, method="nearest", tolerance=0.19)
+
+    # A scalar-selected plane accepts off-plane points unless a tolerance is given.
+    plane = sample_voxeldata_3d_oblique.isel(k=1)
+    off_plane = dict(zip("zyx", (oblique_affine @ [0, 1, 3, 1])[:3], strict=True))
+    assert plane.sel(off_plane, method="nearest").item() == expected
+    with pytest.raises(KeyError, match="farther than the tolerance"):
+        plane.sel(off_plane, method="nearest", tolerance=0.3)
