@@ -1402,8 +1402,6 @@ def _is_axis_aligned_affine(voxel_to_world: npt.ArrayLike) -> bool:
     """
     affine = np.asarray(voxel_to_world, dtype=np.float64)
     linear = affine[..., :-1, :-1]
-    # The linear part is rectangular when a voxel dimension was reduced to a scalar,
-    # which drops its column.
     off_diagonal = ~np.eye(*linear.shape[-2:], dtype=bool)
     return bool(np.all(_get_negligible_linear_terms(linear)[..., off_diagonal]))
 
@@ -1780,11 +1778,16 @@ def has_axis_aligned_voxel_to_world_index(data: xr.DataArray) -> bool:
     -------
     bool
         Whether `data` carries voxel-to-world geometry and its `voxel_to_world`
-        affine is axis-aligned.
+        affine is axis-aligned. Selecting a voxel dimension with a scalar index does
+        not change the answer.
     """
-    if not has_voxel_to_world_index(data):
+    index = get_voxel_to_world_index(data)
+    if index is None:
         return False
-    return _is_axis_aligned_affine(get_voxel_to_world_affine(data))
+    # Test the index's full affine. The affine of the remaining dimensions loses
+    # the column of a scalar-selected one, and comparing it with its positional
+    # diagonal only paired columns with the right world axes when `i` was dropped.
+    return _is_axis_aligned_affine(index.voxel_to_world)
 
 
 def has_voxel_to_world_index(data: xr.DataArray) -> bool:
