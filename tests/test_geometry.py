@@ -99,6 +99,52 @@ def test_descending_world_slices(sample_voxeldata_3d: xr.DataArray) -> None:
     assert flipped.sel(x=slice(33, 39)).sizes["i"] == 0
 
 
+@pytest.mark.parametrize(
+    "voxel_to_world",
+    [
+        np.diag([2.0, 3.0, 4.0, 1.0]),
+        # Each world axis follows one voxel axis, but not its own.
+        np.array([[0, 3.0, 0, 0], [2.0, 0, 0, 0], [0, 0, 4.0, 0], [0, 0, 0, 1]]),
+    ],
+    ids=["diagonal", "permuted"],
+)
+def test_vectorized_lookup_on_aligned_rows_selects_one_voxel_per_point(
+    voxel_to_world: np.ndarray,
+) -> None:
+    """Indexers sharing a dimension select points, not their outer product."""
+    data = vd.create_voxeldata(
+        np.arange(60).reshape(3, 4, 5),
+        dims=("k", "j", "i"),
+        voxel_to_world=voxel_to_world,
+    )
+    voxels = np.array([[0, 1, 2], [2, 3, 4], [1, 0, 0]])
+    world = (voxel_to_world @ np.c_[voxels, np.ones(3)].T)[:3]
+
+    selected = data.sel(
+        {
+            name: xr.DataArray(world[axis], dims="point")
+            for axis, name in enumerate("zyx")
+        },
+        method="nearest",
+    )
+
+    assert selected.dims == ("point",)
+    np.testing.assert_array_equal(
+        selected.values, [data.values[tuple(voxel)] for voxel in voxels]
+    )
+
+
+def test_vectorized_lookup_of_one_axis_keeps_the_other_axes(
+    sample_voxeldata_irregular: xr.DataArray,
+) -> None:
+    """A vectorized label on one world axis replaces its voxel dimension."""
+    data = sample_voxeldata_irregular
+    selected = data.sel(z=xr.DataArray([20, 0, 20], dims="point"))
+
+    assert selected.dims == ("point", "j", "i")
+    np.testing.assert_array_equal(selected.values, data.values[[1, 0, 1]])
+
+
 def test_oblique_vectorized_nearest_lookup_selects_the_closest_voxel(
     sample_voxeldata_3d_oblique: xr.DataArray,
 ) -> None:

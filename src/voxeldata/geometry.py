@@ -432,7 +432,8 @@ class VoxelToWorldIndex(Index):
         the whole query instead delegates to `CoordinateTransformIndex.sel`, which
         only supports point-wise `nearest` queries providing all axes at once.
         Affine terms that are zero up to single-precision noise are ignored when
-        deciding which rows are axis-aligned.
+        deciding which rows are axis-aligned. Labels sharing a dimension select one
+        voxel per label, as with an ordinary Xarray index.
 
         Geometry dimensions have separate ordinary indexes. Select a scalar on
         every geometry dependency before selecting world coordinates in a separate
@@ -618,7 +619,13 @@ class VoxelToWorldIndex(Index):
                         f"World coordinate {name}={label!r} not found along "
                         f"dimension {dim!r}."
                     )
-                dim_indexers[dim] = np.rint(position).astype(int)
+                indexer = np.rint(position).astype(int)
+                # Labels with their own dimensions request one voxel per label, as
+                # for an ordinary Xarray index. A plain array indexer would select
+                # the outer product of the per-axis matches instead.
+                if isinstance(label, Variable | xr.DataArray):
+                    indexer = Variable(label.dims, indexer)
+                dim_indexers[dim] = indexer
         return IndexSelResult(dim_indexers)
 
     def _require_point_matches(
