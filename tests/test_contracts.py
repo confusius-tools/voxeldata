@@ -326,6 +326,46 @@ def test_nearest_lookup_honours_explicit_tolerance(
         plane.sel(z=10.4, method="nearest", tolerance=0.1)
 
 
+def test_single_precision_noise_keeps_geometry_axis_aligned() -> None:
+    """Off-axis terms at single-precision level do not make a grid oblique.
+
+    An affine rebuilt from a NIfTI qform quaternion is diagonal only up to float32
+    noise. Per-axis selection must still work, including with labels read from the
+    array's own world coordinates, which include the noise.
+    """
+    affine = np.diag([0.4, 0.1, 0.2, 1.0])
+    affine[0, 1] = 4e-9
+    volume = vd.create_voxeldata(
+        np.arange(4 * 6 * 8).reshape(4, 6, 8),
+        dims=("k", "j", "i"),
+        voxel_to_world=affine,
+    )
+
+    assert volume.vd.is_axis_aligned
+    assert volume.sel(z=slice(0.3, 0.9)).k.values.tolist() == [1, 2]
+    own_label = float(volume.z.isel(k=2, j=5, i=7))
+    assert own_label != 0.8
+    assert volume.sel(z=own_label).k.item() == 2
+
+
+def test_small_rotation_is_not_axis_aligned() -> None:
+    """A rotation well above single-precision noise still counts as oblique."""
+    angle = 1e-4
+    affine = np.eye(4)
+    affine[:3, :3] = np.array(
+        [
+            [np.cos(angle), -np.sin(angle), 0],
+            [np.sin(angle), np.cos(angle), 0],
+            [0, 0, 1],
+        ]
+    ) @ np.diag([0.4, 0.1, 0.2])
+    volume = vd.create_voxeldata(
+        np.zeros((4, 6, 8)), dims=("k", "j", "i"), voxel_to_world=affine
+    )
+
+    assert not volume.vd.is_axis_aligned
+
+
 def test_oblique_point_lookup_accepts_scalar_labels(
     sample_voxeldata_3d_oblique: xr.DataArray,
 ) -> None:

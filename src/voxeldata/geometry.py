@@ -431,6 +431,8 @@ class VoxelToWorldIndex(Index):
         oblique). If any requested row depends on more than one voxel dimension,
         the whole query instead delegates to `CoordinateTransformIndex.sel`, which
         only supports point-wise `nearest` queries providing all axes at once.
+        Affine terms that are zero up to single-precision noise are ignored when
+        deciding which rows are axis-aligned.
 
         Geometry dimensions have separate ordinary indexes. Select a scalar on
         every geometry dependency before selecting world coordinates in a separate
@@ -491,10 +493,11 @@ class VoxelToWorldIndex(Index):
         # per row, not per affine: an oblique affine can still have one axis-aligned
         # row.
         linear = np.asarray(transform.voxel_to_world, dtype=np.float64)[:-1, :-1]
+        negligible = _get_negligible_linear_terms(linear)
         single_axis: dict[Hashable, tuple[int, int]] = {}
         for name in coord_labels:
             row = WORLD_DIMS.index(name)
-            nonzero_columns = np.nonzero(~np.isclose(linear[row], 0.0, atol=1e-12))[0]
+            nonzero_columns = np.nonzero(~negligible[row])[0]
             if nonzero_columns.size == 1:
                 single_axis[name] = (row, int(nonzero_columns[0]))
 
@@ -534,6 +537,15 @@ class VoxelToWorldIndex(Index):
             scale = linear[row, column]
             offset = transform.voxel_to_world[row, -1]
             label = coord_labels[name]
+            # The world coordinates users read include the negligible off-axis terms
+            # that this per-axis lookup ignores, so labels taken from the array may
+            # differ from the per-axis values by up to their largest contribution.
+            axis_tolerance = tolerance + sum(
+                abs(linear[row, other])
+                * _get_voxel_extent(transform, VOXEL_DIMS[other])
+                for other in range(linear.shape[1])
+                if other != column
+            )
             if dim in transform.fixed_voxel_coords:
                 # A scalar `isel` reduced this dim, so the array lies in a single world
                 # plane. Validate the label against that plane instead of silently
@@ -549,7 +561,7 @@ class VoxelToWorldIndex(Index):
                     matched = not bound_matches or bool(
                         np.all(
                             np.abs(np.asarray(label, dtype=np.float64) - plane)
-                            <= tolerance
+                            <= axis_tolerance
                         )
                     )
                 if not matched:
@@ -578,12 +590,12 @@ class VoxelToWorldIndex(Index):
                 world_axis = scale * voxel_axis + offset
                 valid = (
                     ~np.isnan(position)
-                    & (label_array >= np.min(world_axis) - tolerance)
-                    & (label_array <= np.max(world_axis) + tolerance)
+                    & (label_array >= np.min(world_axis) - axis_tolerance)
+                    & (label_array <= np.max(world_axis) + axis_tolerance)
                 )
                 if bound_matches:
                     snapped = np.rint(np.nan_to_num(position)).astype(int)
-                    valid &= np.abs(label_array - world_axis[snapped]) <= tolerance
+                    valid &= np.abs(label_array - world_axis[snapped]) <= axis_tolerance
                 if not np.all(valid):
                     raise KeyError(
                         f"World coordinate {name}={label!r} not found along "
@@ -1311,6 +1323,51 @@ class VoxelToWorldTransform(CoordinateTransform):
         )
 
 
+_AXIS_ALIGNMENT_RTOL = 1e-6
+"""Size below which a term of an affine's linear part counts as zero, relative to its
+largest term. It sits just above single precision, so that an affine rebuilt from
+single-precision storage, such as a NIfTI qform quaternion, stays axis-aligned."""
+
+
+def _get_negligible_linear_terms(linear: npt.NDArray[np.float64]) -> npt.NDArray[Any]:
+    """Return which terms of an affine's linear part are zero up to storage noise.
+
+    Parameters
+    ----------
+    linear : (*geometry_shape, N, N) numpy.ndarray
+        Linear part of one voxel-to-world affine, or of a stack of them.
+
+    Returns
+    -------
+    (*geometry_shape, N, N) numpy.ndarray
+        Boolean array, `True` where a term is at most `_AXIS_ALIGNMENT_RTOL` times
+        the largest term of its own linear part.
+    """
+    largest = np.max(np.abs(linear), axis=(-2, -1), keepdims=True)
+    return np.abs(linear) <= _AXIS_ALIGNMENT_RTOL * largest
+
+
+def _get_voxel_extent(transform: VoxelToWorldTransform, dim: str) -> float:
+    """Return the largest absolute voxel label of a dimension.
+
+    Parameters
+    ----------
+    transform : VoxelToWorldTransform
+        Transform holding the voxel labels.
+    dim : str
+        Voxel dimension name.
+
+    Returns
+    -------
+    float
+        Largest absolute label along `dim`, or the absolute fixed label when the
+        dimension was reduced to a scalar.
+    """
+    if dim in transform.fixed_voxel_coords:
+        return abs(float(transform.fixed_voxel_coords[dim]))
+    return float(np.max(np.abs(transform.active_voxel_coords[dim])))
+
+
 def _is_axis_aligned_affine(voxel_to_world: npt.ArrayLike) -> bool:
     """Return whether the affine has no cross-axis mixing.
 
@@ -1323,15 +1380,13 @@ def _is_axis_aligned_affine(voxel_to_world: npt.ArrayLike) -> bool:
     Returns
     -------
     bool
-        Whether the affine linear part is diagonal up to floating-point noise, for
-        every geometry when a stack is given.
+        Whether the affine linear part is diagonal up to single-precision noise
+        (see `_AXIS_ALIGNMENT_RTOL`), for every geometry when a stack is given.
     """
     affine = np.asarray(voxel_to_world, dtype=np.float64)
     linear = affine[..., :-1, :-1]
-    diagonal = np.zeros_like(linear)
-    axis = np.arange(linear.shape[-1])
-    diagonal[..., axis, axis] = linear[..., axis, axis]
-    return bool(np.allclose(linear, diagonal, rtol=1e-10, atol=1e-12))
+    off_diagonal = ~np.eye(linear.shape[-1], dtype=bool)
+    return bool(np.all(_get_negligible_linear_terms(linear)[..., off_diagonal]))
 
 
 def attach_voxel_to_world_index(
