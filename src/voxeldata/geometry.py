@@ -464,7 +464,9 @@ class VoxelToWorldIndex(Index):
         ------
         ValueError
             If `data` still carries geometry-dependent (stacked) geometry and `labels`
-            selects world coordinates; select all geometry dependencies first.
+            selects world coordinates; select all geometry dependencies first. Also
+            if a range (slice) is requested on a world coordinate that depends on
+            several voxel dimensions.
         KeyError
             If a world coordinate label or point is farther than `tolerance` from
             every voxel (for nearest lookup, only when a tolerance is given), or
@@ -505,6 +507,21 @@ class VoxelToWorldIndex(Index):
         # `CoordinateTransformIndex.sel`, which supports only nearest lookup with
         # all axes given at once.
         if len(single_axis) != len(coord_labels):
+            ranges = [
+                str(name)
+                for name, label in coord_labels.items()
+                if isinstance(label, slice)
+            ]
+            if ranges:
+                # The delegated lookup fails on slices with an arithmetic TypeError
+                # that says nothing about the geometry.
+                raise ValueError(
+                    f"Cannot select a range of world coordinate(s) {ranges} on "
+                    "oblique geometry: they depend on several voxel dimensions, so a "
+                    "range does not select a rectangular block of voxels. Select the "
+                    "voxel nearest to a full (z, y, x) point with method='nearest', "
+                    "or select voxels by index with .isel()."
+                )
             # Xarray's transform index only accepts Variable/DataArray labels;
             # scalars become 0D variables so a point query returns one sample.
             point_labels = {

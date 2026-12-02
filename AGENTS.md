@@ -75,6 +75,7 @@ API details belong in `docs/api/` and the README, not session logs.
   matches per world axis, on axis-aligned and oblique geometry alike.
   Affine terms at single-precision noise level, relative to the largest term, count
   as zero when deciding axis alignment (`.vd.is_axis_aligned`, per-axis lookup).
+  A world range on oblique geometry raises a `ValueError` naming the alternatives.
   `.vd.reindex_voxels()` and `.vd.reindex_voxels_like()` are distinct, supported APIs.
   Select all geometry dependencies before a separate world-coordinate lookup.
 - Binary extraction flattens all mask dimensions, including extra feature axes.

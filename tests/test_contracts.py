@@ -326,6 +326,16 @@ def test_nearest_lookup_honours_explicit_tolerance(
         plane.sel(z=10.4, method="nearest", tolerance=0.1)
 
 
+def test_oblique_range_selection_raises_naming_the_alternatives(
+    sample_voxeldata_3d_oblique: xr.DataArray,
+) -> None:
+    """A world range on an oblique grid is rejected with a message about geometry."""
+    with pytest.raises(ValueError, match="range of world coordinate.*oblique"):
+        sample_voxeldata_3d_oblique.sel(
+            z=slice(10, 11), y=slice(20, 21), x=slice(30, 31)
+        )
+
+
 def test_single_precision_noise_keeps_geometry_axis_aligned() -> None:
     """Off-axis terms at single-precision level do not make a grid oblique.
 
@@ -364,6 +374,8 @@ def test_small_rotation_is_not_axis_aligned() -> None:
     )
 
     assert not volume.vd.is_axis_aligned
+    with pytest.raises(ValueError, match="oblique"):
+        volume.sel(z=slice(0, 1))
 
 
 def test_oblique_point_lookup_accepts_scalar_labels(
