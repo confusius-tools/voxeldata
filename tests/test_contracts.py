@@ -352,6 +352,7 @@ def test_single_precision_noise_keeps_geometry_axis_aligned() -> None:
     )
 
     assert volume.vd.is_axis_aligned
+    assert volume.isel(i=0).vd.is_axis_aligned
     assert volume.sel(z=slice(0.3, 0.9)).k.values.tolist() == [1, 2]
     own_label = float(volume.z.isel(k=2, j=5, i=7))
     assert own_label != 0.8
@@ -374,6 +375,7 @@ def test_small_rotation_is_not_axis_aligned() -> None:
     )
 
     assert not volume.vd.is_axis_aligned
+    assert not volume.isel(i=0).vd.is_axis_aligned
     with pytest.raises(ValueError, match="oblique"):
         volume.sel(z=slice(0, 1))
 

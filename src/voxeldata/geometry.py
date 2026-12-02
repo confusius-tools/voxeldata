@@ -1402,7 +1402,9 @@ def _is_axis_aligned_affine(voxel_to_world: npt.ArrayLike) -> bool:
     """
     affine = np.asarray(voxel_to_world, dtype=np.float64)
     linear = affine[..., :-1, :-1]
-    off_diagonal = ~np.eye(linear.shape[-1], dtype=bool)
+    # The linear part is rectangular when a voxel dimension was reduced to a scalar,
+    # which drops its column.
+    off_diagonal = ~np.eye(*linear.shape[-2:], dtype=bool)
     return bool(np.all(_get_negligible_linear_terms(linear)[..., off_diagonal]))
 
 
