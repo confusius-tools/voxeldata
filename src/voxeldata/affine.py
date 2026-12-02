@@ -837,8 +837,10 @@ def reindex_voxels_like(
         else value
         for name, value in source_index.named_affines.items()
     }
+    # Assign bare variables: a coordinate taken as a DataArray carries the
+    # reference's scalar coordinates (a selected time, for instance) along with it.
     relabeled = data.assign_coords(
-        {d: reference.coords[d] for d in source_index.voxel_dims}
+        {d: reference.coords[d].variable for d in source_index.voxel_dims}
     )
     return attach_voxel_to_world_index(
         relabeled,

@@ -120,6 +120,20 @@ def test_reindex_voxels_like_restores_scalar_selected_voxel_dims(
     assert result.vd.origin == reference.vd.origin
 
 
+def test_reindex_voxels_like_takes_only_voxel_labels_from_the_reference(
+    sample_voxeldata_3dt: xr.DataArray,
+) -> None:
+    """Scalar coordinates of the reference, such as a selected time, stay behind."""
+    reference = sample_voxeldata_3dt.isel(time=1, k=[1])
+    data = sample_voxeldata_3dt.isel(k=[1]).vd.reindex_voxels()
+
+    result = data.vd.reindex_voxels_like(reference)
+
+    np.testing.assert_array_equal(result.time.values, sample_voxeldata_3dt.time.values)
+    np.testing.assert_array_equal(result.k.values, [1])
+    np.testing.assert_array_equal(result.values, data.values)
+
+
 @pytest.mark.parametrize(
     "mutate",
     [
