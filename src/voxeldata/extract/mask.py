@@ -50,10 +50,6 @@ def _match_mask_labels(
                     f"Unlabeled dimension {dim!r} must have the same size."
                 )
             continue
-        if data.coords[dim].dims != (dim,) or mask.coords[dim].dims != (dim,):
-            raise ValueError(
-                f"Matching on {dim!r} requires one-dimensional labels; select coordinate dependencies first."
-            )
         if dim not in data.xindexes:
             data = data.set_xindex(dim)
         if dim not in mask.xindexes:

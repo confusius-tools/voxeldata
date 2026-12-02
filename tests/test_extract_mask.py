@@ -61,9 +61,8 @@ def test_extract_with_mask_accepts_binary_numeric_mask(
 ) -> None:
     """A binary numeric mask (0 and one non-zero value) selects like a boolean mask.
 
-    Covers both a single-label integer mask (produced by
-    `AtlasAccessor.get_masks`) and a float binary mask (produced by tools such as
-    FSL/NiBabel that don't support a boolean NIfTI dtype), see #382.
+    Covers both a single-label integer mask, as cut from an atlas region, and a float
+    binary mask, as written by tools without a boolean NIfTI dtype.
     """
     boolean_mask = make_sample_voxeldata_mask()
     boolean_mask.data[0, 1, 2] = True
@@ -187,6 +186,77 @@ def test_default_join_rejects_strict_subset_of_data_labels():
     with pytest.raises(ValueError, match="same labels on 'i'"):
         extract_with_mask(data, mask)
     np.testing.assert_array_equal(extract_with_mask(data, mask, join="inner"), [30, 10])
+
+
+def _runs(n_runs: int) -> xr.DataArray:
+    """Return `n_runs` volumes of distinct samples along an extra `run` dimension.
+
+    Parameters
+    ----------
+    n_runs : int
+        Size of the `run` dimension.
+
+    Returns
+    -------
+    xarray.DataArray
+        `(run, k, j, i)` array with labelled runs and a shared grid.
+    """
+    return create_voxeldata(
+        np.arange(n_runs * 4, dtype=float).reshape(n_runs, 1, 2, 2),
+        dims=("run", "k", "j", "i"),
+        spacing=(1, 1, 1),
+    )
+
+
+@pytest.mark.parametrize(
+    ("data", "mask", "message"),
+    [
+        (
+            _runs(2).isel(run=0, drop=True),
+            _runs(2) > -1,
+            "Mask dimension 'run' is missing from data",
+        ),
+        (_runs(2), (_runs(2) > -1).drop_vars("run"), "Both arrays need labels"),
+        (
+            _runs(2).drop_vars("run"),
+            (_runs(3) > -1).drop_vars("run"),
+            "Unlabeled dimension 'run' must have the same size",
+        ),
+    ],
+    ids=["missing_dim", "labels_on_one_side", "unlabeled_sizes"],
+)
+def test_mask_dimensions_must_match_data(
+    data: xr.DataArray, mask: xr.DataArray, message: str
+) -> None:
+    """Every mask dimension needs a data dimension it can be matched to."""
+    with pytest.raises(ValueError, match=message):
+        extract_with_mask(data, mask)
+
+
+def test_labels_without_an_index_still_match_by_label() -> None:
+    """Run labels match by value even when neither array indexes them."""
+    data = create_voxeldata(
+        np.arange(8.0).reshape(2, 1, 2, 2),
+        dims=("run", "k", "j", "i"),
+        extra_coords={"run": [5, 7]},
+        spacing=(1, 1, 1),
+    )
+    mask = (data > 2).isel(run=[1, 0])
+
+    result = extract_with_mask(data.drop_indexes("run"), mask.drop_indexes("run"))
+
+    # Mask order: run 7 keeps all four samples, then run 5 keeps its last one.
+    np.testing.assert_array_equal(result, [4, 5, 6, 7, 3])
+
+
+def test_unlabeled_mask_dimension_matches_by_position() -> None:
+    """Without labels on either side, an extra dimension matches by position."""
+    data = _runs(2).drop_vars("run")
+    mask = data.copy(
+        data=[[[[True, False], [False, True]]], [[[False, True], [False, False]]]]
+    )
+
+    np.testing.assert_array_equal(extract_with_mask(data, mask), [0, 3, 5])
 
 
 def test_inner_validates_mask_values_outside_intersection():
