@@ -15,6 +15,7 @@ import voxeldata as vd
 def test_geometry_centers_match_sampled_world_extents(
     request: pytest.FixtureRequest, fixture: str
 ) -> None:
+    """The center is the midpoint of the world extent over all grids."""
     data = request.getfixturevalue(fixture).isel(i=slice(None, None, -2))
     expected = np.stack(
         [(data.coords[d].min() + data.coords[d].max()) / 2 for d in vd.WORLD_DIMS],
@@ -47,6 +48,7 @@ def test_transforms_preserve_samples_labels_and_reexpress_frames(
     linear: Any,
     offset: Any,
 ) -> None:
+    """Each transform composes its action on the left and re-expresses frames."""
     data = sample_voxeldata_views.isel(i=slice(None, None, -2))
     frames = {**named_affines, "stacked": np.stack(list(named_affines.values()))}
     for name, frame in frames.items():
@@ -81,6 +83,7 @@ def test_transforms_preserve_samples_labels_and_reexpress_frames(
 def test_rotation_matches_independent_quaternion_reference(
     sample_voxeldata_3d_oblique: xr.DataArray, axis: Any
 ) -> None:
+    """Axis-angle rotations match the quaternion rotation formula."""
     vector = (
         np.eye(3)[vd.WORLD_DIMS.index(axis)]
         if isinstance(axis, str)
@@ -110,6 +113,7 @@ def test_rotation_matches_independent_quaternion_reference(
 def test_rotation_sequence_is_fixed_world_axis_order(
     sample_voxeldata_3d: xr.DataArray,
 ) -> None:
+    """A sequence rotates about fixed world axes, the first one applied first."""
     data = sample_voxeldata_3d
     rotation_z = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
     rotation_x = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]])
@@ -128,6 +132,7 @@ def test_rotation_sequence_is_fixed_world_axis_order(
 def test_explicit_center_is_shared(
     sample_voxeldata_views: xr.DataArray, center: Any
 ) -> None:
+    """A center given as a point or mapping is one pivot for every grid."""
     result = sample_voxeldata_views.vd.zoom(2, center=center)
     action = np.diag([2, 2, 2, 1])
     action[:3, 3] = [-3, -4, -5]
@@ -139,6 +144,7 @@ def test_explicit_center_is_shared(
 def test_origin_pivot_uses_cropped_descending_native_labels(
     sample_voxeldata_views: xr.DataArray,
 ) -> None:
+    """The origin pivot is the world position of the first stored sample."""
     data = sample_voxeldata_views.sel(view=20).isel(
         k=slice(1, 2), i=slice(None, None, -1)
     )
@@ -164,6 +170,7 @@ def test_origin_pivot_requires_selecting_geometry_dependencies(
     args: tuple[Any, ...],
     views: list[int],
 ) -> None:
+    """Stacked grids have no single origin to pivot about."""
     with pytest.raises(ValueError, match="geometry dimensions"):
         getattr(sample_voxeldata_views.sel(view=views).vd, method)(
             *args, center="origin"
@@ -190,6 +197,7 @@ def test_pivots_fix_center_and_transform_displaced_point(
     expected_offset: list[float],
     center_kind: str,
 ) -> None:
+    """Every kind of center stays fixed while a displaced point is moved."""
     data = sample_voxeldata_3d_oblique.isel(k=1, i=slice(None, None, -1)).expand_dims(
         "channel"
     )
@@ -230,6 +238,7 @@ def test_pivots_fix_center_and_transform_displaced_point(
 def test_scalar_selected_voxel_dims_are_restored(
     sample_voxeldata_3d: xr.DataArray, method: str
 ) -> None:
+    """Transforms restore a scalar-selected voxel dim, except in place."""
     args = {
         "translate": ([1, 2, 3],),
         "rotate": (90, "x"),
@@ -256,43 +265,48 @@ def test_scalar_selected_voxel_dims_are_restored(
 def test_transforms_reject_plain_arrays(
     plain_volume: xr.DataArray, function: Any, args: tuple[Any, ...]
 ) -> None:
-    with pytest.raises(ValueError):
+    """Transforms need a voxel-to-world index."""
+    with pytest.raises(ValueError, match="voxel-to-world index|VoxelToWorldIndex"):
         function(plain_volume, *args)
 
 
 @pytest.mark.parametrize(
-    "function,args",
+    "function,args,message",
     [
-        (vd.apply_translation, ([1, 2],)),
-        (vd.apply_translation, ([1, np.nan, 3],)),
-        (vd.apply_translation, (["1", "2", "3"],)),
-        (vd.apply_translation, ([True] * 3,)),
-        (vd.apply_translation, ([1j, 2, 3],)),
-        (vd.apply_translation, ([[1], [2, 3]],)),
-        (vd.apply_rotation, (np.inf, "x")),
-        (vd.apply_rotation, (1, "xy")),
-        (vd.apply_rotation, ([1, 2], "x")),
-        (vd.apply_rotation, (1, "")),
-        (vd.apply_rotation, (1, "k")),
-        (vd.apply_rotation, (1, [0, 0, 0])),
-        (vd.apply_rotation, (1, [1, 2])),
-        (vd.apply_rotation, (1, [np.nan, 0, 0])),
-        (vd.apply_zoom, (0,)),
-        (vd.apply_zoom, ([1, 0, 2],)),
-        (vd.apply_zoom, ([1, 2],)),
-        (vd.apply_zoom, (True,)),
-        (vd.apply_zoom, ("2",)),
-        (vd.apply_zoom, (np.inf,)),
-        (vd.apply_flip, ("xx",)),
-        (vd.apply_flip, ("",)),
-        (vd.apply_flip, ("k",)),
-        (vd.apply_flip, (1,)),
+        (vd.apply_translation, ([1, 2],), "translation must be finite real"),
+        (vd.apply_translation, ([1, np.nan, 3],), "translation must be finite real"),
+        (vd.apply_translation, (["1", "2", "3"],), "translation must be finite real"),
+        (vd.apply_translation, ([True] * 3,), "translation must be finite real"),
+        (vd.apply_translation, ([1j, 2, 3],), "translation must be finite real"),
+        (vd.apply_translation, ([[1], [2, 3]],), "translation must be finite real"),
+        (vd.apply_rotation, (np.inf, "x"), "angle must be finite real"),
+        (vd.apply_rotation, (1, "xy"), "angle must be finite real"),
+        (vd.apply_rotation, ([1, 2], "x"), "angle must be finite real"),
+        (vd.apply_rotation, (1, ""), "axis must be one or more of"),
+        (vd.apply_rotation, (1, "k"), "axis must be one or more of"),
+        (vd.apply_rotation, (1, [0, 0, 0]), "axis must have a non-zero"),
+        (vd.apply_rotation, (1, [1, 2]), "axis must be finite real"),
+        (vd.apply_rotation, (1, [np.nan, 0, 0]), "axis must be finite real"),
+        (vd.apply_zoom, (0,), "zoom factors must be non-zero"),
+        (vd.apply_zoom, ([1, 0, 2],), "zoom factors must be non-zero"),
+        (vd.apply_zoom, ([1, 2],), "zoom must be finite real"),
+        (vd.apply_zoom, (True,), "zoom must be finite real"),
+        (vd.apply_zoom, ("2",), "zoom must be finite real"),
+        (vd.apply_zoom, (np.inf,), "zoom must be finite real"),
+        (vd.apply_flip, ("xx",), "axis must contain distinct names"),
+        (vd.apply_flip, ("",), "axis must contain distinct names"),
+        (vd.apply_flip, ("k",), "axis must contain distinct names"),
+        (vd.apply_flip, (1,), "axis must contain distinct names"),
     ],
 )
 def test_invalid_transform_inputs(
-    sample_voxeldata_3d: xr.DataArray, function: Any, args: tuple[Any, ...]
+    sample_voxeldata_3d: xr.DataArray,
+    function: Any,
+    args: tuple[Any, ...],
+    message: str,
 ) -> None:
-    with pytest.raises(ValueError):
+    """Each malformed argument is rejected with an error naming that argument."""
+    with pytest.raises(ValueError, match=message):
         function(sample_voxeldata_3d, *args)
 
 
@@ -300,6 +314,7 @@ def test_invalid_transform_inputs(
     "center", ["invalid", [1, 2], [0, np.inf, 0], {"x": 1}, ["1", "2", "3"]]
 )
 def test_invalid_centers(sample_voxeldata_3d: xr.DataArray, center: Any) -> None:
+    """A center must be a known keyword or three finite world coordinates."""
     with pytest.raises(ValueError, match="center"):
         sample_voxeldata_3d.vd.zoom(2, center=center)
 
@@ -307,6 +322,7 @@ def test_invalid_centers(sample_voxeldata_3d: xr.DataArray, center: Any) -> None
 def test_irregular_geometry_needs_explicit_or_origin_pivot(
     sample_voxeldata_irregular: xr.DataArray,
 ) -> None:
+    """Irregular labels have no geometry center, so a pivot must be given."""
     data = sample_voxeldata_irregular
     with pytest.raises(ValueError, match="irregular"):
         data.vd.zoom(2)
@@ -319,6 +335,7 @@ def test_irregular_geometry_needs_explicit_or_origin_pivot(
 def test_transforms_keep_lazy_signal_uncomputed(
     sample_voxeldata_views: xr.DataArray,
 ) -> None:
+    """Chained transforms share the lazy samples and schedule no task."""
     da = pytest.importorskip("dask.array")
     from dask.callbacks import Callback
 
@@ -347,6 +364,7 @@ def test_function_and_accessor_keep_nonspatial_shared_geometry(
     method: str,
     args: tuple[Any, ...],
 ) -> None:
+    """Function and accessor forms agree and add no geometry dims."""
     data = sample_voxeldata_3dt
     result = function(data, *args)
     assert result.vd.geometry_dims == ()
@@ -355,7 +373,8 @@ def test_function_and_accessor_keep_nonspatial_shared_geometry(
     np.testing.assert_array_equal(result.values, data.values)
 
 
-def test_multiple_geometry_dependencies_and_variable_scales() -> None:
+def test_zoom_about_geometry_center_supports_several_geometry_dims_and_scales() -> None:
+    """Zooming grids of different scales keeps their common center fixed."""
     affines = np.broadcast_to(np.eye(4), (2, 3, 4, 4)).copy()
     affines[..., 0, 0] = [[1, 2, 3], [4, 5, 6]]
     affines[..., :3, 3] = np.arange(18).reshape(2, 3, 3)

@@ -28,6 +28,7 @@ import voxeldata as vd
 def test_numpy_reconstruction_leading_dimensions_and_coordinates(
     make_sample_voxeldata_mask, options
 ):
+    """NumPy signals keep leading axes, named and labelled as requested."""
     mask = make_sample_voxeldata_mask()
     mask.data.flat[[0, 23]] = True
     signals = np.arange(12).reshape(2, 3, 2)
@@ -48,6 +49,7 @@ def test_numpy_reconstruction_leading_dimensions_and_coordinates(
 
 
 def test_numpy_reconstruction_without_leading_dimensions(make_sample_voxeldata_mask):
+    """A flat NumPy signal fills the masked voxels of a purely spatial grid."""
     mask = make_sample_voxeldata_mask()
     mask.data.flat[[0, 23]] = True
     result = vd.unmask(np.array([3.0, 7.0]), mask, fill_value=np.nan)
@@ -70,6 +72,7 @@ def test_numpy_reconstruction_without_leading_dimensions(make_sample_voxeldata_m
 def test_inconsistent_leading_coordinates_rejected(
     make_sample_voxeldata_mask, options, message
 ):
+    """Leading names and coordinates must match the signal's leading axes."""
     mask = make_sample_voxeldata_mask()
     mask.data.flat[0] = True
     with pytest.raises(ValueError, match=message):
@@ -87,6 +90,7 @@ def test_inconsistent_leading_coordinates_rejected(
 def test_invalid_dataarray_sample_axis_rejected(
     make_sample_voxeldata_mask, signals, message
 ):
+    """DataArray signals need a trailing `space` axis sized like the mask."""
     mask = make_sample_voxeldata_mask()
     mask.data.flat[0] = True
     with pytest.raises(ValueError, match=message):
@@ -94,11 +98,13 @@ def test_invalid_dataarray_sample_axis_rejected(
 
 
 def test_unsupported_signal_type_rejected(make_sample_voxeldata_mask):
+    """Signals must be a NumPy array or a DataArray."""
     with pytest.raises(TypeError, match="Numpy array or DataArray"):
         vd.unmask([1.0], make_sample_voxeldata_mask())  # ty: ignore[invalid-argument-type]
 
 
 def test_dataarray_without_leading_dimensions(make_sample_voxeldata_mask):
+    """A `space`-only DataArray restores a purely spatial grid."""
     mask = make_sample_voxeldata_mask()
     mask.data.flat[0] = True
     result = vd.unmask(xr.DataArray([9.0], dims="space"), mask)

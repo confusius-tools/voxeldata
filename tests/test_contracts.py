@@ -66,14 +66,18 @@ def test_created_geometry_does_not_alias_caller_matrices(
 def test_returned_frames_do_not_alias_the_index(
     sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
 ) -> None:
-    """Editing matrices read from an array or its slice changes neither."""
+    """Editing matrices or the frame mapping read from an array changes neither."""
     data = sample_voxeldata_3d.vd.set_affine("lab", named_affines["lab"])
     expected = named_affines["lab"].copy()
 
     data.isel(i=slice(0, 2)).vd.affines["lab"][0, 3] = 99.0
     data.vd.affines["lab"][1, 3] = 99.0
     data.vd.voxel_to_world[2, 3] = 99.0
+    frames = data.vd.affines
+    frames["other"] = np.eye(4)
+    del frames["lab"]
 
+    assert set(data.vd.affines) == {"lab"}
     np.testing.assert_array_equal(data.vd.affines["lab"], expected)
     assert data.vd.origin == {"z": 10.0, "y": 20.0, "x": 30.0}
 
@@ -242,7 +246,7 @@ def test_save_rejects_reserved_geometry_attributes(
 
 
 def test_equal_indexes_join_and_reindex_without_indexers(
-    sample_voxeldata_3d: xr.DataArray, voxel_affine: np.ndarray
+    sample_voxeldata_3d: xr.DataArray,
 ) -> None:
     """Equal grids align as themselves; a different grid is rejected."""
     index = sample_voxeldata_3d.vd.index
@@ -257,7 +261,7 @@ def test_equal_indexes_join_and_reindex_without_indexers(
         index.reindex_like(shifted)
 
 
-def test_transform_equality_repr_and_reverse_contracts(
+def test_transform_compares_describes_itself_and_reverses_one_geometry(
     sample_voxeldata_3d: xr.DataArray, sample_voxeldata_views: xr.DataArray
 ) -> None:
     """Transforms compare by type, describe themselves, and reverse one geometry."""
@@ -507,16 +511,6 @@ def test_assign_geometry_coords_rejects_other_dimensions(
         sample_voxeldata_view_time.vd.assign_geometry_coords(k=[5, 6])
 
 
-def test_relabelling_through_xarray_points_to_assign_geometry_coords(
-    sample_voxeldata_views: xr.DataArray,
-) -> None:
-    """Labels replaced behind the index's back fail with the supported remedy."""
-    relabelled = sample_voxeldata_views.assign_coords(view=[1, 2])
-
-    with pytest.raises(ValueError, match="assign_geometry_coords"):
-        _ = relabelled.vd.voxel_to_world
-
-
 def test_representative_step_distinguishes_uniform_and_irregular_sampling() -> None:
     """The step is exact for uniform sampling and a flagged median otherwise."""
     assert vd.get_representative_step(np.array([0.0, 0.5, 1.0])) == (0.5, False)
@@ -555,6 +549,14 @@ def test_coordinate_spacing_info_requires_one_step_for_every_series(
     )
     assert missing.value is None and "single coordinate point" in str(missing.warn_msg)
     assert vd.get_coordinate_spacing_info("absent", labels).warn_msg is not None
+
+
+def test_convert_length_units_scales_between_named_units() -> None:
+    """Lengths convert to millimetres by default and reject unknown units."""
+    np.testing.assert_allclose(vd.convert_length_units(1.0, "cm"), 10.0)
+    np.testing.assert_allclose(vd.convert_length_units(1000.0, "um", "mm"), 1.0)
+    with pytest.raises(ValueError, match="Unrecognized length unit"):
+        vd.convert_length_units(1.0, "parsec")
 
 
 def test_convert_world_units_keeps_physical_positions(

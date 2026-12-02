@@ -8,6 +8,7 @@ import voxeldata as vd
 
 
 def test_dt_uses_shared_time_sampling_and_stride(sample_voxeldata_3dt):
+    """`dt` follows strides and is `None` without two regular time points."""
     data = sample_voxeldata_3dt
     assert data.vd.dt == 0.5
     assert data.isel(time=slice(None, None, 2), k=0).vd.dt == 1.0
@@ -26,6 +27,7 @@ def test_dt_uses_shared_time_sampling_and_stride(sample_voxeldata_3dt):
     ],
 )
 def test_dt_uses_relative_uniformity_tolerance(sample_voxeldata_3dt, time, expected):
+    """Uniformity is judged relative to the step, at any time scale."""
     interval = sample_voxeldata_3dt.assign_coords(time=time).vd.dt
     if expected is None:
         assert interval is None
@@ -34,6 +36,7 @@ def test_dt_uses_relative_uniformity_tolerance(sample_voxeldata_3dt, time, expec
 
 
 def test_dt_requires_time_and_voxeldata(sample_voxeldata_3d, plain_volume):
+    """`dt` needs a time coordinate and a voxel-to-world index."""
     with pytest.raises(ValueError, match="time.*coordinate"):
         _ = sample_voxeldata_3d.vd.dt
     with pytest.raises(ValueError, match="voxel-to-world index"):
@@ -52,6 +55,7 @@ def test_dt_requires_time_and_voxeldata(sample_voxeldata_3d, plain_volume):
     ],
 )
 def test_dt_rejects_invalid_timestamps(sample_voxeldata_3dt, time):
+    """`dt` rejects non-finite, non-increasing, and non-numeric timestamps."""
     with pytest.raises(ValueError, match="time.*finite.*increasing"):
         _ = sample_voxeldata_3dt.assign_coords(time=time).vd.dt
 
@@ -67,6 +71,7 @@ def test_dt_rejects_invalid_timestamps(sample_voxeldata_3dt, time):
 def test_named_timestamp_dependencies_are_independent_of_geometry(
     multigeometry_data, multiaxis_timestamps, time_dims
 ):
+    """Timestamps may depend on dims the geometry ignores, in any order."""
     source = multigeometry_data
     timestamps = multiaxis_timestamps.transpose(*time_dims)
     data = vd.create_voxeldata(
@@ -106,6 +111,7 @@ def test_named_timestamp_dependencies_are_independent_of_geometry(
 
 
 def test_four_dimensional_timestamps_and_shared_geometry(multiaxis_timestamps):
+    """Timestamps may span several dims while geometry stays shared."""
     timestamps = multiaxis_timestamps.expand_dims(echo=[0, 1]).copy(deep=True)
     timestamps.data[1] += 0.01
     data = vd.create_voxeldata(
@@ -129,6 +135,7 @@ def test_four_dimensional_timestamps_and_shared_geometry(multiaxis_timestamps):
 def test_invalid_timestamp_in_nonfirst_series_is_rejected(
     multiaxis_timestamps, invalid
 ):
+    """Every timestamp series is validated, not only the first one."""
     timestamps = multiaxis_timestamps.copy(deep=True)
     timestamps.data[1, 1, 1] = invalid
     with pytest.raises(ValueError, match="finite|monotonic-increasing"):
@@ -142,6 +149,7 @@ def test_invalid_timestamp_in_nonfirst_series_is_rejected(
 
 @pytest.mark.parametrize("dependent", [False, True], ids=["shared", "per-view"])
 def test_constructor_rejects_complex_timestamps(dependent):
+    """Timestamps must be real numbers, shared or per series."""
     time = xr.DataArray([1j, 2j, 3j], dims="time")
     if dependent:
         time = time.expand_dims(view=[0, 1])
@@ -163,6 +171,7 @@ def test_constructor_rejects_complex_timestamps(dependent):
 def test_timestamp_dependencies_must_match_named_nonspatial_data_axes(
     dims, shape, match
 ):
+    """Timestamp dims must be `time` plus nonspatial data dims of equal size."""
     with pytest.raises(ValueError, match=match):
         vd.create_voxeldata(
             np.zeros((3, 2, 2, 1, 1, 1)),
@@ -173,6 +182,7 @@ def test_timestamp_dependencies_must_match_named_nonspatial_data_axes(
 
 
 def test_auxiliary_timing_coordinates_remain_consumer_defined(sample_voxeldata_3dt):
+    """Auxiliary timing coordinates pass validation and survive selection."""
     source = sample_voxeldata_3dt
     values = source.time.values[:, None] + np.arange(source.sizes["k"])[None, :] * 0.01
     coordinate = xr.DataArray(
@@ -186,21 +196,15 @@ def test_auxiliary_timing_coordinates_remain_consumer_defined(sample_voxeldata_3
     vd.validate_voxeldata(selected)
     xr.testing.assert_equal(selected.slice_time, data.slice_time.isel(k=[1]))
     assert selected.slice_time.attrs == coordinate.attrs
-    assert "volume_acquisition_duration" not in data.time.attrs
 
 
-def test_timestamp_metadata_does_not_compute_signal_data(multiaxis_timestamps):
+def test_timestamp_metadata_does_not_compute_signal_data(
+    multiaxis_timestamps, make_uncomputable_signal
+):
+    """Creating, validating, and reading `dt` leave lazy samples unevaluated."""
     da = pytest.importorskip("dask.array")
-    from dask import delayed
-
-    @delayed
-    def fail():
-        """Fail if construction or validation evaluates signal samples."""
-        raise AssertionError("signal data computed")
-
-    values = da.from_delayed(fail(), shape=(3, 2, 2, 1, 1, 1), dtype=float)
     data = vd.create_voxeldata(
-        values,
+        make_uncomputable_signal((3, 2, 2, 1, 1, 1)),
         dims=("time", "view", "channel", "k", "j", "i"),
         time=multiaxis_timestamps.chunk({"time": 1}),
         voxel_to_world=np.eye(4),

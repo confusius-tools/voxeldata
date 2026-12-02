@@ -4,7 +4,8 @@ Distinct sample values make incorrect selection or reordering visible; each test
 gets fresh mutable arrays.
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from typing import Any
 
 import numpy as np
 import pytest
@@ -244,7 +245,9 @@ def sample_voxeldata_irregular(plain_volume: xr.DataArray) -> xr.DataArray:
 
 
 @pytest.fixture
-def make_sample_voxeldata_mask(sample_voxeldata_3d):
+def make_sample_voxeldata_mask(
+    sample_voxeldata_3d: xr.DataArray,
+) -> Callable[..., xr.DataArray]:
     """Return a factory for empty spatial masks on the shared sample grid.
 
     Parameters
@@ -258,7 +261,7 @@ def make_sample_voxeldata_mask(sample_voxeldata_3d):
         Factory accepting a dtype and returning a fresh zero-filled mask.
     """
 
-    def make_mask(dtype=bool):
+    def make_mask(dtype: type = bool) -> xr.DataArray:
         """Create an empty mask without sharing mutable sample data.
 
         Parameters
@@ -276,6 +279,51 @@ def make_sample_voxeldata_mask(sample_voxeldata_3d):
         )
 
     return make_mask
+
+
+@pytest.fixture
+def make_uncomputable_signal() -> Callable[[tuple[int, ...]], Any]:
+    """Return a factory for lazy signals that fail as soon as they are computed.
+
+    The test is skipped when Dask is not installed.
+
+    Returns
+    -------
+    callable
+        Factory accepting a shape and returning a float Dask array whose only task
+        raises `AssertionError`.
+    """
+    dask_array = pytest.importorskip("dask.array")
+    from dask import delayed
+
+    def make_signal(shape: tuple[int, ...]) -> Any:
+        """Create a lazy array that cannot be evaluated.
+
+        Parameters
+        ----------
+        shape : tuple[int, ...]
+            Shape of the lazy array.
+
+        Returns
+        -------
+        dask.array.Array
+            Float array raising `AssertionError` when computed.
+        """
+
+        @delayed
+        def fail() -> None:
+            """Fail if anything evaluates the signal samples.
+
+            Raises
+            ------
+            AssertionError
+                Always.
+            """
+            raise AssertionError("signal data computed")
+
+        return dask_array.from_delayed(fail(), shape=shape, dtype=float)
+
+    return make_signal
 
 
 @pytest.fixture

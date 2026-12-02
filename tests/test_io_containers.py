@@ -37,8 +37,10 @@ def zarr_store(
     return tmp_path / "results.zarr", {"zarr_format": request.param}
 
 
-def test_explicit_array_loader(sample_voxeldata_3d, zarr_store):
-    """The explicit array loader retains array semantics."""
+def test_single_array_store_loads_as_array_dataset_and_tree(
+    sample_voxeldata_3d, zarr_store
+):
+    """A saved array is restored identically by the array, dataset, and tree loaders."""
     path, options = zarr_store
     vd.save(sample_voxeldata_3d, path, **options)
     with vd.load_array(path) as actual:
@@ -332,7 +334,9 @@ def test_shared_chunk_execution_and_streaming(
 
 
 @pytest.mark.parametrize("tree", [False, True])
-def test_store_protection(sample_voxeldata_3d, zarr_store, tree):
+def test_existing_store_is_protected_from_overwrite_and_incremental_writes(
+    sample_voxeldata_3d, zarr_store, tree
+):
     """Existing stores stay protected against incremental and accidental writes."""
     path, options = zarr_store
     source = sample_voxeldata_3d.to_dataset()
@@ -376,7 +380,7 @@ def test_delayed_write_error_propagates(sample_voxeldata_3d, zarr_store, tree):
         write.compute(scheduler="synchronous")
 
 
-def test_tree_root_name_metadata(tmp_path):
+def test_tree_root_name_attribute_is_reserved_and_type_checked(tmp_path):
     """Reserved root-name metadata cannot overwrite user attributes silently."""
     pytest.importorskip("zarr")
     path = tmp_path / "results.zarr"
@@ -427,7 +431,9 @@ def test_container_resources_close(plain_volume, tmp_path, monkeypatch, tree, va
 
 
 @pytest.mark.parametrize("tree", [False, True])
-def test_container_zarr_attrs(sample_voxeldata_3d, zarr_store, tree):
+def test_container_attrs_are_converted_for_zarr_without_mutating_input(
+    sample_voxeldata_3d, zarr_store, tree
+):
     """Dataset, diagnostic, and coordinate attributes follow existing Zarr rules."""
     dataset = xr.Dataset(
         {

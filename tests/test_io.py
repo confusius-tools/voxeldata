@@ -52,7 +52,9 @@ def store(
         "multigeometry_data",
     ],
 )
-def test_roundtrip(request, fixture, store):
+def test_array_roundtrip_preserves_values_coordinates_and_geometry(
+    request, fixture, store
+):
     """Values, coordinates, geometry dependencies, and frames survive storage."""
     source = request.getfixturevalue(fixture)
     expected = vd.canonicalize_voxeldata(source)
@@ -151,7 +153,7 @@ def test_no_dense_world_coordinates_or_input_mutation(multigeometry_data, store)
         assert_allclose(source.vd.affines[name], frame)
 
 
-def test_unnamed_array(sample_voxeldata_3d, store):
+def test_unnamed_array_roundtrips_without_a_name(sample_voxeldata_3d, store):
     """Xarray's unnamed DataArray convention is restored on load."""
     source = sample_voxeldata_3d.rename(None)
     path, options = store
@@ -252,7 +254,9 @@ def test_zarr_numpy_attrs_and_unsupported_objects(sample_voxeldata_3d, tmp_path)
 
 
 @pytest.mark.parametrize("suffix", [".nc", ".netcdf", ".source.zarr"])
-def test_extensions(sample_voxeldata_3d, tmp_path, suffix):
+def test_documented_suffixes_dispatch_to_their_backend(
+    sample_voxeldata_3d, tmp_path, suffix
+):
     """All documented suffixes dispatch to their backend."""
     pytest.importorskip("zarr" if suffix.endswith(".zarr") else "h5netcdf")
     path = tmp_path / f"data{suffix}"
@@ -283,7 +287,9 @@ def test_incremental_zarr_writes_rejected(sample_voxeldata_3d, tmp_path, options
         xr.testing.assert_identical(actual, sample_voxeldata_3d)
 
 
-def test_invalid_inputs(plain_volume, tmp_path):
+def test_save_and_load_reject_unsupported_suffixes_and_plain_arrays(
+    plain_volume, tmp_path
+):
     """Unsupported formats and plain arrays fail before writing."""
     with pytest.raises(ValueError, match="Unsupported file extension"):
         vd.save(plain_volume, tmp_path / "data.nii")
@@ -308,7 +314,9 @@ def test_foreign_store_rejected(plain_volume, store):
         vd.load_array(path, chunks=None, **load_options)
 
 
-def test_variable_selection(sample_voxeldata_3d, store):
+def test_load_array_requires_choosing_among_several_variables(
+    sample_voxeldata_3d, store
+):
     """Multiple variables require an explicit choice, not an arbitrary first one."""
     path, options = store
     vd.save(sample_voxeldata_3d, path, **options)
@@ -360,6 +368,7 @@ def test_invalid_geometry_metadata(
 
 
 def test_preserve_dim_order_on_disk_and_load(multiaxis_timestamps, store):
+    """Opting out of canonical order keeps the source dims on disk and on load."""
     source = vd.create_voxeldata(
         np.arange(12).reshape(3, 2, 2, 1, 1, 1),
         dims=("time", "view", "channel", "k", "j", "i"),

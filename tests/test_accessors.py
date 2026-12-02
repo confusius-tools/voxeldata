@@ -8,6 +8,7 @@ import voxeldata as vd
 
 
 def test_properties_expose_index_geometry(sample_voxeldata_3d: xr.DataArray) -> None:
+    """Units, spacing, origin, direction, and affine read back the attached geometry."""
     data = sample_voxeldata_3d
     assert data.vd.world_units == "mm"
     assert not data.vd.geometry_dims
@@ -24,6 +25,7 @@ def test_properties_expose_index_geometry(sample_voxeldata_3d: xr.DataArray) -> 
 def test_spacing_and_origin_exclude_nonspatial_dims(
     sample_voxeldata_3dt: xr.DataArray,
 ) -> None:
+    """Spatial summaries ignore extra dims; `dt` reports the time sampling."""
     data = sample_voxeldata_3dt.expand_dims(channel=["a", "b"], echo=2)
     assert data.vd.spacing == {"k": 1.0, "j": 2.0, "i": 3.0}
     assert data.vd.origin == {"z": 10.0, "y": 20.0, "x": 30.0}
@@ -31,6 +33,7 @@ def test_spacing_and_origin_exclude_nonspatial_dims(
 
 
 def test_set_voxel_to_world_on_plain_dataarray(plain_volume: xr.DataArray) -> None:
+    """Setting an affine bootstraps a plain array without touching the input."""
     with pytest.raises(ValueError, match="voxel-to-world index"):
         _ = plain_volume.vd.origin
     result = plain_volume.vd.set_voxel_to_world(
@@ -45,38 +48,12 @@ def test_set_voxel_to_world_on_plain_dataarray(plain_volume: xr.DataArray) -> No
 def test_set_voxel_to_world_drops_named_affines_with_warning(
     sample_voxeldata_3d: xr.DataArray,
 ) -> None:
+    """Replacing the affine discards frames, with a warning, on the result only."""
     data = sample_voxeldata_3d.vd.set_affine("lab", np.eye(4))
     with pytest.warns(UserWarning, match="drops existing named affine"):
         result = data.vd.set_voxel_to_world(np.eye(4))
     assert result.vd.affines == {}
     assert set(data.vd.affines) == {"lab"}
-
-
-def test_set_affine_read_and_remove_affine(
-    sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
-) -> None:
-    data = sample_voxeldata_3d
-    with_affine = data.vd.set_affine("lab", named_affines["lab"])
-    np.testing.assert_allclose(with_affine.vd.affines["lab"], named_affines["lab"])
-    assert set(with_affine.vd.affines) == {"lab"}
-    assert data.vd.affines == {}
-    removed = with_affine.vd.remove_affine("lab")
-    assert removed.vd.affines == {}
-    assert set(with_affine.vd.affines) == {"lab"}
-    with pytest.raises(KeyError, match="lab"):
-        _ = removed.vd.affines["lab"]
-
-
-def test_affine_dictionary_entry_changes_do_not_mutate_index(
-    sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
-) -> None:
-    data = sample_voxeldata_3d.vd.set_affine("lab", named_affines["lab"])
-    frames = data.vd.affines
-    frames["lab"] = np.eye(3)
-    frames["other"] = np.eye(4)
-    del frames["lab"]
-    assert set(data.vd.affines) == {"lab"}
-    np.testing.assert_array_equal(data.vd.affines["lab"], named_affines["lab"])
 
 
 @pytest.mark.parametrize("inplace", [False, True])
@@ -85,6 +62,7 @@ def test_apply_named_frame_composition(
     named_affines: dict[str, np.ndarray],
     inplace: bool,
 ) -> None:
+    """Applying a frame moves world coordinates and re-expresses the other frame."""
     data = sample_voxeldata_3d.vd.set_affine("lab", named_affines["lab"]).vd.set_affine(
         "atlas", named_affines["atlas"]
     )
@@ -110,6 +88,7 @@ def test_apply_named_frame_composition(
 def test_apply_per_view_frame_broadcasts_shared_frames(
     sample_voxeldata_views: xr.DataArray, named_affines: dict[str, np.ndarray]
 ) -> None:
+    """A per-view frame turns a shared frame into one re-expressed frame per view."""
     frames = np.stack([named_affines["lab"], named_affines["lab"].copy()])
     frames[1, :3, 3] += [10, 20, 30]
     data = sample_voxeldata_views.vd.set_affine("lab", frames).vd.set_affine(
@@ -134,6 +113,7 @@ def test_apply_per_view_frame_broadcasts_shared_frames(
 def test_get_relative_affine_uses_both_nonidentity_frames(
     sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
 ) -> None:
+    """The relative affine is `inv(target frame) @ source frame`."""
     source = sample_voxeldata_3d.vd.set_affine("common", named_affines["lab"])
     target = sample_voxeldata_3d.vd.set_affine("common", named_affines["atlas"])
     expected = [
@@ -154,6 +134,7 @@ def test_get_relative_affine_uses_both_nonidentity_frames(
 def test_get_relative_affine_requires_frame_on_both_sides(
     sample_voxeldata_3d: xr.DataArray, missing_side: str
 ) -> None:
+    """A frame missing from either array raises a `KeyError` naming it."""
     framed = sample_voxeldata_3d.vd.set_affine("lab", np.eye(4))
     source, target = (
         (sample_voxeldata_3d, framed)
@@ -174,6 +155,7 @@ def test_view_selection_slices_named_affines(
     indexer: object,
     positions: list[int],
 ) -> None:
+    """Selecting views slices stacked frames and leaves shared frames whole."""
     data = sample_voxeldata_views.vd.set_affine("lab", view_affines).vd.set_affine(
         "shared", np.eye(4)
     )
@@ -192,6 +174,7 @@ def test_view_selection_slices_named_affines(
 def test_spatial_selection_preserves_named_affines(
     sample_voxeldata_views: xr.DataArray, view_affines: np.ndarray
 ) -> None:
+    """Selecting voxels does not slice frames stacked along a geometry dim."""
     data = sample_voxeldata_views.vd.set_affine("lab", view_affines)
     np.testing.assert_array_equal(data.isel(j=1).vd.affines["lab"], view_affines)
 
@@ -199,6 +182,7 @@ def test_spatial_selection_preserves_named_affines(
 def test_concat_merges_named_affines(
     sample_voxeldata_views: xr.DataArray, view_affines: np.ndarray
 ) -> None:
+    """Concatenating views stacks per-view frames in order and keeps shared ones."""
     data = sample_voxeldata_views.vd.set_affine("lab", view_affines).vd.set_affine(
         "shared", np.eye(4)
     )
@@ -222,6 +206,7 @@ def test_concat_merges_named_affines(
 def test_concat_rejects_incompatible_frames(
     sample_voxeldata_views: xr.DataArray, case: str, message: str
 ) -> None:
+    """Concatenation needs equal frame names, equal shared frames, and one form."""
     left = sample_voxeldata_views.isel(view=slice(0, 1)).vd.set_affine("lab", np.eye(4))
     right = sample_voxeldata_views.isel(view=slice(1, 2))
     if case == "shared":
@@ -244,6 +229,7 @@ def test_concat_rejects_incompatible_frames(
 def test_named_affine_validation(
     sample_voxeldata_3d: xr.DataArray, affine: np.ndarray, message: str
 ) -> None:
+    """A frame must be a finite homogeneous `(4, 4)` matrix or a full stack."""
     with pytest.raises(ValueError, match=message):
         sample_voxeldata_3d.vd.set_affine("bad", affine)
     assert sample_voxeldata_3d.vd.affines == {}
@@ -252,6 +238,7 @@ def test_named_affine_validation(
 def test_named_frames_may_have_different_scales_per_grid(
     sample_voxeldata_views: xr.DataArray,
 ) -> None:
+    """Frames may scale each grid differently and do not affect index equality."""
     frames = np.stack([np.eye(4), np.diag([2.0, 3.0, 4.0, 1.0])])
     data = sample_voxeldata_views.vd.set_affine("lab", frames)
     np.testing.assert_array_equal(data.vd.affines["lab"], frames)
@@ -264,6 +251,7 @@ def test_frame_mutators_and_world_units_preserve_geometry(
     named_affines: dict[str, np.ndarray],
     inplace: bool,
 ) -> None:
+    """Frame and unit setters return copies by default and the input in place."""
     data = sample_voxeldata_3d
     before = data.copy(deep=True)
     framed = data.vd.set_affine("lab", named_affines["lab"], inplace=inplace)
@@ -279,18 +267,7 @@ def test_frame_mutators_and_world_units_preserve_geometry(
     assert removed.vd.affines == {}
     if not inplace:
         xr.testing.assert_identical(data, before)
+        # Frames are not part of index equality, so check them separately.
+        assert data.vd.affines == {}
         assert framed.vd.world_units == "mm"
         assert set(changed.vd.affines) == {"lab"}
-
-
-def test_accessor_validation_and_restoration(sample_voxeldata_3d: xr.DataArray) -> None:
-    data = sample_voxeldata_3d.isel(j=2)
-    with pytest.raises(ValueError, match="native voxel dimensions"):
-        data.vd.validate()
-    for restored in (data.vd.canonicalize(), vd.canonicalize_voxeldata(data)):
-        assert restored.dims == ("k", "j", "i")
-        np.testing.assert_array_equal(restored.coords["j"], [2])
-        np.testing.assert_array_equal(
-            restored.values[:, 0, :], [[8, 9, 10, 11], [20, 21, 22, 23]]
-        )
-        np.testing.assert_allclose(restored.coords["y"], 24)

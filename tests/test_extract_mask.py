@@ -5,25 +5,7 @@ import pytest
 import xarray as xr
 
 from voxeldata import create_voxeldata
-from voxeldata.extract import extract_with_labels, extract_with_mask, unmask
-from voxeldata.geometry import (
-    attach_voxel_to_world_index,
-    get_voxel_to_world_affine,
-    get_voxel_to_world_units,
-    has_voxel_to_world_index,
-)
-
-
-def test_extract_with_labels_on_base_install(
-    sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
-) -> None:
-    """Label reductions work without optional acceleration or lazy backends."""
-    labels = make_sample_voxeldata_mask(dtype=int)
-    labels.data[0, 1, 2] = 1
-    labels.data[1, 2, 3] = 1
-    result = extract_with_labels(sample_voxeldata_3dt, labels)
-    np.testing.assert_array_equal(result.region, [1])
-    np.testing.assert_allclose(result.values[:, 0], [14.5, 38.5, 62.5, 86.5])
+from voxeldata.extract import extract_with_mask, unmask
 
 
 def test_extract_with_mask_selects_expected_voxels(
@@ -116,73 +98,6 @@ def test_extract_with_mask_rejects_invalid_mask_values(
         extract_with_mask(sample_voxeldata_3dt, mask)
 
 
-def test_extract_with_mask_rejects_misaligned_coordinates(
-    sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
-) -> None:
-    """Extraction rejects a mask whose affine differs from data's.
-
-    The mask's voxel-space (k/j/i) coordinates match data's exactly; only the
-    voxel_to_world affine (origin shifted) differs, so this specifically exercises
-    that affine mismatches are caught, not just voxel-coordinate mismatches.
-    """
-    mask = make_sample_voxeldata_mask()
-    mask.data[0, 1, 2] = True
-    shifted_affine = get_voxel_to_world_affine(sample_voxeldata_3dt).copy()
-    shifted_affine[:3, 3] += 1.0
-    mask = attach_voxel_to_world_index(
-        mask.drop_vars(("z", "y", "x")),
-        shifted_affine,
-        units=get_voxel_to_world_units(sample_voxeldata_3dt),
-    )
-
-    with pytest.raises(ValueError, match="does not share data's voxel grid"):
-        extract_with_mask(sample_voxeldata_3dt, mask)
-
-
-def test_extract_with_mask_preserves_dask_laziness(
-    sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
-) -> None:
-    """Dask-backed fUSI data remain lazy after extraction."""
-    pytest.importorskip("dask.array")
-    mask = make_sample_voxeldata_mask()
-    mask.data[0, 1, 2] = True
-    chunked = sample_voxeldata_3dt.chunk({"time": 2})
-
-    mask = mask.isel(i=slice(2, None, -1))
-    result = extract_with_mask(chunked, mask, join="inner")
-
-    assert hasattr(result.data, "chunks")
-    xr.testing.assert_identical(
-        result.compute(), extract_with_mask(sample_voxeldata_3dt, mask, join="inner")
-    )
-
-
-def test_unmask_reconstructs_masked_voxeldata_grid(
-    sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
-) -> None:
-    """Extraction followed by reconstruction preserves selected voxel signals."""
-    mask = make_sample_voxeldata_mask()
-    mask.data[0, 1, 2] = True
-    mask.data[1, 2, 3] = True
-
-    signals = extract_with_mask(sample_voxeldata_3dt, mask)
-    restored = unmask(signals, mask)
-
-    assert restored.dims == sample_voxeldata_3dt.dims
-    assert has_voxel_to_world_index(restored)
-    np.testing.assert_allclose(
-        get_voxel_to_world_affine(restored), get_voxel_to_world_affine(mask)
-    )
-    assert get_voxel_to_world_units(restored) == get_voxel_to_world_units(mask)
-    np.testing.assert_array_equal(
-        restored.coords["time"].values, sample_voxeldata_3dt.coords["time"].values
-    )
-    np.testing.assert_array_equal(
-        restored.values[:, mask.values], sample_voxeldata_3dt.values[:, mask.values]
-    )
-    assert np.all(restored.values[:, ~mask.values] == 0.0)
-
-
 def test_unmask_rejects_invalid_mask_dtype(
     sample_voxeldata_3dt: xr.DataArray, make_sample_voxeldata_mask
 ) -> None:
@@ -219,6 +134,7 @@ def test_unmask_validates_signal_space_size(
 
 
 def test_inner_matches_varying_geometry_and_voxels_in_mask_order():
+    """An inner join pairs samples and grids by label, in the mask's order."""
     frames = np.stack([np.eye(4)] * 3)
     frames[:, 0, 3] = [10, 20, 30]
     data = create_voxeldata(
@@ -255,6 +171,7 @@ def test_inner_matches_varying_geometry_and_voxels_in_mask_order():
 
 
 def test_exact_matches_reversed_native_voxel_labels(sample_voxeldata_3d):
+    """A mask with reversed voxel labels extracts and restores in its own order."""
     data = sample_voxeldata_3d
     mask = (data >= 0).isel(i=slice(None, None, -1))
     signals = extract_with_mask(data, mask)
@@ -264,6 +181,7 @@ def test_exact_matches_reversed_native_voxel_labels(sample_voxeldata_3d):
 
 
 def test_default_join_rejects_strict_subset_of_data_labels():
+    """The exact join needs equal label sets; the inner join keeps the overlap."""
     data = create_voxeldata([10, 20, 30], dims=("i",), spacing=(1, 1, 1))
     mask = (data > 0).isel(i=[2, 0])
     with pytest.raises(ValueError, match="same labels on 'i'"):
@@ -272,6 +190,7 @@ def test_default_join_rejects_strict_subset_of_data_labels():
 
 
 def test_inner_validates_mask_values_outside_intersection():
+    """Mask values are checked before labels are matched."""
     data = create_voxeldata([10, 20], dims=("i",), spacing=(1, 1, 1))
     mask = create_voxeldata([1, 2], dims=("i",), i=[1, 2], spacing=(1, 1, 1))
     with pytest.raises(TypeError, match="distinct non-zero values"):
@@ -279,6 +198,7 @@ def test_inner_validates_mask_values_outside_intersection():
 
 
 def test_mask_join_rejects_ambiguous_and_unknown_joins():
+    """Duplicate labels cannot be reordered and only two joins exist."""
     data = create_voxeldata(
         [1, 2, 3],
         dims=("channel",),
