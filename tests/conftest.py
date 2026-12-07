@@ -63,13 +63,14 @@ def oblique_affine() -> np.ndarray:
 
 
 @pytest.fixture
-def named_affines() -> dict[str, np.ndarray]:
-    """Return noncommuting world frames for composition-order tests.
+def transforms() -> dict[str, np.ndarray]:
+    """Return noncommuting space transforms for composition-order tests.
 
     Returns
     -------
     dict[str, numpy.ndarray]
-        A rotated/translated lab frame and an anisotropically scaled atlas frame.
+        A rotated/translated transform to lab space and an anisotropically scaled
+        transform to atlas space.
     """
     return {
         "lab": np.array(
@@ -349,7 +350,7 @@ def multiaxis_timestamps() -> xr.DataArray:
 
 @pytest.fixture
 def multigeometry_data(
-    oblique_affine: np.ndarray, named_affines: dict[str, np.ndarray]
+    oblique_affine: np.ndarray, transforms: dict[str, np.ndarray]
 ) -> xr.DataArray:
     """Return oblique geometry indexed by time and view, but not channel.
 
@@ -357,23 +358,27 @@ def multigeometry_data(
     ----------
     oblique_affine : numpy.ndarray
         Nonzero, sheared geometry.
-    named_affines : dict[str, numpy.ndarray]
-        Noncommuting named world frames.
+    transforms : dict[str, numpy.ndarray]
+        Noncommuting space transforms.
 
     Returns
     -------
     xarray.DataArray
-        Small labelled data with two independent geometry axes and named frames.
+        Small labelled data with two independent geometry axes and space transforms.
     """
     affines = np.broadcast_to(oblique_affine, (3, 2, 4, 4)).copy()
     affines[:, 1, :3, :] = (
         np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]]) @ affines[:, 1, :3, :]
     )
-    frames = np.broadcast_to(named_affines["lab"], (3, 2, 4, 4)).copy()
+    lab_transforms = np.broadcast_to(transforms["lab"], (3, 2, 4, 4)).copy()
     for time in range(3):
         for view in range(2):
             affines[time, view, :3, 3] += [10 * time, 20 * view, 5 * (time + view)]
-            frames[time, view, :3, 3] += [3 * time, 7 * view, 11 * (time + view)]
+            lab_transforms[time, view, :3, 3] += [
+                3 * time,
+                7 * view,
+                11 * (time + view),
+            ]
     return vd.create_voxeldata(
         np.arange(2 * 3 * 2 * 2 * 3 * 4).reshape(2, 3, 2, 2, 3, 4),
         dims=("channel", "time", "view", "k", "j", "i"),
@@ -384,8 +389,8 @@ def multigeometry_data(
         i=[5, 7, 9, 11],
         voxel_to_world=affines,
         geometry_dims=("time", "view"),
-        affines={
-            "lab": frames,
-            "atlas": named_affines["atlas"],
+        transforms={
+            "lab": lab_transforms,
+            "atlas": transforms["atlas"],
         },
     )

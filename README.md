@@ -113,8 +113,8 @@ Both account for retained voxel labels after cropping or striding. `.vd.origin`
 and `.vd.spacing` expose the same spatial-only values, keyed by `z/y/x` and
 `k/j/i`, respectively. `.vd.world_units` and `.vd.set_world_units(...)` describe
 world-coordinate units, not signal-value or time units. Arrays in different units
-do not combine; `.vd.convert_world_units("mm")` rescales the geometry and named
-frames to another length unit, keeping every voxel at the same physical place.
+do not combine; `.vd.convert_world_units("mm")` rescales the geometry and
+space transforms to another length unit, keeping every voxel at the same physical place.
 
 Use `.vd.dt` for the time sampling interval, in the time coordinate's units
 (normally seconds). It returns `None` for irregular sampling or fewer than two
@@ -127,10 +127,12 @@ Canonicalization and validation use one entry point:
 `canonicalize_voxeldata(data, **validation_options)` or
 `data.vd.canonicalize(**validation_options)`. This replaces the former ensure
 entry points; canonicalization no longer returns unchecked arrays.
-`.vd.get_relative_affine(other, via=...)` returns a matrix, not a transformed
-array. Read named frames with `.vd.affines[name]`; use `set_affine` and
-`remove_affine` for validated updates. Frames are expressed in `.vd.world_units`. Advanced index state is available through
-`.vd.index`, rather than redundant geometry properties on the accessor.
+`.vd.get_relative_transform(other, via=...)` returns a matrix, not a transformed
+array. Read the transform to a space with `.vd.transforms[name]`: every entry maps
+world space to the space named by its key, so keys name target spaces (`"brain"`,
+not `"world_to_brain"`). Use `set_transform` and `remove_transform` for validated
+updates. Transforms are expressed in `.vd.world_units`. Advanced index state is available
+through `.vd.index`, rather than redundant geometry properties on the accessor.
 
 ## World-space transforms
 
@@ -143,8 +145,8 @@ center = data.vd.geometry_center
 ```
 
 These operations change geometry only: they do not resample, reorder, or compute
-signal data. Native voxel labels and named frames are preserved (frames are
-re-expressed relative to the new world frame). They return a new array by default;
+signal data. Native voxel labels and space transforms are preserved (transforms
+are re-expressed relative to the new world space). They return a new array by default;
 `inplace=True` returns the updated original and requires all native voxel dimensions.
 
 Rotation, zoom, and flip default to `center="geometry"`, the midpoint of the
@@ -184,8 +186,8 @@ center. Scalar-selected voxel dimensions are restored in non-inplace results.
 | Geometry | `get_voxel_to_world_affine`, `get_voxel_to_world_units`, `get_voxel_to_world_spatial_dims`, `get_array_origin`, `get_array_spacing`, `get_voxel_to_world_direction_matrix`, `get_affine_axis_scalings`, `get_affine_direction_matrix`, `require_single_geometry_affine`, `convert_length_units` |
 | Coordinate spacing | `get_representative_step`, `get_coordinate_spacing_info`, `CoordinateSpacingInfo` |
 | Validation | `validate_voxeldata`, `canonicalize_voxeldata`, `require_dataarray`, `require_positive_finite` |
-| Affine operations | `apply_affine`, `apply_translation`, `apply_rotation`, `apply_zoom`, `apply_flip`, `TransformCenter`, `get_geometry_center`, `reindex_voxels`, `reindex_voxels_like`, `get_bounding_box`, `get_relative_affine` |
-| Named affines | `data.vd.affines[name]`, `set_affine`, `remove_affine`, `apply`, `get_relative_affine` |
+| Affine operations | `apply_affine`, `apply_translation`, `apply_rotation`, `apply_zoom`, `apply_flip`, `TransformCenter`, `get_geometry_center`, `reindex_voxels`, `reindex_voxels_like`, `get_bounding_box`, `get_relative_transform` |
+| Space transforms | `data.vd.transforms[name]`, `set_transform`, `remove_transform`, `apply`, `get_relative_transform` |
 | Extraction | `.vd.extract_with_mask`, `.vd.extract_with_labels`, `.vd.unmask`; functions `extract_with_mask`, `extract_with_labels`, `unmask` |
 | Persistence | `save`, `load_array`, `load_dataset`, `load_tree` |
 | Masks and labels | `ensure_mask`, `validate_mask`, `ensure_labels`, `validate_labels`, `check_mask_dtype`, `check_spatial_alignment` |
@@ -230,7 +232,7 @@ with vd.load_array("volume.zarr") as restored:
 ```
 
 Both formats restore the spatial index, ordered geometry dependencies, units,
-native voxel labels, and named frames without storing dense world coordinates.
+native voxel labels, and space transforms without storing dense world coordinates.
 Loading uses storage-aligned Dask chunks when Dask is installed (for example via
 `voxeldata[lazy]`), and backend lazy indexing otherwise. Pass `chunks=None` to opt
 out of Dask. NetCDF overwrites existing files by default, following Xarray. See the

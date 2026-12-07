@@ -117,7 +117,7 @@ def _reverse_lookup_positions(
 
 
 class VoxelToWorldIndex(Index):
-    """Xarray index deriving world coordinates from named affine dependencies.
+    """Xarray index deriving world coordinates from geometry-dependent affines.
 
     Owns `z`/`y`/`x` jointly; voxel and nonspatial dimensions retain their ordinary
     Xarray indexes. `geometry_dims` records affine batch-axis names and ordering,
@@ -137,9 +137,11 @@ class VoxelToWorldIndex(Index):
         Homogeneous matrices in the transform's geometry dimension order.
     units : str, default: "mm"
         Shared physical unit of the world coordinates.
-    named_affines : mapping[str, numpy.typing.ArrayLike], optional
-        World-to-reference matrices, shared `(4, 4)` or full geometry-shaped stacks.
-        Named frames are expressed in `units`, like the world coordinates.
+    transforms : mapping[str, numpy.typing.ArrayLike], optional
+        Space transforms keyed by target space name: each entry maps world space
+        to the space named by its key. Values are affine for now: shared `(4, 4)`
+        matrices or full geometry-shaped stacks, expressed in `units` like the
+        world coordinates. Stored as `named_transforms`.
     """
 
     def __init__(
@@ -147,36 +149,36 @@ class VoxelToWorldIndex(Index):
         index: CoordinateTransformIndex,
         voxel_to_world: npt.ArrayLike,
         units: str = "mm",
-        named_affines: Mapping[str, npt.ArrayLike] | None = None,
+        transforms: Mapping[str, npt.ArrayLike] | None = None,
     ) -> None:
         self._index = index
         # Copied so later mutation of the caller's matrix cannot move this array.
         self.voxel_to_world = np.array(voxel_to_world, dtype=np.float64)
         self.units = units
-        self.named_affines = _normalize_named_affines(
-            named_affines, self.voxel_to_world.shape[:-2]
+        self.named_transforms = _normalize_named_transforms(
+            transforms, self.voxel_to_world.shape[:-2]
         )
 
-    def with_named_affines(self, named_affines: Mapping[str, npt.ArrayLike]) -> Self:
-        """Return a copy of this index with replaced named affine frames.
+    def with_named_transforms(self, transforms: Mapping[str, npt.ArrayLike]) -> Self:
+        """Return a copy of this index with replaced space transforms.
 
         Parameters
         ----------
-        named_affines : mapping[str, numpy.typing.ArrayLike]
-            New named affine frames. Each value maps the current world frame to the
-            named frame.
+        transforms : mapping[str, numpy.typing.ArrayLike]
+            New space transforms. Each entry maps world space to the space named by
+            its key.
 
         Returns
         -------
         VoxelToWorldIndex
-            Index sharing this index's transform and units, with the new named
-            affines.
+            Index sharing this index's voxel-to-world transform and units, with the
+            new space transforms.
         """
         return type(self)(
             self._index,
             self.voxel_to_world,
             units=self.units,
-            named_affines=named_affines,
+            transforms=transforms,
         )
 
     @property
@@ -231,7 +233,7 @@ class VoxelToWorldIndex(Index):
         *,
         units: str = "mm",
         geometry_coords: Mapping[str, npt.ArrayLike] | None = None,
-        named_affines: Mapping[str, npt.ArrayLike] | None = None,
+        transforms: Mapping[str, npt.ArrayLike] | None = None,
     ) -> Self:
         """Create a voxel-to-world index from an affine.
 
@@ -247,9 +249,9 @@ class VoxelToWorldIndex(Index):
             Physical unit shared by every derived world coordinate.
         geometry_coords : mapping[str, numpy.typing.ArrayLike], optional
             Ordered 1D coordinate labels for arbitrary affine batch dimensions.
-        named_affines : mapping[str, numpy.typing.ArrayLike], optional
-            Named affine frames, each mapping the current world frame to a named
-            frame.
+        transforms : mapping[str, numpy.typing.ArrayLike], optional
+            Space transforms, each mapping world space to the space named by its
+            key.
 
         Returns
         -------
@@ -267,7 +269,7 @@ class VoxelToWorldIndex(Index):
             CoordinateTransformIndex(transform),
             affine,
             units=units,
-            named_affines=named_affines,
+            transforms=transforms,
         )
 
     def create_variables(
@@ -351,7 +353,7 @@ class VoxelToWorldIndex(Index):
             CoordinateTransformIndex(new_transform),
             self.voxel_to_world,
             units=self.units,
-            named_affines=self.named_affines,
+            transforms=self.named_transforms,
         )
 
     def isel(
@@ -378,20 +380,20 @@ class VoxelToWorldIndex(Index):
         new_transform = transform.isel(indexers)
         if new_transform is None:
             return None
-        new_named = self._isel_named_affines(indexers)
-        if new_named is None:
+        new_transforms = self._isel_named_transforms(indexers)
+        if new_transforms is None:
             return None
         return type(self)(
             CoordinateTransformIndex(new_transform),
             new_transform.voxel_to_world,
             units=self.units,
-            named_affines=new_named,
+            transforms=new_transforms,
         )
 
-    def _isel_named_affines(
+    def _isel_named_transforms(
         self, indexers: Mapping[Any, int | slice | np.ndarray | Variable]
     ) -> dict[str, npt.NDArray[np.float64]] | None:
-        """Index named affine frames alongside the geometry.
+        """Index space transforms alongside the geometry.
 
         Parameters
         ----------
@@ -401,14 +403,14 @@ class VoxelToWorldIndex(Index):
         Returns
         -------
         dict[str, numpy.ndarray] or None
-            Indexed named affines, or `None` when an indexer is unsupported. Shared
-            `(4, 4)` frames are unchanged; geometry-dependent stacks are sliced or reduced
-            exactly like `voxel_to_world`.
+            Indexed space transforms, or `None` when an indexer is unsupported.
+            Shared `(4, 4)` transforms are unchanged; geometry-dependent stacks are
+            sliced or reduced exactly like `voxel_to_world`.
         """
         transform = self._index.transform
         assert isinstance(transform, VoxelToWorldTransform)
         result = {}
-        for name, affine in self.named_affines.items():
+        for name, affine in self.named_transforms.items():
             if affine.ndim == 2:
                 result[name] = affine
             else:
@@ -779,7 +781,7 @@ class VoxelToWorldIndex(Index):
         bool
             Whether the two indexes have equal units, affines, and wrapped transforms
             (or, with geometry dimensions excluded, matching remaining geometry).
-            Named frames are not compared.
+            Space transforms are not compared.
         """
         if not isinstance(other, VoxelToWorldIndex):
             return False
@@ -849,7 +851,8 @@ class VoxelToWorldIndex(Index):
         Returns
         -------
         VoxelToWorldIndex
-            Index with concatenated geometry labels, affine stacks, and named frames.
+            Index with concatenated geometry labels, affine stacks, and space
+            transforms.
 
         Raises
         ------
@@ -902,22 +905,22 @@ class VoxelToWorldIndex(Index):
             CoordinateTransformIndex(transform),
             affine,
             units=first_index.units,
-            named_affines=_concat_named_affines(
+            transforms=_concat_named_transforms(
                 [cast(VoxelToWorldIndex, i) for i in indexes], axis=axis
             ),
         )
 
 
-def _normalize_named_affines(
-    named_affines: Mapping[str, npt.ArrayLike] | None,
+def _normalize_named_transforms(
+    transforms: Mapping[str, npt.ArrayLike] | None,
     geometry_shape: tuple[int, ...],
 ) -> dict[str, npt.NDArray[np.float64]]:
-    """Validate and normalize named affine frames.
+    """Validate and normalize space transforms.
 
     Parameters
     ----------
-    named_affines : mapping[str, numpy.typing.ArrayLike], optional
-        Named affine frames, each mapping the current world frame to a named frame.
+    transforms : mapping[str, numpy.typing.ArrayLike], optional
+        Space transforms, each mapping world space to the space named by its key.
     geometry_shape : tuple[int, ...]
         Expected ordered affine batch shape; empty for shared geometry.
 
@@ -928,36 +931,45 @@ def _normalize_named_affines(
 
     Raises
     ------
+    TypeError
+        If a transform is not a numeric array: only affine transforms are supported
+        for now.
     ValueError
-        If a frame has an incompatible shape, non-finite value, or invalid
+        If an affine has an incompatible shape, non-finite value, or invalid
         homogeneous final row.
     """
-    if named_affines is None:
+    if transforms is None:
         return {}
     result: dict[str, npt.NDArray[np.float64]] = {}
-    for name, affine in named_affines.items():
-        # Copied so later mutation of the caller's matrix cannot change the frame.
+    for name, transform in transforms.items():
+        affine = np.asarray(transform)
+        if affine.dtype.kind not in "biuf":
+            raise TypeError(
+                f"Transform {name!r} must be an affine matrix; only affine transforms "
+                f"are supported for now. Got {type(transform).__name__}."
+            )
+        # Copied so later mutation of the caller's matrix cannot change the transform.
         array = np.array(affine, dtype=np.float64)
         if array.shape not in ((4, 4), (*geometry_shape, 4, 4)):
             raise ValueError(
-                f"Named affine {name!r} must have shape (4, 4) or {(*geometry_shape, 4, 4)}, got {array.shape}."
+                f"Transform {name!r} must have shape (4, 4) or {(*geometry_shape, 4, 4)}, got {array.shape}."
             )
         if not np.all(np.isfinite(array)):
-            raise ValueError(f"Named affine {name!r} contains non-finite values.")
+            raise ValueError(f"Transform {name!r} contains non-finite values.")
         if not np.allclose(array[..., -1, :], np.array([0.0, 0.0, 0.0, 1.0])):
             raise ValueError(
-                f"Named affine {name!r} must have a homogeneous last row [0, 0, 0, 1]."
+                f"Transform {name!r} must have a homogeneous last row [0, 0, 0, 1]."
             )
         result[name] = array
     return result
 
 
-def _concat_named_affines(
+def _concat_named_transforms(
     indexes: Sequence[VoxelToWorldIndex],
     *,
     axis: int = 0,
 ) -> dict[str, npt.NDArray[np.float64]]:
-    """Merge named affine frames across geometry-concatenated indexes.
+    """Merge space transforms across geometry-concatenated indexes.
 
     Parameters
     ----------
@@ -969,39 +981,39 @@ def _concat_named_affines(
     Returns
     -------
     dict[str, numpy.ndarray]
-        Union of named affines. Shared frames must match across every index and are
-        kept once; geometry-dependent stacks concatenate along `axis`.
+        Union of space transforms. Shared transforms must match across every index
+        and are kept once; geometry-dependent stacks concatenate along `axis`.
 
     Raises
     ------
     ValueError
-        If the indexes carry different frame names, or mix shared and geometry-dependent
-        frames for the same name.
+        If the indexes carry different target space names, or mix shared and
+        geometry-dependent transforms for the same name.
     """
     if not indexes:
         return {}
-    names = set(indexes[0].named_affines)
+    names = set(indexes[0].named_transforms)
     for index in indexes[1:]:
-        if set(index.named_affines) != names:
+        if set(index.named_transforms) != names:
             raise ValueError(
-                "Cannot concatenate VoxelToWorldIndex objects with different named "
-                f"affines: {sorted(names)} vs {sorted(index.named_affines)}."
+                "Cannot concatenate VoxelToWorldIndex objects with different space "
+                f"transforms: {sorted(names)} vs {sorted(index.named_transforms)}."
             )
     result: dict[str, npt.NDArray[np.float64]] = {}
     for name in names:
-        affines = [index.named_affines[name] for index in indexes]
+        affines = [index.named_transforms[name] for index in indexes]
         if all(affine.ndim == 2 for affine in affines):
             first_affine = affines[0]
             if not all(np.allclose(affine, first_affine) for affine in affines[1:]):
                 raise ValueError(
-                    f"Shared named affine {name!r} differs across concatenated indexes."
+                    f"Shared transform {name!r} differs across concatenated indexes."
                 )
             result[name] = first_affine
         elif all(affine.ndim > 2 for affine in affines):
             result[name] = np.concatenate(affines, axis=axis)
         else:
             raise ValueError(
-                f"Named affine {name!r} mixes shared and geometry-dependent frames across "
+                f"Transform {name!r} mixes shared and geometry-dependent stacks across "
                 "concatenated indexes."
             )
     return result
@@ -1418,7 +1430,7 @@ def attach_voxel_to_world_index(
     voxel_to_world: npt.ArrayLike,
     *,
     units: str = "mm",
-    named_affines: Mapping[str, npt.ArrayLike] | None = None,
+    transforms: Mapping[str, npt.ArrayLike] | None = None,
     geometry_dims: tuple[str, ...] | None = None,
 ) -> xr.DataArray:
     """Attach world coordinates to a DataArray, making it a VoxelData array.
@@ -1441,9 +1453,11 @@ def attach_voxel_to_world_index(
         share geometry and never expand the derived world coordinates.
     units : str, default: "mm"
         Physical unit shared by every derived world coordinate.
-    named_affines : mapping[str, numpy.typing.ArrayLike], optional
-        Named affine frames to store on the resulting index, each mapping world
-        coordinates to a named frame. Values are `(4, 4)` or full geometry-shaped stacks.
+    transforms : mapping[str, numpy.typing.ArrayLike], optional
+        Space transforms to store on the resulting index, each mapping world space
+        to the space named by its key. Values are affine for now: `(4, 4)` or full
+        geometry-shaped stacks.
+
     geometry_dims : tuple[str, ...], optional
         Ordered nonspatial affine batch dimensions, validated against `data`.
         A single affine uses `()`. Stacks always require explicit names.
@@ -1529,7 +1543,7 @@ def attach_voxel_to_world_index(
         voxel_to_world_array,
         units=units,
         geometry_coords=coords,
-        named_affines=named_affines,
+        transforms=transforms,
     )
     return base.assign_coords(xr.Coordinates.from_xindex(index))
 
@@ -1769,7 +1783,7 @@ def restore_voxel_to_world_index(data: xr.DataArray) -> xr.DataArray:
         index.voxel_to_world,
         units=index.units,
         geometry_dims=index.geometry_dims,
-        named_affines=index.named_affines,
+        transforms=index.named_transforms,
     )
 
 

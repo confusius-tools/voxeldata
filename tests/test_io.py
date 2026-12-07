@@ -55,7 +55,7 @@ def store(
 def test_array_roundtrip_preserves_values_coordinates_and_geometry(
     request, fixture, store
 ):
-    """Values, coordinates, geometry dependencies, and frames survive storage."""
+    """Values, coordinates, geometry dependencies, and space transforms survive storage."""
     source = request.getfixturevalue(fixture)
     expected = vd.canonicalize_voxeldata(source)
     path, options = store
@@ -66,9 +66,9 @@ def test_array_roundtrip_preserves_values_coordinates_and_geometry(
         assert actual.vd.geometry_dims == expected.vd.geometry_dims
         assert actual.vd.world_units == expected.vd.world_units
         assert_allclose(actual.vd.voxel_to_world, expected.vd.voxel_to_world)
-        assert actual.vd.affines.keys() == expected.vd.affines.keys()
-        for name, frame in expected.vd.affines.items():
-            assert_allclose(actual.vd.affines[name], frame)
+        assert actual.vd.transforms.keys() == expected.vd.transforms.keys()
+        for name, transform in expected.vd.transforms.items():
+            assert_allclose(actual.vd.transforms[name], transform)
         assert not any(key.startswith("voxel_to_world") for key in actual.attrs)
 
 
@@ -77,13 +77,17 @@ def test_ordered_dependencies_native_labels_and_world_coordinates(
 ):
     """Non-data-order dependencies and cropped labels retain their physical meaning."""
     source = multigeometry_data.isel(k=slice(1, None), i=[3, 1])
-    frames = {
-        name: frame.swapaxes(0, 1) if frame.ndim > 2 else frame
-        for name, frame in source.vd.affines.items()
+    transforms = {
+        name: transform.swapaxes(0, 1) if transform.ndim > 2 else transform
+        for name, transform in source.vd.transforms.items()
     }
     affine = source.vd.voxel_to_world.swapaxes(0, 1)
     source = vd.attach_voxel_to_world_index(
-        source, affine, units="um", geometry_dims=("view", "time"), named_affines=frames
+        source,
+        affine,
+        units="um",
+        geometry_dims=("view", "time"),
+        transforms=transforms,
     )
     path, options = store
     vd.save(source, path, **options)
@@ -91,8 +95,8 @@ def test_ordered_dependencies_native_labels_and_world_coordinates(
         assert actual.vd.geometry_dims == ("view", "time")
         assert actual.vd.world_units == "um"
         assert_allclose(actual.vd.voxel_to_world, affine)
-        for name, frame in frames.items():
-            assert_allclose(actual.vd.affines[name], frame)
+        for name, transform in transforms.items():
+            assert_allclose(actual.vd.transforms[name], transform)
         assert_array_equal(actual.i, [11, 7])
         selected = actual.isel(view=1, time=2, channel=0)
         grid = np.stack(np.meshgrid(selected.k, selected.j, selected.i, indexing="ij"))
@@ -135,7 +139,7 @@ def test_no_dense_world_coordinates_or_input_mutation(multigeometry_data, store)
     source = multigeometry_data
     source.attrs["description"] = "test volume"
     original = source.copy(deep=True)
-    original_frames = source.vd.affines
+    original_transforms = source.vd.transforms
     path, options = store
     vd.save(source, path, **options)
     opener = xr.open_zarr if path.suffix == ".zarr" else xr.open_dataset
@@ -145,12 +149,12 @@ def test_no_dense_world_coordinates_or_input_mutation(multigeometry_data, store)
         decode = json.loads if path.suffix == ".nc" else lambda value: value
         assert decode(attrs["voxel_to_world_geometry_dims"]) == ["time", "view"]
         assert_allclose(decode(attrs["voxel_to_world"]), source.vd.voxel_to_world)
-        frames = decode(attrs["voxel_to_world_named_affines"])
-        for name, frame in source.vd.affines.items():
-            assert_allclose(frames[name], frame)
+        stored = decode(attrs["voxel_to_world_named_transforms"])
+        for name, transform in source.vd.transforms.items():
+            assert_allclose(stored[name], transform)
     xr.testing.assert_identical(source, original)
-    for name, frame in original_frames.items():
-        assert_allclose(source.vd.affines[name], frame)
+    for name, transform in original_transforms.items():
+        assert_allclose(source.vd.transforms[name], transform)
 
 
 def test_unnamed_array_roundtrips_without_a_name(sample_voxeldata_3d, store):
@@ -347,8 +351,8 @@ def test_load_array_requires_choosing_among_several_variables(
         ("geometry_dims", '["missing"]', ValueError, "Geometry dimension"),
         ("geometry_dims", '"time"', TypeError, "ordered sequence"),
         ("geometry_dims", "[1]", TypeError, "ordered sequence"),
-        ("named_affines", "[]", TypeError, "must be a mapping"),
-        ("named_affines", '{"lab": [[1, 2]]}', ValueError, "Named affine.*shape"),
+        ("named_transforms", "[]", TypeError, "must be a mapping"),
+        ("named_transforms", '{"lab": [[1, 2]]}', ValueError, "Transform.*shape"),
         ("units", 42, TypeError, "must be a string"),
     ],
 )

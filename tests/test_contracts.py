@@ -48,62 +48,64 @@ def test_created_geometry_does_not_alias_caller_matrices(
 ) -> None:
     """Mutating input matrices after construction leaves the array untouched."""
     affine = voxel_affine.copy()
-    frame = np.eye(4)
+    transform = np.eye(4)
     data = vd.create_voxeldata(
         plain_volume.values,
         dims=("k", "j", "i"),
         voxel_to_world=affine,
-        affines={"lab": frame},
+        transforms={"lab": transform},
     )
 
     affine[:3, 3] += 100.0
-    frame[0, 3] = 7.0
+    transform[0, 3] = 7.0
 
     assert data.vd.origin == {"z": 10.0, "y": 20.0, "x": 30.0}
-    np.testing.assert_array_equal(data.vd.affines["lab"], np.eye(4))
+    np.testing.assert_array_equal(data.vd.transforms["lab"], np.eye(4))
 
 
-def test_returned_frames_do_not_alias_the_index(
-    sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
+def test_returned_transforms_do_not_alias_the_index(
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
-    """Editing matrices or the frame mapping read from an array changes neither."""
-    data = sample_voxeldata_3d.vd.set_affine("lab", named_affines["lab"])
-    expected = named_affines["lab"].copy()
+    """Editing matrices or the transform mapping read from an array changes neither."""
+    data = sample_voxeldata_3d.vd.set_transform("lab", transforms["lab"])
+    expected = transforms["lab"].copy()
 
-    data.isel(i=slice(0, 2)).vd.affines["lab"][0, 3] = 99.0
-    data.vd.affines["lab"][1, 3] = 99.0
+    data.isel(i=slice(0, 2)).vd.transforms["lab"][0, 3] = 99.0
+    data.vd.transforms["lab"][1, 3] = 99.0
     data.vd.voxel_to_world[2, 3] = 99.0
-    frames = data.vd.affines
-    frames["other"] = np.eye(4)
-    del frames["lab"]
+    returned = data.vd.transforms
+    returned["other"] = np.eye(4)
+    del returned["lab"]
 
-    assert set(data.vd.affines) == {"lab"}
-    np.testing.assert_array_equal(data.vd.affines["lab"], expected)
+    assert set(data.vd.transforms) == {"lab"}
+    np.testing.assert_array_equal(data.vd.transforms["lab"], expected)
     assert data.vd.origin == {"z": 10.0, "y": 20.0, "x": 30.0}
 
 
 def test_metadata_setters_restore_scalar_selected_voxel_dims(
-    sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
     """Setters restore a scalar-selected voxel dim without moving the plane."""
     plane = sample_voxeldata_3d.isel(k=1)
     expected_origin = {"z": 11.0, "y": 20.0, "x": 30.0}
 
-    with_frame = plane.vd.set_affine("lab", named_affines["lab"])
+    with_transform = plane.vd.set_transform("lab", transforms["lab"])
     with_units = plane.vd.set_world_units("um")
-    without_frame = with_frame.isel(k=0).vd.remove_affine("lab")
+    without_transform = with_transform.isel(k=0).vd.remove_transform("lab")
     replaced = plane.vd.set_voxel_to_world(np.eye(4))
     rebased = plane.vd.reindex_voxels()
 
-    for result in (with_frame, with_units, without_frame, rebased):
+    for result in (with_transform, with_units, without_transform, rebased):
         assert result.dims == ("k", "j", "i")
         assert result.vd.origin == expected_origin
         np.testing.assert_array_equal(result.values, plane.values[np.newaxis])
-    np.testing.assert_array_equal(with_frame.vd.affines["lab"], named_affines["lab"])
+    np.testing.assert_array_equal(
+        with_transform.vd.transforms["lab"], transforms["lab"]
+    )
     assert with_units.vd.world_units == "um"
-    assert without_frame.vd.affines == {}
+    assert without_transform.vd.transforms == {}
     assert replaced.vd.origin == {"z": 1.0, "y": 0.0, "x": 0.0}
-    np.testing.assert_array_equal(with_frame.k.values, [1])
+    np.testing.assert_array_equal(with_transform.k.values, [1])
     np.testing.assert_array_equal(rebased.k.values, [0])
 
 
@@ -137,7 +139,7 @@ def test_reindex_voxels_like_takes_only_voxel_labels_from_the_reference(
 @pytest.mark.parametrize(
     "mutate",
     [
-        lambda plane: plane.vd.set_affine("lab", np.eye(4), inplace=True),
+        lambda plane: plane.vd.set_transform("lab", np.eye(4), inplace=True),
         lambda plane: plane.vd.set_world_units("um", inplace=True),
         lambda plane: plane.vd.set_voxel_to_world(np.eye(4), inplace=True),
         lambda plane: plane.vd.reindex_voxels(inplace=True),
@@ -151,14 +153,14 @@ def test_inplace_setters_reject_scalar_selected_voxel_dims(
         mutate(sample_voxeldata_3d.isel(k=1))
 
 
-def test_missing_named_frame_raises_key_error(
+def test_missing_transform_raises_key_error(
     sample_voxeldata_3d: xr.DataArray,
 ) -> None:
-    """Applying or removing an unknown frame names the missing key."""
+    """Applying or removing an unknown transform names the missing key."""
     with pytest.raises(KeyError, match="lab"):
         sample_voxeldata_3d.vd.apply("lab")
     with pytest.raises(KeyError, match="lab"):
-        sample_voxeldata_3d.vd.remove_affine("lab")
+        sample_voxeldata_3d.vd.remove_transform("lab")
 
 
 def test_set_voxel_to_world_keeps_existing_units(
@@ -240,7 +242,7 @@ def test_unmask_rejects_fill_value_outside_signal_dtype(
     [
         "voxel_to_world",
         "voxel_to_world_units",
-        "voxel_to_world_named_affines",
+        "voxel_to_world_named_transforms",
         "voxel_to_world_geometry_dims",
     ],
 )
@@ -497,20 +499,20 @@ def test_oblique_point_lookup_honours_explicit_tolerance(
 def test_assign_geometry_coords_relabels_without_moving_grids(
     sample_voxeldata_views: xr.DataArray, view_affines: np.ndarray
 ) -> None:
-    """Relabelling keeps data, affines, and frames at their positions."""
-    frames = np.stack([np.eye(4), np.diag([2.0, 2.0, 2.0, 1.0])])
-    data = sample_voxeldata_views.vd.set_affine("lab", frames)
+    """Relabelling keeps data, affines, and transforms at their positions."""
+    lab_transforms = np.stack([np.eye(4), np.diag([2.0, 2.0, 2.0, 1.0])])
+    data = sample_voxeldata_views.vd.set_transform("lab", lab_transforms)
     data.coords["view"].attrs["units"] = "deg"
 
     result = data.vd.assign_geometry_coords(view=[-5.0, 5.0])
 
     assert result.coords["view"].attrs == {"units": "deg"}
     np.testing.assert_array_equal(result.vd.voxel_to_world, view_affines)
-    np.testing.assert_array_equal(result.vd.affines["lab"], frames)
+    np.testing.assert_array_equal(result.vd.transforms["lab"], lab_transforms)
     second = result.sel(view=5.0)
     np.testing.assert_array_equal(second.values, data.isel(view=1).values)
     np.testing.assert_array_equal(second.vd.voxel_to_world, view_affines[1])
-    np.testing.assert_array_equal(second.vd.affines["lab"], frames[1])
+    np.testing.assert_array_equal(second.vd.transforms["lab"], lab_transforms[1])
     # The input keeps its labels unless modified in place.
     np.testing.assert_array_equal(data.coords["view"], [10, 20])
     assert data.vd.assign_geometry_coords({"view": [1, 2]}, inplace=True) is data
@@ -574,10 +576,10 @@ def test_convert_length_units_scales_between_named_units() -> None:
 
 
 def test_convert_world_units_keeps_physical_positions(
-    sample_voxeldata_3d_oblique: xr.DataArray, named_affines: dict[str, np.ndarray]
+    sample_voxeldata_3d_oblique: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
-    """Converting rescales the affine and frames; relabelling the unit does not."""
-    data = sample_voxeldata_3d_oblique.vd.set_affine("lab", named_affines["lab"])
+    """Converting rescales the affine and transforms; relabelling the unit does not."""
+    data = sample_voxeldata_3d_oblique.vd.set_transform("lab", transforms["lab"])
 
     result = data.vd.convert_world_units("um")
 
@@ -585,7 +587,7 @@ def test_convert_world_units_keeps_physical_positions(
     np.testing.assert_array_equal(result.values, data.values)
     for name in ("z", "y", "x"):
         np.testing.assert_allclose(result[name], data[name] * 1000)
-        # Named frames are converted too, so applying one stays consistent.
+        # Space transforms are converted too, so applying one stays consistent.
         np.testing.assert_allclose(
             result.vd.apply("lab")[name], data.vd.apply("lab")[name] * 1000
         )
@@ -612,17 +614,17 @@ def test_convert_world_units_rescales_every_grid_and_restores_voxel_dims(
     np.testing.assert_array_equal(result.k, [1])
 
 
-def test_relative_affine_rejects_mixed_units(
-    sample_voxeldata_3d: xr.DataArray, named_affines: dict[str, np.ndarray]
+def test_relative_transform_rejects_mixed_units(
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
-    """Frames follow their array's unit, so they cannot be composed across units."""
-    data = sample_voxeldata_3d.vd.set_affine("lab", named_affines["lab"])
+    """Transforms follow their array's unit, so they cannot be composed across units."""
+    data = sample_voxeldata_3d.vd.set_transform("lab", transforms["lab"])
     converted = data.vd.convert_world_units("um")
 
     with pytest.raises(ValueError, match="convert_world_units"):
-        data.vd.get_relative_affine(converted, "lab")
+        data.vd.get_relative_transform(converted, "lab")
     np.testing.assert_allclose(
-        converted.vd.convert_world_units("mm").vd.get_relative_affine(data, "lab"),
+        converted.vd.convert_world_units("mm").vd.get_relative_transform(data, "lab"),
         np.eye(4),
         atol=1e-12,
     )

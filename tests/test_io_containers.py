@@ -86,8 +86,8 @@ def test_dataset_roundtrip(multigeometry_data, zarr_store, scalar_selection):
             assert actual[name].vd.geometry_dims == expected.vd.geometry_dims
             assert actual[name].vd.world_units == expected.vd.world_units
             assert_allclose(actual[name].vd.voxel_to_world, expected.vd.voxel_to_world)
-            for frame, matrix in expected.vd.affines.items():
-                assert_allclose(actual[name].vd.affines[frame], matrix)
+            for key, transform in expected.vd.transforms.items():
+                assert_allclose(actual[name].vd.transforms[key], transform)
         for name in ("score", "iterations"):
             expected = source[name]
             if scalar_selection:
@@ -102,13 +102,13 @@ def test_dataset_roundtrip(multigeometry_data, zarr_store, scalar_selection):
 
 
 def test_tree_distinct_grids_and_empty_groups(
-    sample_voxeldata_3dt, sample_voxeldata_3d_oblique, named_affines, zarr_store
+    sample_voxeldata_3dt, sample_voxeldata_3d_oblique, transforms, zarr_store
 ):
     """Distinct sibling grids never align, broadcast, or inherit spatial indexes."""
     image = sample_voxeldata_3dt
     field = sample_voxeldata_3d_oblique.isel(k=[1], j=[0, 2], i=[1, 3])
     field = vd.attach_voxel_to_world_index(
-        field, field.vd.voxel_to_world, units="um", named_affines=named_affines
+        field, field.vd.voxel_to_world, units="um", transforms=transforms
     ).expand_dims(component=["z", "y", "x"])
     source = xr.DataTree.from_dict(
         {
@@ -147,8 +147,8 @@ def test_tree_distinct_grids_and_empty_groups(
             vd.validate_voxeldata(restored)
             assert restored.vd.world_units == expected.vd.world_units
             assert_allclose(restored.vd.voxel_to_world, expected.vd.voxel_to_world)
-            for name, frame in expected.vd.affines.items():
-                assert_allclose(restored.vd.affines[name], frame)
+            for name, transform in expected.vd.transforms.items():
+                assert_allclose(restored.vd.transforms[name], transform)
         assert not actual.coords
         assert not actual["fields"].coords
     with vd.load_dataset(path, group="registered", chunks=None) as actual:
@@ -214,7 +214,7 @@ def test_spatial_ancestors_rejected(sample_voxeldata_3d, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "metadata", [None, "affine", "units", "frames", "dependencies"]
+    "metadata", [None, "affine", "units", "transforms", "dependencies"]
 )
 def test_invalid_stored_dataset_rejected(sample_voxeldata_3dt, tmp_path, metadata):
     """Restoration rejects missing metadata and incompatible per-variable grids."""
@@ -233,8 +233,8 @@ def test_invalid_stored_dataset_rejected(sample_voxeldata_3dt, tmp_path, metadat
         attrs["voxel_to_world"][0][3] += 100
     elif metadata == "units":
         attrs["voxel_to_world_units"] = "um"
-    elif metadata == "frames":
-        attrs["voxel_to_world_named_affines"] = {"lab": np.eye(4).tolist()}
+    elif metadata == "transforms":
+        attrs["voxel_to_world_named_transforms"] = {"lab": np.eye(4).tolist()}
     else:
         attrs["voxel_to_world"] = np.broadcast_to(
             attrs["voxel_to_world"], (4, 4, 4)

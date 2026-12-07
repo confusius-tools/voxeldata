@@ -20,7 +20,7 @@ from voxeldata.affine import (
     apply_zoom,
     get_bounding_box,
     get_geometry_center,
-    get_relative_affine,
+    get_relative_transform,
     reindex_voxels,
     reindex_voxels_like,
 )
@@ -101,7 +101,7 @@ __all__ = [
     "get_bounding_box",
     "get_coordinate_spacing_info",
     "get_geometry_center",
-    "get_relative_affine",
+    "get_relative_transform",
     "get_representative_step",
     "get_voxel_to_world_affine",
     "get_voxel_to_world_direction_matrix",

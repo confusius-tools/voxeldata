@@ -2,8 +2,8 @@
 
 World transforms update geometry without resampling or computing signal data.
 Use the flat accessor methods `.vd.translate()`, `.vd.rotate()`, `.vd.zoom()`,
-and `.vd.flip()`, or the corresponding `apply_*` functions below. Named affine
-frames are re-expressed relative to the transformed world frame.
+and `.vd.flip()`, or the corresponding `apply_*` functions below. Space
+transforms are re-expressed relative to the transformed world space.
 
 The default `center="geometry"` uses the midpoint of the bounding box enclosing
 **all grids**, providing one shared pivot as in ConfUSIus. `.vd.bounding_box`

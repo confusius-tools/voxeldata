@@ -23,7 +23,7 @@ with vd.load_array("volume.nc", chunks=None) as restored:
 
 Both formats preserve signal values, ordinary coordinates (including native voxel
 labels, auxiliary coordinates, and multidimensional timestamps), spatial units,
-ordered geometry dependencies, and shared or stacked named frames. Saving restores
+ordered geometry dependencies, and shared or stacked space transforms. Saving restores
 scalar-selected voxel dimensions and canonicalizes dimension order as
 `(...extra, time, k, j, i)` without mutating the input. Loading returns canonical,
 validated VoxelData. Shared geometry stays shared regardless of timestamp or other
@@ -39,7 +39,7 @@ including timestamps whose axes differ from the signal.
 These are conventions for ordinary Xarray containers, not wrapper classes:
 
 - A **VoxelData dataset** contains zero or more spatial VoxelData variables sharing
-  one grid, units, ordered geometry dependencies, and named frames. It may also
+  one grid, units, ordered geometry dependencies, and space transforms. It may also
   contain arbitrary nonspatial variables, coordinates, and attributes.
 - A **VoxelData tree** contains these datasets at spatial leaf nodes. Grouping
   ancestors must not carry native `k/j/i` or derived `z/y/x` coordinates or
@@ -105,12 +105,12 @@ attributes on the signal variable describe the index:
 | `voxel_to_world` | Shared `(4, 4)` matrix or geometry-shaped stack |
 | `voxel_to_world_units` | Spatial unit string |
 | `voxel_to_world_geometry_dims` | Ordered geometry dimension names; empty for shared geometry |
-| `voxel_to_world_named_affines` | Frame name to shared matrix or full geometry-shaped stack |
+| `voxel_to_world_named_transforms` | Target space name to shared matrix or full geometry-shaped stack |
 
 Zarr uses JSON-native lists and dictionaries. NetCDF stores the matrix, dimension names,
-and frame mapping as JSON strings because its attributes cannot represent these nested
+and transform mapping as JSON strings because its attributes cannot represent these nested
 structures. The units remain a plain string in both formats. Loading consumes the
-reserved attributes and reconstructs the index, including its named frames.
+reserved attributes and reconstructs the index, including its space transforms.
 Containers reuse the same per-spatial-variable metadata,
 with no dense world coordinates. The reserved root attribute `__voxeldata_tree_name__`
 preserves a tree's root name and is consumed by `load_tree`; ordinary node names are
@@ -140,7 +140,7 @@ delayed write; compute it to write the signal. Dask is required for deferred wri
 Existing-file behavior follows Xarray: Zarr creates without overwriting by default,
 while NetCDF overwrites by default. Set `mode` explicitly as needed. Incremental
 Zarr writes (`append_dim`, `region`, or modes `a`, `a-`, `r+`) are rejected because
-they would not merge affine stacks and named frames correctly. Save the complete
+they would not merge affine stacks and space transforms correctly. Save the complete
 array instead.
 
 Loading an array from a dataset with multiple variables requires `load_array(...,

@@ -146,17 +146,17 @@ def get_geometry_center(data: xr.DataArray) -> dict[str, float]:
     }
 
 
-def get_relative_affine(
+def get_relative_transform(
     da: xr.DataArray,
     other: xr.DataArray,
     via: str,
 ) -> "npt.NDArray[np.float64]":
-    """Return the affine mapping `da`'s world space into `other`'s.
+    """Return the transform mapping `da`'s world space into `other`'s.
 
-    Computes `inv(other_named[via]) @ da_named[via]`, giving the transform that
-    takes coordinates expressed in `da`'s world frame and expresses them in
-    `other`'s world frame. Both arrays must carry a named affine frame `via` on
-    their `VoxelToWorldIndex`.
+    Computes `inv(other.vd.transforms[via]) @ da.vd.transforms[via]`, giving the
+    transform that takes coordinates expressed in `da`'s world space and expresses
+    them in `other`'s world space. Both arrays must carry a transform to the space
+    named `via`.
 
     Parameters
     ----------
@@ -165,36 +165,37 @@ def get_relative_affine(
     other : xarray.DataArray
         The scan whose world space is the target.
     via : str
-        Named affine frame shared by both world spaces (e.g. `"world_to_lab"`).
+        Target space name of a transform stored on both arrays (e.g. `"lab"`).
 
     Returns
     -------
     (4, 4) numpy.ndarray
         Homogeneous affine matrix mapping `da`'s world coordinates to `other`'s
-        world coordinates.
+        world coordinates. Only affine transforms are supported for now; once
+        nonlinear transforms exist, this will return a transform object instead.
 
     Raises
     ------
     ValueError
         If either array lacks voxel-to-world geometry, or their world units differ.
     KeyError
-        If `via` is not a named affine on either array's index.
+        If either array has no transform to `via` space.
     """
     self_index = _require_voxel_to_world_index(da)
     other_index = _require_voxel_to_world_index(other)
-    if via not in self_index.named_affines:
-        raise KeyError(f"'{via}' not found in da's named affines.")
-    if via not in other_index.named_affines:
-        raise KeyError(f"'{via}' not found in other's named affines.")
+    if via not in self_index.named_transforms:
+        raise KeyError(f"'{via}' not found in da's space transforms.")
+    if via not in other_index.named_transforms:
+        raise KeyError(f"'{via}' not found in other's space transforms.")
     if self_index.units != other_index.units:
-        # Frames are expressed in their own array's world units, so composing
+        # Transforms are expressed in their own array's world units, so composing
         # them across units would silently rescale the result.
         raise ValueError(
             f"World units differ ({self_index.units!r} and {other_index.units!r}). "
             "Convert one array with .vd.convert_world_units() first."
         )
-    self_affine = np.asarray(self_index.named_affines[via], dtype=np.float64)
-    other_affine = np.asarray(other_index.named_affines[via], dtype=np.float64)
+    self_affine = np.asarray(self_index.named_transforms[via], dtype=np.float64)
+    other_affine = np.asarray(other_index.named_transforms[via], dtype=np.float64)
     self_dims = self_index.geometry_dims if self_affine.ndim > 2 else ()
     other_dims = other_index.geometry_dims if other_affine.ndim > 2 else ()
     _check_geometry_labels(da, other, set(self_dims) & set(other_dims))
@@ -272,16 +273,16 @@ def apply_affine(
     """Apply a world-space affine to a DataArray's world coordinates.
 
     The transform is composed into the DataArray's `VoxelToWorldIndex`, derived
-    world coordinates are regenerated, and named affine frames on that index are
-    re-expressed against the new world frame.
+    world coordinates are regenerated, and the space transforms on that index are
+    re-expressed against the new world space.
 
     Parameters
     ----------
     da : xarray.DataArray
         Input scan with voxel-to-world geometry (a `VoxelToWorldIndex`).
     affine : (4, 4) numpy.ndarray or str
-        Homogeneous world-space affine matrix to apply. If a string, it is looked up
-        among the index's named affine frames.
+        Homogeneous world-space affine matrix to apply. If a string, the stored
+        transform to the space of that name is applied.
     inplace : bool, default: False
         Whether to modify the DataArray in-place, requiring all native voxel dims.
     geometry_dims : tuple[str, ...], optional
@@ -292,10 +293,10 @@ def apply_affine(
     Returns
     -------
     xarray.DataArray
-        `da` with updated spatial coordinates and updated named affine frames. No
-        frame is removed: when `affine` is a string, that frame is kept as the
-        identity, since the world frame now is that named space. Scalar-selected
-        voxel dimensions are restored unless modifying in place.
+        `da` with updated spatial coordinates and updated space transforms. No
+        transform is removed: when `affine` is a string, that transform is kept as
+        the identity, since world space now is that space. Scalar-selected voxel
+        dimensions are restored unless modifying in place.
 
     Raises
     ------
@@ -303,7 +304,7 @@ def apply_affine(
         If `da` lacks voxel-to-world geometry, if `affine` is invalid or has an
         incompatible shape, or if in-place mutation would restore voxel dimensions.
     KeyError
-        If `affine` is a string not present among the index's named affines.
+        If `affine` is a string naming no stored transform.
 
     Examples
     --------
@@ -324,9 +325,9 @@ def apply_affine(
     index = _require_voxel_to_world_index(da)
     applied_key = affine if isinstance(affine, str) else None
     if applied_key is not None:
-        if applied_key not in index.named_affines:
-            raise KeyError(f"'{applied_key}' not found among named affines.")
-        affine = index.named_affines[applied_key]
+        if applied_key not in index.named_transforms:
+            raise KeyError(f"'{applied_key}' not found among space transforms.")
+        affine = index.named_transforms[applied_key]
     affine_array = np.asarray(affine, dtype=np.float64)
 
     voxel_to_world = index.voxel_to_world
@@ -337,7 +338,7 @@ def apply_affine(
     )
     if applied_key is not None and geometry_dims is not None:
         raise ValueError(
-            "Named affines already have geometry dimensions; do not override them."
+            "Space transforms already have geometry dimensions; do not override them."
         )
     if len(set(action_dims)) != len(action_dims) or any(
         d not in da.dims or d in VOXEL_DIMS for d in action_dims
@@ -359,16 +360,16 @@ def apply_affine(
     voxel_to_world = _align_affine(voxel_to_world, index.geometry_dims, dims)
 
     inv_affine = np.linalg.inv(affine_array)
-    new_named: dict[str, npt.NDArray[np.float64]] = {}
-    for stored_key, val in index.named_affines.items():
+    new_transforms: dict[str, npt.NDArray[np.float64]] = {}
+    for stored_key, val in index.named_transforms.items():
         if stored_key == applied_key:
-            # The world frame now is this named space. Store an exact identity
-            # instead of `arr @ inv(arr)`, which carries floating-point error.
-            new_named[stored_key] = np.eye(affine_array.shape[-1])
+            # World space now is this space. Store an exact identity instead of
+            # `arr @ inv(arr)`, which carries floating-point error.
+            new_transforms[stored_key] = np.eye(affine_array.shape[-1])
             continue
         stored_dims = index.geometry_dims if val.ndim > 2 else ()
         updated = _align_affine(val, stored_dims, dims) @ inv_affine
-        new_named[stored_key] = (
+        new_transforms[stored_key] = (
             updated.reshape(4, 4)
             if not stored_dims and not action_dims
             else np.broadcast_to(
@@ -383,7 +384,7 @@ def apply_affine(
         ),
         geometry_dims=dims,
         units=get_voxel_to_world_units(da),
-        named_affines=new_named,
+        transforms=new_transforms,
     )
     if inplace:
         da.coords.update(result.coords)
@@ -448,7 +449,7 @@ def apply_translation(
     Returns
     -------
     xarray.DataArray
-        Translated array, with named frames re-expressed in the new world frame.
+        Translated array, with space transforms re-expressed in the new world space.
         Scalar-selected voxel dims are restored unless modifying in place.
 
     Raises
@@ -521,7 +522,7 @@ def _apply_linear_transform(
     Returns
     -------
     xarray.DataArray
-        Transformed array with preserved samples and re-expressed named frames.
+        Transformed array with preserved samples and re-expressed space transforms.
 
     Raises
     ------
@@ -572,7 +573,8 @@ def apply_rotation(
     Returns
     -------
     xarray.DataArray
-        Rotated array with unchanged samples and labels, and re-expressed frames.
+        Rotated array with unchanged samples and labels, and re-expressed space
+        transforms.
         Scalar-selected voxel dims are restored unless modifying in place.
 
     Raises
@@ -633,7 +635,8 @@ def apply_zoom(
     Returns
     -------
     xarray.DataArray
-        Rescaled array with unchanged samples and labels, and re-expressed frames.
+        Rescaled array with unchanged samples and labels, and re-expressed space
+        transforms.
         Scalar-selected voxel dims are restored unless modifying in place.
 
     Raises
@@ -676,7 +679,8 @@ def apply_flip(
     Returns
     -------
     xarray.DataArray
-        Reflected array with unchanged samples and labels, and re-expressed frames.
+        Reflected array with unchanged samples and labels, and re-expressed space
+        transforms.
         Scalar-selected voxel dims are restored unless modifying in place.
 
     Raises
@@ -755,7 +759,7 @@ def reindex_voxels(da: xr.DataArray) -> xr.DataArray:
         index.voxel_to_world @ label_from_position,
         geometry_dims=index.geometry_dims,
         units=index.units,
-        named_affines=index.named_affines,
+        transforms=index.named_transforms,
     )
 
 
@@ -773,8 +777,8 @@ def reindex_voxels_like(
     relabels `data`'s voxel coordinates and affine to match `reference`'s exactly, so
     the two become directly alignable (`.sel()`, arithmetic, `xarray.align`, ...) by
     voxel label as well as by world position. Inputs with geometry dependencies must have
-    matching geometry labels in the same order. Named frames remain those of `data`,
-    since relabeling voxel coordinates does not change its world frame.
+    matching geometry labels in the same order. Space transforms remain those of `data`,
+    since relabeling voxel coordinates does not change its world space.
 
     Parameters
     ----------
@@ -831,11 +835,11 @@ def reindex_voxels_like(
         raise ValueError(
             "data and reference are not aligned in world space; reindex_voxels_like requires the exact same world grid."
         )
-    frames = {
+    transforms = {
         name: _align_affine(value, source_index.geometry_dims, dims)
         if value.ndim > 2
         else value
-        for name, value in source_index.named_affines.items()
+        for name, value in source_index.named_transforms.items()
     }
     # Assign bare variables: a coordinate taken as a DataArray carries the
     # reference's scalar coordinates (a selected time, for instance) along with it.
@@ -847,7 +851,7 @@ def reindex_voxels_like(
         reference_index.voxel_to_world,
         geometry_dims=dims,
         units=reference_index.units,
-        named_affines=frames,
+        transforms=transforms,
     )
 
 

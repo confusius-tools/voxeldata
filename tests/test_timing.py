@@ -84,7 +84,7 @@ def test_named_timestamp_dependencies_are_independent_of_geometry(
         i=source.i,
         voxel_to_world=source.vd.voxel_to_world,
         geometry_dims=source.vd.geometry_dims,
-        affines=source.vd.affines,
+        transforms=source.vd.transforms,
     )
     assert data.dims == source.dims
     assert data.vd.geometry_dims == ("time", "view")

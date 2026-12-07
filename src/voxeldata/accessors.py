@@ -146,7 +146,7 @@ class VoxelDataAccessor:
         ----------
         mask : xarray.DataArray
             Original boolean or binary numeric VoxelData mask. Supplies native
-            labels, extra feature axes, units, geometry, and named frames.
+            labels, extra feature axes, units, geometry, and space transforms.
         fill_value : float, default: 0.0
             Value outside the mask; it must be representable in the signal dtype.
 
@@ -352,78 +352,91 @@ class VoxelDataAccessor:
         return get_geometry_center(self._obj)
 
     @property
-    def affines(self) -> dict[str, np.ndarray]:
-        """Named affine frames stored on the index.
+    def transforms(self) -> dict[str, np.ndarray]:
+        """Space transforms stored on the index, keyed by target space name.
+
+        Each entry maps world space to the space named by its key: `"brain"` maps
+        world coordinates to brain space. Keys therefore carry no `world_to_`
+        prefix. Transforms are affine for now.
 
         Returns
         -------
         dict[str, numpy.ndarray]
-            Copy of the named frames mapping the current world frame to each
-            named frame, both expressed in `world_units`. Use `set_affine` and
-            `remove_affine` to update the index;
-            changing the returned dictionary or its matrices has no effect on it.
+            Copy of the transforms: shared `(4, 4)` matrices or stacks in
+            `geometry_dims` order, with both sides expressed in `world_units`. Use
+            `set_transform` and `remove_transform` to update the index; changing
+            the returned dictionary or its matrices has no effect on it.
         """
         return {
-            name: affine.copy()
-            for name, affine in _require_index(self._obj).named_affines.items()
+            name: transform.copy()
+            for name, transform in _require_index(self._obj).named_transforms.items()
         }
 
-    def set_affine(
+    def set_transform(
         self,
         name: str,
-        affine: Any,
+        transform: Any,
         *,
         inplace: bool = False,
     ) -> xr.DataArray:
-        """Store a named affine frame on the index.
+        """Store the transform from world space to the space called `name`.
 
         Parameters
         ----------
         name : str
-            Frame name.
-        affine : numpy.typing.ArrayLike
-            Homogeneous `(4, 4)` frame, or a full stack in `geometry_dims` order,
-            mapping world coordinates to the named frame. Both sides use
-            `world_units`: a frame has no unit of its own.
+            Target space name, such as `"brain"`; not `"world_to_brain"`.
+        transform : numpy.typing.ArrayLike
+            Homogeneous `(4, 4)` affine, or a full stack in `geometry_dims` order,
+            mapping world coordinates to `name` space. Both sides use
+            `world_units`: a transform has no unit of its own. Only affine
+            transforms are supported for now.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
         xarray.DataArray
-            DataArray with the new named frame.
+            DataArray with the new transform.
+
+        Raises
+        ------
+        TypeError
+            If `transform` is not an affine matrix or stack.
+        ValueError
+            If the affine has an incompatible shape, non-finite values, or an
+            invalid homogeneous last row.
         """
         index = _require_index(self._obj)
-        named = dict(index.named_affines)
-        named[name] = affine
-        return self._replace_index(index=index, named_affines=named, inplace=inplace)
+        transforms = dict(index.named_transforms)
+        transforms[name] = transform
+        return self._replace_index(index=index, transforms=transforms, inplace=inplace)
 
-    def remove_affine(self, name: str, *, inplace: bool = False) -> xr.DataArray:
-        """Remove a named affine frame from the index.
+    def remove_transform(self, name: str, *, inplace: bool = False) -> xr.DataArray:
+        """Remove the transform to the space called `name`.
 
         Parameters
         ----------
         name : str
-            Frame name to remove.
+            Target space name of the transform to remove.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
         xarray.DataArray
-            DataArray without the named frame.
+            DataArray without the transform.
 
         Raises
         ------
         KeyError
-            If `name` is not a stored frame.
+            If no transform to `name` space is stored.
         """
         index = _require_index(self._obj)
-        if name not in index.named_affines:
-            raise KeyError(f"'{name}' not found among named affines.")
-        named = dict(index.named_affines)
-        del named[name]
-        return self._replace_index(index=index, named_affines=named, inplace=inplace)
+        if name not in index.named_transforms:
+            raise KeyError(f"'{name}' not found among space transforms.")
+        transforms = dict(index.named_transforms)
+        del transforms[name]
+        return self._replace_index(index=index, transforms=transforms, inplace=inplace)
 
     def set_voxel_to_world(
         self,
@@ -431,7 +444,7 @@ class VoxelDataAccessor:
         *,
         units: str | None = None,
         geometry_dims: tuple[str, ...] | None = None,
-        named_affines: dict[str, Any] | None = None,
+        transforms: dict[str, Any] | None = None,
         inplace: bool = False,
     ) -> xr.DataArray:
         """Attach a new voxel-to-world affine.
@@ -439,11 +452,10 @@ class VoxelDataAccessor:
         This bootstraps geometry on a plain DataArray (one without a
         voxel-to-world index). Reconstruction through `.vd.unmask` also
         accepts geometry-free signals, using the mask's geometry instead.
-        If the DataArray already carries named affine
-        frames and `named_affines` is not provided, those frames are dropped with a
-        warning: they are expressed relative to the old world frame and cannot be
-        carried over automatically. Use `apply` to change the world frame while
-        preserving them.
+        If the DataArray already carries space transforms and `transforms` is not
+        provided, they are dropped with a warning: they are expressed relative to
+        the old world space and cannot be carried over automatically. Use `apply`
+        to change the world space while preserving them.
 
         Parameters
         ----------
@@ -455,8 +467,8 @@ class VoxelDataAccessor:
         geometry_dims : tuple[str, ...], optional
             Ordered nonspatial dimensions indexing the affine stack. A shared
             affine uses `()`. Stacks always require explicit names.
-        named_affines : mapping[str, numpy.typing.ArrayLike], optional
-            Named affine frames for the new geometry.
+        transforms : mapping[str, numpy.typing.ArrayLike], optional
+            Space transforms for the new geometry, keyed by target space name.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 
@@ -466,11 +478,11 @@ class VoxelDataAccessor:
             DataArray carrying the new voxel-to-world geometry.
         """
         existing = get_voxel_to_world_index(self._obj)
-        if existing is not None and existing.named_affines and named_affines is None:
+        if existing is not None and existing.named_transforms and transforms is None:
             warnings.warn(
-                "Replacing voxel-to-world geometry drops existing named affine "
-                "frames. Use apply() to change the world frame while preserving "
-                "them, or pass named_affines explicitly.",
+                "Replacing voxel-to-world geometry drops existing space transforms. "
+                "Use apply() to change the world space while preserving them, or "
+                "pass transforms explicitly.",
                 stacklevel=2,
             )
         resolved_units = (
@@ -488,7 +500,7 @@ class VoxelDataAccessor:
             voxel_to_world,
             geometry_dims=geometry_dims,
             units=resolved_units,
-            named_affines=named_affines,
+            transforms=transforms,
         )
         return _maybe_inplace(self._obj, result, inplace)
 
@@ -504,7 +516,7 @@ class VoxelDataAccessor:
         Xarray's `assign_coords` cannot tell the index that labels changed, so
         relabelling a geometry dimension through it invalidates the array. This
         assigns the labels and rebuilds the index with them. Data, affines, and
-        named frames keep their order; use `.isel()`/`.sel()` to reorder.
+        space transforms keep their order; use `.isel()`/`.sel()` to reorder.
 
         Parameters
         ----------
@@ -550,14 +562,14 @@ class VoxelDataAccessor:
             index.voxel_to_world,
             geometry_dims=index.geometry_dims,
             units=index.units,
-            named_affines=index.named_affines,
+            transforms=index.named_transforms,
         )
         return _maybe_inplace(self._obj, result, inplace)
 
     def convert_world_units(self, units: str, *, inplace: bool = False) -> xr.DataArray:
         """Express the geometry in another length unit, keeping physical positions.
 
-        The voxel-to-world affine and the translations of named frames are
+        The voxel-to-world affine and the translations of space transforms are
         rescaled, so every voxel stays at the same physical place: a grid with
         1 mm spacing becomes a grid with 1000 um spacing. Samples and native
         voxel labels are unchanged. Use `set_world_units` instead to relabel the
@@ -573,7 +585,7 @@ class VoxelDataAccessor:
         Returns
         -------
         xarray.DataArray
-            DataArray whose world coordinates and named frames use `units`.
+            DataArray whose world coordinates and space transforms use `units`.
 
         Raises
         ------
@@ -592,11 +604,11 @@ class VoxelDataAccessor:
             scale @ index.voxel_to_world,
             geometry_dims=index.geometry_dims,
             units=units,
-            # Frames share the array's unit: both of their sides are rescaled,
+            # Transforms share the array's unit: both of their sides are rescaled,
             # which leaves rotations alone and converts translations.
-            named_affines={
-                name: scale @ frame @ unscale
-                for name, frame in index.named_affines.items()
+            transforms={
+                name: scale @ transform @ unscale
+                for name, transform in index.named_transforms.items()
             },
         )
         return _maybe_inplace(self._obj, result, inplace)
@@ -633,12 +645,13 @@ class VoxelDataAccessor:
         Parameters
         ----------
         affine : (4, 4) numpy.ndarray or str
-            World-space affine, or the name of a stored frame. Applying a named
-            frame makes it the identity and re-expresses every other frame.
+            World-space affine, or the target space name of a stored transform.
+            Applying a stored transform makes its space the world space: that
+            transform becomes the identity and every other one is re-expressed.
         geometry_dims : tuple[str, ...], optional
             Ordered dependencies of a NumPy action. Defaults to the existing
-            geometry dimensions for a stack, or `()` for a shared affine. Named
-            frames already carry their dependencies. New action dependencies
+            geometry dimensions for a stack, or `()` for a shared affine. Stored
+            transforms already carry their dependencies. New action dependencies
             are broadcast by name and added to the geometry.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
@@ -646,7 +659,7 @@ class VoxelDataAccessor:
         Returns
         -------
         xarray.DataArray
-            DataArray with updated world coordinates and named frames.
+            DataArray with updated world coordinates and space transforms.
             Scalar-selected voxel dims are restored unless modifying in place.
         """
         return apply_affine(
@@ -804,20 +817,22 @@ class VoxelDataAccessor:
             inplace,
         )
 
-    def get_relative_affine(self, other: xr.DataArray, via: str) -> np.ndarray:
-        """Return the affine mapping this world frame into `other`'s.
+    def get_relative_transform(self, other: xr.DataArray, via: str) -> np.ndarray:
+        """Return the transform mapping this world space into `other`'s.
 
         Parameters
         ----------
         other : xarray.DataArray
             Target VoxelData array.
         via : str
-            Shared named affine frame.
+            Target space name of a transform stored on both arrays.
 
         Returns
         -------
         (4, 4) numpy.ndarray
-            Affine mapping this DataArray's world coordinates to `other`'s.
+            Affine mapping this DataArray's world coordinates to `other`'s. Only
+            affine transforms are supported for now; once nonlinear transforms
+            exist, this will return a transform object instead.
 
         Raises
         ------
@@ -825,11 +840,11 @@ class VoxelDataAccessor:
             If either array lacks voxel-to-world geometry, or their world units
             differ.
         KeyError
-            If `via` is not a named affine on either array's index.
+            If either array has no transform to `via` space.
         """
-        from voxeldata.affine import get_relative_affine
+        from voxeldata.affine import get_relative_transform
 
-        return get_relative_affine(self._obj, other, via)
+        return get_relative_transform(self._obj, other, via)
 
     def validate(self, **kwargs: Any) -> None:
         """Validate that this DataArray follows the VoxelData model.
@@ -866,7 +881,7 @@ class VoxelDataAccessor:
         *,
         index: VoxelToWorldIndex,
         units: str | None = None,
-        named_affines: dict[str, Any] | None = None,
+        transforms: dict[str, Any] | None = None,
         inplace: bool = False,
     ) -> xr.DataArray:
         """Reattach the index with changed metadata.
@@ -877,8 +892,9 @@ class VoxelDataAccessor:
             Existing index supplying the affine and defaults.
         units : str, optional
             New unit; defaults to the index's current unit.
-        named_affines : mapping[str, numpy.typing.ArrayLike], optional
-            New named frames; defaults to the index's current frames.
+        transforms : mapping[str, numpy.typing.ArrayLike], optional
+            New space transforms; defaults to the index's current ones.
+
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 
@@ -899,9 +915,7 @@ class VoxelDataAccessor:
             index.voxel_to_world,
             geometry_dims=index.geometry_dims,
             units=index.units if units is None else units,
-            named_affines=(
-                index.named_affines if named_affines is None else named_affines
-            ),
+            transforms=(index.named_transforms if transforms is None else transforms),
         )
         return _maybe_inplace(self._obj, result, inplace)
 

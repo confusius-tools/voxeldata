@@ -62,7 +62,7 @@ def test_shared_mask_and_labels_preserve_geometry_axes(
     affine = data.vd.index.voxel_to_world[0, 0]
     matrices = np.broadcast_to(affine, data.vd.index.voxel_to_world.shape)
     data = data.vd.set_voxel_to_world(
-        matrices, geometry_dims=data.vd.geometry_dims, named_affines=data.vd.affines
+        matrices, geometry_dims=data.vd.geometry_dims, transforms=data.vd.transforms
     )
     selected = np.zeros(data.shape[-3:], dtype=bool)
     selected[0, 0, 0] = selected[1, 2, 3] = True
@@ -85,8 +85,8 @@ def test_shared_mask_and_labels_preserve_geometry_axes(
     )
 
 
-def test_mask_includes_geometry_axes_and_restores_frame_stacks(multigeometry_data):
-    """A mask spanning geometry dims flattens them and restores their frames."""
+def test_mask_includes_geometry_axes_and_restores_transform_stacks(multigeometry_data):
+    """A mask spanning geometry dims flattens them and restores their transforms."""
     data = multigeometry_data
     mask = data.isel(channel=0, drop=True).copy(
         data=np.zeros(data.shape[1:], dtype=bool)
@@ -103,8 +103,8 @@ def test_mask_includes_geometry_axes_and_restores_frame_stacks(multigeometry_dat
     )
     assert restored.vd.geometry_dims == data.vd.geometry_dims
     np.testing.assert_array_equal(restored.vd.voxel_to_world, data.vd.voxel_to_world)
-    for name, frame in data.vd.affines.items():
-        np.testing.assert_array_equal(restored.vd.affines[name], frame)
+    for name, transform in data.vd.transforms.items():
+        np.testing.assert_array_equal(restored.vd.transforms[name], transform)
 
 
 def test_shared_mask_rejects_varying_geometry(multigeometry_data):
@@ -132,13 +132,13 @@ def test_nonfinite_numeric_mask_rejected(
         vd.unmask(np.array([1.0]), mask)
 
 
-def test_unmask_preserves_native_labels_units_named_frames_and_timestamps(
-    multigeometry_data, named_affines
+def test_unmask_preserves_native_labels_units_transforms_and_timestamps(
+    multigeometry_data, transforms
 ):
-    """Reconstruction takes labels, units, and frames from the mask."""
+    """Reconstruction takes labels, units, and space transforms from the mask."""
     data = multigeometry_data.isel(view=0, channel=0, time=0, drop=True)
     mask = (data >= 0).vd.set_voxel_to_world(
-        data.vd.voxel_to_world, units="um", named_affines=named_affines
+        data.vd.voxel_to_world, units="um", transforms=transforms
     )
     signals = xr.DataArray(
         np.arange(2 * mask.size).reshape(2, mask.size),
@@ -155,8 +155,8 @@ def test_unmask_preserves_native_labels_units_named_frames_and_timestamps(
     restored.vd.validate()
     for dim in vd.VOXEL_DIMS:
         np.testing.assert_array_equal(restored[dim], mask[dim])
-    for name, matrix in named_affines.items():
-        np.testing.assert_array_equal(restored.vd.affines[name], matrix)
+    for name, matrix in transforms.items():
+        np.testing.assert_array_equal(restored.vd.transforms[name], matrix)
     np.testing.assert_array_equal(restored.values.reshape(2, -1), signals)
     assert restored.vd.world_units == "um"
     assert restored.time.attrs == signals.time.attrs

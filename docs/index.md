@@ -119,7 +119,7 @@ assert moving.isel(time=0, view=1).vd.geometry_dims == ()
 
 - **Indexing:** scalar geometry selection removes its affine axis. Slices, lists,
   Boolean masks, and Xarray's named vectorized geometry indexers select matching
-  matrices and named frames. Native voxel selections preserve their original labels.
+  matrices and space transforms. Native voxel selections preserve their original labels.
   Vectorized voxel indexing that is no longer a Cartesian grid drops the geometry
   index, as before; it must not be interpreted as another regular VoxelData grid.
 - **Array order:** `.transpose()` and canonicalization do not reorder affine batch
@@ -129,14 +129,17 @@ assert moving.isel(time=0, view=1).vd.geometry_dims == ()
   separate world-coordinate `.sel()` call. A combined geometry/world lookup cannot
   be resolved by Xarray's independent indexes and raises an error. Points outside
   the grid raise `KeyError`, and `tolerance` bounds nearest matches per world axis.
-- **Frames and composition:** named frames live on the index, not in array attrs.
-  Each frame is shared `(4, 4)` or has the complete ordered geometry batch shape.
-  Frames are expressed in `.vd.world_units`, like the world coordinates they map
-  from; `.vd.convert_world_units()` converts both.
+- **Space transforms and composition:** transforms live on the index, not in array
+  attrs. Every entry maps world space to the space named by its key, so keys name
+  target spaces (`"brain"`, not `"world_to_brain"`). Each transform is shared
+  `(4, 4)` or has the complete ordered geometry batch shape. Transforms are expressed in
+  `.vd.world_units`, like the world coordinates they map from;
+  `.vd.convert_world_units()` converts both.
   `.vd.apply(action, geometry_dims=("view",))` aligns action axes by name and may
-  introduce new dependencies. `.vd.get_relative_affine(other, "lab")` aligns frame dependencies by
-  name and rejects differing labels/order on shared axes. Returned NumPy batches
-  use source dependency order followed by any additional target dependencies.
+  introduce new dependencies. `.vd.get_relative_transform(other, "lab")` aligns
+  transform dependencies by name and rejects differing labels/order on shared axes.
+  Returned NumPy batches use source dependency order followed by any additional
+  target dependencies.
 - **Geometry helpers:** bounding boxes enclose all grids and reindexing operates
   directly on affine stacks, without generating dense world coordinates.
   Spatial origin/direction require a selected geometry. Spatial spacing queries require
@@ -150,7 +153,7 @@ assert moving.isel(time=0, view=1).vd.geometry_dims == ()
   values and attrs survive slicing and canonicalization. Auxiliary coordinates such as `slice_time(time, k)` remain
   consumer-defined; VoxelData does not interpret them or supply acquisition defaults.
 - **Persistence:** Python pickle and [`voxeldata.io`](api/io.md) Zarr/NetCDF
-  round-trips preserve geometry dependencies and named frames.
+  round-trips preserve geometry dependencies and space transforms.
 
 !!! warning "Unsupported geometry-axis reindexing"
     Native Xarray `.reindex()` is unsupported on dimensions listed in
@@ -206,7 +209,7 @@ small, eager metadata; arbitrary `slice_time` coordinates remain ordinary metada
 
     ---
 
-    Apply, rebase, and relate world frames, including named affine frames for
+    Apply, rebase, and relate world spaces, including space transforms for
     multi-space workflows.
 
 -   [:lucide-scan:{ .lg .middle } **Extraction**](api/extract.md)

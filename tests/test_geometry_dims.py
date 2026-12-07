@@ -47,7 +47,7 @@ def test_outer_indexing_multiple_geometry_axes(multigeometry_data, indexer):
     expected = data.vd.index.voxel_to_world[indexer][:, [1, 0]]
     np.testing.assert_array_equal(result.vd.index.voxel_to_world, expected)
     np.testing.assert_array_equal(
-        result.vd.affines["lab"], data.vd.affines["lab"][indexer][:, [1, 0]]
+        result.vd.transforms["lab"], data.vd.transforms["lab"][indexer][:, [1, 0]]
     )
     for t in range(result.sizes["time"]):
         for v in range(2):
@@ -90,7 +90,9 @@ def test_transpose_rename_copy_and_reconstruction(multigeometry_data):
     result = result.isel(j=1).vd.canonicalize()
     assert result.vd.geometry_dims == ("time", "angle")
     assert result.vd.world_units == "um"
-    np.testing.assert_array_equal(result.vd.affines["lab"], data.vd.affines["lab"])
+    np.testing.assert_array_equal(
+        result.vd.transforms["lab"], data.vd.transforms["lab"]
+    )
     for d in vd.WORLD_DIMS:
         np.testing.assert_allclose(
             result[d].transpose("time", "angle", "k", "j", "i"), data.isel(j=[1])[d]
@@ -114,17 +116,17 @@ def test_world_selection_requires_all_geometry_dependencies(multigeometry_data):
     )
 
 
-def test_named_composition_with_permuted_dimensions(multigeometry_data, named_affines):
-    """Align reference-frame batches by dimension names, not positional lengths."""
+def test_transform_composition_with_permuted_dimensions(multigeometry_data, transforms):
+    """Align transform batches by dimension names, not positional lengths."""
     data = multigeometry_data
     other = data.vd.set_voxel_to_world(
         data.vd.index.voxel_to_world.transpose(1, 0, 2, 3),
         geometry_dims=("view", "time"),
-        named_affines={"lab": np.broadcast_to(named_affines["atlas"], (2, 3, 4, 4))},
+        transforms={"lab": np.broadcast_to(transforms["atlas"], (2, 3, 4, 4))},
     )
-    expected = np.linalg.inv(named_affines["atlas"]) @ data.vd.affines["lab"]
-    np.testing.assert_allclose(data.vd.get_relative_affine(other, "lab"), expected)
-    action = np.broadcast_to(named_affines["lab"], (2, 3, 4, 4)).copy()
+    expected = np.linalg.inv(transforms["atlas"]) @ data.vd.transforms["lab"]
+    np.testing.assert_allclose(data.vd.get_relative_transform(other, "lab"), expected)
+    action = np.broadcast_to(transforms["lab"], (2, 3, 4, 4)).copy()
     action[1, :, 0, 3] += 8
     result = data.vd.apply(action, geometry_dims=("view", "time"))
     ordered = action.transpose(1, 0, 2, 3)
@@ -132,10 +134,10 @@ def test_named_composition_with_permuted_dimensions(multigeometry_data, named_af
         result.vd.index.voxel_to_world, ordered @ data.vd.index.voxel_to_world
     )
     np.testing.assert_allclose(
-        result.vd.affines["atlas"], named_affines["atlas"] @ np.linalg.inv(ordered)
+        result.vd.transforms["atlas"], transforms["atlas"] @ np.linalg.inv(ordered)
     )
     rebased = result.vd.apply("lab")
-    np.testing.assert_array_equal(rebased.vd.affines["lab"], np.eye(4))
+    np.testing.assert_array_equal(rebased.vd.transforms["lab"], np.eye(4))
 
 
 def test_composition_adds_named_geometry_dependency(multigeometry_data):
@@ -149,8 +151,8 @@ def test_composition_adds_named_geometry_dependency(multigeometry_data):
         action[1] @ multigeometry_data.vd.index.voxel_to_world,
     )
     np.testing.assert_allclose(
-        result.vd.affines["lab"][:, :, 1],
-        multigeometry_data.vd.affines["lab"] @ np.linalg.inv(action[1]),
+        result.vd.transforms["lab"][:, :, 1],
+        multigeometry_data.vd.transforms["lab"] @ np.linalg.inv(action[1]),
     )
 
 
@@ -194,7 +196,9 @@ def test_bounds_and_reindex_without_dense_world_arrays(multigeometry_data):
     np.testing.assert_array_equal(
         restored.vd.index.voxel_to_world, data.vd.index.voxel_to_world
     )
-    np.testing.assert_array_equal(restored.vd.affines["lab"], data.vd.affines["lab"])
+    np.testing.assert_array_equal(
+        restored.vd.transforms["lab"], data.vd.transforms["lab"]
+    )
 
 
 def test_variable_scalings_are_not_silently_taken_from_first_geometry(
@@ -204,7 +208,7 @@ def test_variable_scalings_are_not_silently_taken_from_first_geometry(
     affines = multigeometry_data.vd.index.voxel_to_world.copy()
     affines[1, 0, :3, :3] *= 2
     data = multigeometry_data.vd.set_voxel_to_world(
-        affines, geometry_dims=("time", "view"), named_affines={}
+        affines, geometry_dims=("time", "view"), transforms={}
     )
     with pytest.raises(ValueError, match="scalings vary"):
         _ = data.vd.spacing
@@ -241,14 +245,14 @@ def test_set_voxel_to_world_rejects_invalid_geometry_dims(
 
 
 def test_pickle_roundtrip(multigeometry_data):
-    """Pickling preserves geometry dims, affines, frames, and world coordinates."""
+    """Pickling preserves geometry dims, affines, transforms, and world coordinates."""
     restored = pickle.loads(pickle.dumps(multigeometry_data))
     assert restored.vd.geometry_dims == ("time", "view")
     np.testing.assert_array_equal(
         restored.vd.index.voxel_to_world, multigeometry_data.vd.index.voxel_to_world
     )
     np.testing.assert_array_equal(
-        restored.vd.affines["lab"], multigeometry_data.vd.affines["lab"]
+        restored.vd.transforms["lab"], multigeometry_data.vd.transforms["lab"]
     )
     np.testing.assert_allclose(
         restored.isel(time=2, view=1).z, multigeometry_data.isel(time=2, view=1).z
@@ -256,14 +260,14 @@ def test_pickle_roundtrip(multigeometry_data):
 
 
 def test_concat_along_second_geometry_axis(multigeometry_data):
-    """Concatenating along one of two geometry dims rebuilds affines and frames."""
+    """Concatenating along one of two geometry dims rebuilds affines and transforms."""
     first, second = multigeometry_data.isel(view=[0]), multigeometry_data.isel(view=[1])
     result = xr.concat([first, second], dim="view")
     np.testing.assert_array_equal(
         result.vd.index.voxel_to_world, multigeometry_data.vd.index.voxel_to_world
     )
     np.testing.assert_array_equal(
-        result.vd.affines["lab"], multigeometry_data.vd.affines["lab"]
+        result.vd.transforms["lab"], multigeometry_data.vd.transforms["lab"]
     )
 
 
@@ -330,42 +334,44 @@ def test_geometry_labels_changed_behind_the_index_are_rejected(
         ("partial_shape", "must have shape"),
     ],
 )
-def test_set_affine_validates_every_matrix_of_a_frame_stack(
+def test_set_transform_validates_every_matrix_of_a_stack(
     multigeometry_data, failure, message
 ):
-    """A stacked frame is rejected for one bad matrix or a partial batch shape."""
-    frame = np.broadcast_to(np.eye(4), (3, 2, 4, 4)).copy()
+    """A transform stack is rejected for one bad matrix or a partial batch shape."""
+    transform = np.broadcast_to(np.eye(4), (3, 2, 4, 4)).copy()
     if failure == "nan":
-        frame[2, 1, 0, 0] = np.nan
+        transform[2, 1, 0, 0] = np.nan
     elif failure == "last_row":
-        frame[1, 0, 3, 0] = 1
+        transform[1, 0, 3, 0] = 1
     else:
-        frame = frame[0]
+        transform = transform[0]
     with pytest.raises(ValueError, match=message):
-        multigeometry_data.vd.set_affine("invalid", frame)
+        multigeometry_data.vd.set_transform("invalid", transform)
 
 
-def test_relative_frame_rejects_mismatched_geometry_labels(multigeometry_data):
+def test_relative_transform_rejects_mismatched_geometry_labels(multigeometry_data):
     """Relative affines need the same labels on every geometry dim."""
     data = multigeometry_data
     other = vd.attach_voxel_to_world_index(
         data.assign_coords(view=[11, 99]),
         data.vd.index.voxel_to_world,
         geometry_dims=data.vd.geometry_dims,
-        named_affines=data.vd.affines,
+        transforms=data.vd.transforms,
     )
     with pytest.raises(ValueError, match="same geometry coordinates.*view"):
-        data.vd.get_relative_affine(other, "lab")
+        data.vd.get_relative_transform(other, "lab")
 
 
-def test_scalar_spatial_selection_retains_full_affines_and_frames(multigeometry_data):
+def test_scalar_spatial_selection_retains_full_affines_and_transforms(
+    multigeometry_data,
+):
     """A scalar voxel selection is recorded as fixed without altering affines."""
     selected = multigeometry_data.isel(k=1, time=2)
     np.testing.assert_array_equal(
         selected.vd.index.voxel_to_world, multigeometry_data.vd.index.voxel_to_world[2]
     )
     np.testing.assert_array_equal(
-        selected.vd.affines["lab"], multigeometry_data.vd.affines["lab"][2]
+        selected.vd.transforms["lab"], multigeometry_data.vd.transforms["lab"][2]
     )
     assert selected.vd.index.fixed_voxel_coords == {"k": 4}
     np.testing.assert_array_equal(selected.vd.canonicalize().k, [4])
@@ -405,18 +411,18 @@ def test_unsupported_transform_indexers_return_none(multigeometry_data, indexers
     assert transform.isel(indexers) is None
 
 
-def test_stacked_affines_and_frames_map_each_grid_independently(
-    multigeometry_data, oblique_affine, named_affines
+def test_stacked_affines_and_transforms_map_each_grid_independently(
+    multigeometry_data, oblique_affine, transforms
 ):
-    """World coordinates and frames of one grid follow from that grid's inputs."""
+    """World coordinates and transforms of one grid follow from that grid's inputs."""
     point = multigeometry_data.isel(channel=1, time=2, view=1, k=1, j=2, i=0)
     base_world = (oblique_affine @ [4, 9, 5, 1])[:3]
     expected_world = [-base_world[1] + 20, base_world[0] + 20, base_world[2] + 15]
     np.testing.assert_allclose([point[d].item() for d in vd.WORLD_DIMS], expected_world)
-    expected_frame = named_affines["lab"].copy()
-    expected_frame[:3, 3] += [6, 7, 33]
+    expected_transform = transforms["lab"].copy()
+    expected_transform[:3, 3] += [6, 7, 33]
     np.testing.assert_array_equal(
-        multigeometry_data.isel(time=2, view=1).vd.affines["lab"], expected_frame
+        multigeometry_data.isel(time=2, view=1).vd.transforms["lab"], expected_transform
     )
 
 
@@ -477,15 +483,15 @@ def test_creation_keeps_leading_dim_order_and_canonicalization_moves_time_last(
     )
     affines = np.stack([np.eye(4), np.eye(4)])
     affines[1, :3, 3] = [10.0, 20.0, 30.0]
-    frames = np.stack([np.eye(4), np.eye(4)])
-    frames[1, 0, 3] = 5.0
+    reference_transforms = np.stack([np.eye(4), np.eye(4)])
+    reference_transforms[1, 0, 3] = 5.0
     data = vd.create_voxeldata(
         values,
         dims=dims,
         time=xr.DataArray([[0, 10], [0.5, 10.5], [1, 11]], dims=("time", "view")),
         voxel_to_world=affines,
         geometry_dims=("view",),
-        affines={"reference": frames},
+        transforms={"reference": reference_transforms},
     )
 
     assert data.dims == dims
@@ -508,7 +514,9 @@ def test_creation_keeps_leading_dim_order_and_canonicalization_moves_time_last(
             canonical.values, data.transpose(*expected_dims).values
         )
         np.testing.assert_allclose(canonical.vd.voxel_to_world, affines)
-        np.testing.assert_allclose(canonical.vd.affines["reference"], frames)
+        np.testing.assert_allclose(
+            canonical.vd.transforms["reference"], reference_transforms
+        )
         canonical.vd.validate()
 
     restored = data.isel(j=1).vd.canonicalize()
@@ -520,4 +528,6 @@ def test_creation_keeps_leading_dim_order_and_canonicalization_moves_time_last(
     assert "view" not in single_view.dims
     assert not single_view.vd.geometry_dims
     np.testing.assert_allclose(single_view.vd.voxel_to_world, affines[1])
-    np.testing.assert_allclose(single_view.vd.affines["reference"], frames[1])
+    np.testing.assert_allclose(
+        single_view.vd.transforms["reference"], reference_transforms[1]
+    )

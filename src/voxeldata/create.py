@@ -273,7 +273,7 @@ def create_voxeldata(
     direction: npt.ArrayLike | None = None,
     voxel_to_world: npt.ArrayLike | None = None,
     geometry_dims: tuple[str, ...] | None = None,
-    affines: Mapping[str, npt.ArrayLike] | None = None,
+    transforms: Mapping[str, npt.ArrayLike] | None = None,
     units: str = "mm",
     name: str | None = None,
     attrs: dict[str, Any] | None = None,
@@ -319,10 +319,11 @@ def create_voxeldata(
         Ordered nonspatial affine dependencies. The affine shape must be
         `(*[sizes[d] for d in geometry_dims], 4, 4)`. A shared affine uses `()`.
         Stacks always require explicit names. If not provided, geometry is shared.
-    affines : mapping[str, numpy.typing.ArrayLike], optional
-        Named affine frames stored on the voxel-to-world index, each mapping the
-        current world frame (`z/y/x`) to a named frame. Values are `(4, 4)` or
-        full geometry-shaped stacks.
+    transforms : mapping[str, numpy.typing.ArrayLike], optional
+        Space transforms stored on the voxel-to-world index, keyed by target space
+        name: each entry maps world space (`z/y/x`) to the space named by its key,
+        such as `"brain"`. Values are affine for now: `(4, 4)` or full
+        geometry-shaped stacks.
     units : str, default: "mm"
         Physical unit shared by every derived world coordinate.
     name : str, optional
@@ -482,7 +483,7 @@ def create_voxeldata(
         result,
         resolved_voxel_to_world,
         units=units,
-        named_affines=affines,
+        transforms=transforms,
         geometry_dims=geometry_dims,
     )
 

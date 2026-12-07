@@ -45,27 +45,32 @@ API details belong in `docs/api/` and the README, not session logs.
   Mutators default to `inplace=False`; `inplace=True` returns the updated original.
   Mutators restore scalar-selected voxel dimensions, except in place, where they
   raise. Mutators and extraction keep the input order of nonspatial dimensions;
-  only explicit canonicalization and default saving reorder them. The index copies its matrices and `.vd.affines` returns copies.
+  only explicit canonicalization and default saving reorder them. The index copies its matrices and `.vd.transforms` returns copies.
   `.vd.origin`/`.vd.spacing` describe only spatial geometry (`z/y/x` world origin
   and `k/j/i` physical sample spacing). `.vd.dt` reports shared time sampling;
   select additional timestamp dependencies first. `.vd.world_units` describes
-  world-coordinate units, not signal or time units; named frames are expressed in
-  the same unit. Mixing units raises, including in `get_relative_affine`;
-  `.vd.convert_world_units` rescales affine and frames, `.vd.set_world_units`
+  world-coordinate units, not signal or time units; space transforms are
+  expressed in the same unit. Mixing units raises, including in `get_relative_transform`;
+  `.vd.convert_world_units` rescales affine and transforms, `.vd.set_world_units`
   only relabels. `.vd.bounding_box` and
   `.vd.geometry_center` return world-axis dictionaries enclosing all grids:
   `(min, max)` tuples and scalar centers, respectively. Select geometry
   dependencies first for grid-specific summaries.
-- Named frames live on `VoxelToWorldIndex.named_affines`. Frames are finite, homogeneous
-  world-frame `(4, 4)` matrices or full geometry-shaped stacks. Named frames need not
-  share scales; index equality compares geometry and units, never frames.
-- Applying a frame re-expresses other frames as `frame @ inv(action)`, aligned by
-  dependency names, and stores an exact shared identity for the applied name.
-  `set_voxel_to_world` drops frames with a warning unless explicitly supplied;
-  unit changes and voxel reindexing preserve source frames, not reference frames.
-- Spatial selection leaves frames unchanged; geometry selection slices their batch
-  axes. Geometry-axis concatenation requires matching frame names: shared frames
-  must agree, stacked frames concatenate, and mixing shared/stacked forms raises.
+- Space transforms live on `VoxelToWorldIndex.named_transforms`, keyed by target
+  space: each maps world space to the space its key names, so by documented
+  (unvalidated) convention keys carry no `world_to_` prefix. For now, values must be
+  finite, homogeneous `(4, 4)` affines or full geometry-shaped stacks; non-affine
+  values raise `TypeError`. Transforms need not share scales; index equality compares
+  geometry and units, never transforms.
+- Applying a transform re-expresses the others as `transform @ inv(action)`,
+  aligned by dependency names, and stores an exact shared identity for the applied
+  name. `set_voxel_to_world` drops transforms with a warning unless explicitly
+  supplied; unit changes and voxel reindexing preserve the source's transforms,
+  not the reference array's.
+- Spatial selection leaves transforms unchanged; geometry selection slices their
+  batch axes. Geometry-axis concatenation requires matching transform keys: shared
+  transforms must agree, stacked ones concatenate, and mixing shared/stacked forms
+  raises.
 - Native `.reindex()`/alignment changing geometry labels is unsupported. Use
   `.isel()`/`.sel()`; `.vd` validation detects indexed-label mismatches, but raw
   world-coordinate access cannot. Do not monkey-patch Xarray to work around this.
@@ -88,7 +93,7 @@ API details belong in `docs/api/` and the README, not session logs.
   (Dask arrays) are independent; `all` combines runtime extras, not development
   tools. Preserve lazy signal data during extraction; masks/labels may be eager.
   Flox median may require explicit rechunking. `unmask` is eager and positional,
-  preserving the mask's labels, geometry dependencies, units, and named frames, and
+  preserving the mask's labels, geometry dependencies, units, and space transforms, and
   the signals' name, attributes, and coordinates independent of `space`. A fill
   value the signal dtype cannot represent raises. Saving rejects user attributes
   named like persisted geometry metadata.
@@ -107,13 +112,13 @@ uv run ty check
 uv build
 ```
 
-Run one test: `uv run pytest tests/test_accessors.py::test_apply_named_frame_composition`.
+Run one test: `uv run pytest tests/test_accessors.py::test_apply_space_transform_composition`.
 CI configuration is in `.github/workflows/`; development dependencies include both
 optional backends, so also verify base-only installs when changing dependencies.
 
 ## Code Architecture
 
-- `src/voxeldata/geometry.py`: index/transform machinery, units, named frames.
+- `src/voxeldata/geometry.py`: index/transform machinery, units, space transforms.
 - `affine.py`, `accessors.py`: geometry operations and the flat `.vd` interface.
 - `create.py`, `validation.py`, `masks.py`: construction and model/grid validation.
 - `extract/`: binary extraction, label reductions, and reconstruction.
@@ -196,8 +201,8 @@ optional backends, so also verify base-only installs when changing dependencies.
 - Use fixtures from `conftest.py` before creating new test data;
   `numpy.testing.assert_allclose`/`assert_array_equal`; seeded RNGs; small arrays.
 - **VoxelData-specific coverage**: fresh function-scoped fixtures, independent
-  numerical oracles and actual sample ordering, noncommuting frame composition,
-  dependency slicing/order, native labels, frame preservation, Dask noncomputation,
+  numerical oracles and actual sample ordering, noncommuting transform composition,
+  dependency slicing/order, native labels, transform preservation, Dask noncomputation,
   and native/accelerated label reductions. This package has no GUI/visual tests.
 
 ## Git & Changelog

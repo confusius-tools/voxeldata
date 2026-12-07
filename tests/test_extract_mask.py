@@ -134,14 +134,14 @@ def test_unmask_validates_signal_space_size(
 
 def test_inner_matches_varying_geometry_and_voxels_in_mask_order():
     """An inner join pairs samples and grids by label, in the mask's order."""
-    frames = np.stack([np.eye(4)] * 3)
-    frames[:, 0, 3] = [10, 20, 30]
+    affines = np.stack([np.eye(4)] * 3)
+    affines[:, 0, 3] = [10, 20, 30]
     data = create_voxeldata(
         np.arange(9).reshape(3, 3),
         dims=("pose", "i"),
         i=[10, 11, 12],
         extra_coords={"pose": [1, 2, 3]},
-        voxel_to_world=frames,
+        voxel_to_world=affines,
         geometry_dims=("pose",),
     )
     mask = create_voxeldata(
@@ -149,7 +149,7 @@ def test_inner_matches_varying_geometry_and_voxels_in_mask_order():
         dims=("pose", "i"),
         i=[13, 12, 11],
         extra_coords={"pose": [4, 3, 1]},
-        voxel_to_world=frames[[1, 2, 0]],
+        voxel_to_world=affines[[1, 2, 0]],
         geometry_dims=("pose",),
     )
     with pytest.raises(ValueError, match="same labels"):

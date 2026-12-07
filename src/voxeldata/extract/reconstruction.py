@@ -30,7 +30,7 @@ def unmask(
         coordinate that does not depend on `space` are preserved.
     mask : xarray.DataArray
         Boolean or binary numeric VoxelData mask. Supplies native voxel labels,
-        any extra feature axes, units, geometry dependencies, and named frames.
+        any extra feature axes, units, geometry dependencies, and space transforms.
     new_dims : list[str], optional
         Leading dimension names for NumPy input. If not provided, use `dim_0`,
         `dim_1`, and so on. Ignored for DataArray input.
@@ -48,7 +48,7 @@ def unmask(
     -------
     xarray.DataArray
         Samples restored into the mask's complete grid, including extra feature
-        axes. Geometry dependencies and named frames are supplied by the mask.
+        axes. Geometry dependencies and space transforms are supplied by the mask.
 
     Raises
     ------
@@ -190,5 +190,5 @@ def unmask(
         get_voxel_to_world_affine(mask),
         units=get_voxel_to_world_units(mask),
         geometry_dims=mask.vd.geometry_dims,
-        named_affines=mask.vd.affines,
+        transforms=mask.vd.transforms,
     )

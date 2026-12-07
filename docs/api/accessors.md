@@ -15,8 +15,8 @@ data = vd.create_voxeldata(
 
 data.vd.origin          # {'z': 0.0, 'y': 0.0, 'x': 0.0}
 data.vd.spacing         # {'k': 0.5, 'j': 0.1, 'i': 0.1}
-data = data.vd.set_affine("lab", np.eye(4))
-data.vd.apply("lab")    # apply a stored named frame
+data = data.vd.set_transform("lab", np.eye(4))
+data.vd.apply("lab")    # make lab space the world space
 ```
 
 `.vd.origin` returns only the spatial world position of the first sampled voxel
@@ -24,7 +24,7 @@ data.vd.apply("lab")    # apply a stored named frame
 native voxel axes (`k/j/i`). Both account for cropping and striding. The spatial
 unit is `.vd.world_units`; these properties never include nonspatial coordinates.
 `.vd.set_world_units()` relabels the unit, while `.vd.convert_world_units()`
-rescales the affine and named frames so that physical positions are kept.
+rescales the affine and transforms so that physical positions are kept.
 
 Use `.vd.dt` for the interval of a shared time coordinate, in its own units
 (normally seconds). It returns `None` for irregular sampling or fewer than two
@@ -40,10 +40,14 @@ normalizes dimension order, and validates the result. There is no separate ensur
 entry point or unchecked canonicalization API. Use `.vd.validate(...)` to check
 an array without changing its dimension order.
 
-`.vd.get_relative_affine(other, via=...)` returns the relative matrix through a
-shared named frame; it does not transform the array. Read frames with
-`.vd.affines[name]`; update them through `set_affine` and `remove_affine`. The
-returned frame dictionary is a copy, not a mutation interface. The actual
+`.vd.transforms[name]` reads the transform to the space named `name`: every entry
+maps world space to the space named by its key, so keys name target spaces and carry
+no `world_to_` prefix (a convention, not validated). For now, only affine transforms
+are supported: each value is a shared `(4, 4)` matrix or a full geometry-shaped
+stack, and other values raise a `TypeError`. Update transforms through `set_transform` and `remove_transform`; the
+returned dictionary is a copy, not a mutation interface.
+`.vd.get_relative_transform(other, via=...)` returns the relative affine matrix
+through a shared space transform; it does not transform the array. The actual
 index and advanced selection state remain accessible through `.vd.index`.
 
 Geometry operations require a voxel-to-world index; `set_voxel_to_world`

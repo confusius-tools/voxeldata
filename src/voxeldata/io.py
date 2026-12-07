@@ -15,7 +15,7 @@ from voxeldata.validation import canonicalize_voxeldata
 
 _GEOMETRY_ARRAY_ATTRS = (
     "voxel_to_world",
-    "voxel_to_world_named_affines",
+    "voxel_to_world_named_transforms",
     "voxel_to_world_geometry_dims",
 )
 """Structured geometry attributes JSON-encoded for NetCDF storage."""
@@ -120,7 +120,7 @@ def save(
 ) -> Any:
     """Save a VoxelData array, dataset, or tree.
 
-    Derived world coordinates are omitted. Geometry and named frames are stored
+    Derived world coordinates are omitted. Geometry and space transforms are stored
     as metadata and rebuilt by the explicit loaders. The input is not mutated.
 
     Parameters
@@ -152,7 +152,7 @@ def save(
     ValueError
         If the extension is unsupported, the input is not valid VoxelData, or a
         spatial array has attributes reserved for geometry metadata
-        (`voxel_to_world`, `voxel_to_world_units`, `voxel_to_world_named_affines`,
+        (`voxel_to_world`, `voxel_to_world_units`, `voxel_to_world_named_transforms`,
         `voxel_to_world_geometry_dims`).
     TypeError
         If the input type is unsupported, a container is saved to NetCDF, or
@@ -176,7 +176,7 @@ def save(
     Existing-file behavior follows Xarray: Zarr defaults to non-overwriting
     creation, while NetCDF defaults to overwriting. Pass `mode` explicitly when
     needed. Incremental Zarr writes are unsupported because they do not merge
-    store-wide affine stacks and named frames.
+    store-wide affine stacks and space transforms.
     """
     storage_format = _get_format(path)
     if storage_format == "zarr" and (
@@ -410,7 +410,7 @@ def _serialize_array(
     metadata = {
         "voxel_to_world": data.vd.voxel_to_world,
         "voxel_to_world_units": data.vd.world_units,
-        "voxel_to_world_named_affines": data.vd.affines,
+        "voxel_to_world_named_transforms": data.vd.transforms,
         "voxel_to_world_geometry_dims": data.vd.geometry_dims,
     }
     data = data.drop_vars(WORLD_DIMS).copy(deep=False)
@@ -467,12 +467,12 @@ def _restore_array(
                     ) from error
     affine = data.attrs.pop("voxel_to_world")
     units = data.attrs.pop("voxel_to_world_units", "mm")
-    frames = data.attrs.pop("voxel_to_world_named_affines", None)
+    transforms = data.attrs.pop("voxel_to_world_named_transforms", None)
     geometry_dims = data.attrs.pop("voxel_to_world_geometry_dims", None)
     if not isinstance(units, str):
         raise TypeError("voxel_to_world_units must be a string.")
-    if frames is not None and not isinstance(frames, dict):
-        raise TypeError("voxel_to_world_named_affines must be a mapping.")
+    if transforms is not None and not isinstance(transforms, dict):
+        raise TypeError("voxel_to_world_named_transforms must be a mapping.")
     if geometry_dims is not None and (
         not isinstance(geometry_dims, list | tuple)
         or not all(isinstance(dim, str) for dim in geometry_dims)
@@ -484,7 +484,7 @@ def _restore_array(
         data,
         affine,
         units=units,
-        named_affines=frames,
+        transforms=transforms,
         geometry_dims=None if geometry_dims is None else tuple(geometry_dims),
     )
     return canonicalize_voxeldata(data, preserve_dim_order=preserve_dim_order)
@@ -554,17 +554,18 @@ def _map_dataset(dataset: xr.Dataset, *, restore: bool, group: str) -> xr.Datase
                 if (
                     first.units != index.units
                     or not first.equals(index)
-                    or first.named_affines.keys() != index.named_affines.keys()
+                    or first.named_transforms.keys() != index.named_transforms.keys()
                     or any(
-                        first.named_affines[key].shape != index.named_affines[key].shape
+                        first.named_transforms[key].shape
+                        != index.named_transforms[key].shape
                         or not np.allclose(
-                            first.named_affines[key], index.named_affines[key]
+                            first.named_transforms[key], index.named_transforms[key]
                         )
-                        for key in first.named_affines
+                        for key in first.named_transforms
                     )
                 ):
                     raise ValueError(
-                        "Spatial variables must share one grid and named frames."
+                        "Spatial variables must share one grid and space transforms."
                     )
             spatial[name] = array if restore else _serialize_array(array, "zarr")
         except (ValueError, TypeError) as error:

@@ -75,7 +75,8 @@ def _match_mask_labels(
             mask_positions[dim] = np.flatnonzero(matches)
         data_positions[dim] = positions[matches]
 
-    # isel slices indexed affines and frames along with samples on geometry axes.
+    # isel slices indexed affines and space transforms along with samples on
+    # geometry axes.
     if data_positions:
         data = data.isel(data_positions)
     if mask_positions:

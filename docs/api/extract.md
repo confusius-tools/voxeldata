@@ -82,7 +82,7 @@ and matching physical grids.
   within an individual Dask chunk. Explicitly rechunk spatial axes when necessary;
   VoxelData does not silently gather an entire volume into one chunk.
 - Reconstruction is eager and positional in the `space` samples. It preserves the
-  mask's native labels, units, affine, and named frames, and the signal table's
+  mask's native labels, units, affine, and space transforms, and the signal table's
   name, attributes, and every coordinate that does not depend on `space`. It does
   not realign samples using a `space` MultiIndex. A fill value that the signal
   dtype cannot represent, such as NaN for integers, raises.
