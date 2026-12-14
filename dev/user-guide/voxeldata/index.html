@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -1362,9 +1362,7 @@ correct when you slice or crop the array, and take no memory until you read them
 <p>Most arrays have one grid: a single <code>(4, 4)</code> affine places every volume, whatever
 the other dimensions are. Some arrays hold several grids, such as a recording acquired
 from several views. Their affines form a stack, and the <strong>geometry dimensions</strong> are the
-nonspatial dimensions that index it. You always name them yourself, with
-<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;geometry_dims&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(geometry_dims)"><code>geometry_dims</code></a>: VoxelData doesn't guess them from dimension
-names or sizes.</p>
+nonspatial dimensions that index it.</p>
 <div class="language-pycon highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">geometry_dims</span>  <span class="c1"># One grid.</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="go">()</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">view_affines</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span>
@@ -1382,12 +1380,14 @@ names or sizes.</p>
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="go">('view', 'k', 'j', 'i')</span>
 </span></code></pre></div>
 <p>The world coordinates of <code>views</code> depend on <code>view</code>. Selecting one view leaves a single
-grid, so <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;geometry_dims&lt;/span&gt;
+grid, so
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;geometry_dims&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.geometry_dims"><code>.vd.geometry_dims</code></a> of <code>views.sel(view=1)</code> is <code>()</code>.</p>
+  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.geometry_dims"><code>views.sel(view=1).vd.geometry_dims</code></a>
+is <code>()</code>.</p>
 <p>Timestamps don't follow geometry dimensions. To make <code>time</code> vary along another
 dimension, pass a named DataArray as the <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;time&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(time)"><code>time</code></a> argument of
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_voxeldata&lt;/span&gt;" href="../../api/create/#voxeldata.create.create_voxeldata"><code>create_voxeldata</code></a>. Here, each view is acquired 0.2 s after the previous one:</p>
@@ -1435,8 +1435,8 @@ give them: both <code>(time, view, k, j, i)</code> and <code>(view, time, k, j, 
 neither <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_voxeldata&lt;/span&gt;" href="../../api/create/#voxeldata.create.create_voxeldata"><code>create_voxeldata</code></a> nor
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> reorders them.
 Refer to dimensions by name rather than by axis position.</p>
-<p>Keeping the voxel dimensions last means that flattening them gives a
-<code>(samples, features)</code> matrix without copy, the convention of
+<p>Keeping the voxel dimensions last means that flattening them gives a <code>(samples,
+features)</code> matrix without copy, the convention of
 <a href="https://scikit-learn.org/stable/">scikit-learn</a> and
 <a href="https://www.statsmodels.org/stable/index.html">statsmodels</a>.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;extract_with_mask&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.extract_with_mask"><code>.vd.extract_with_mask</code></a>
@@ -1444,11 +1444,13 @@ does this for the voxels of a mask, and
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;unmask&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.unmask"><code>.vd.unmask</code></a> restores the volume.</p>
 <h3 id="creating-and-validating">Creating and Validating<a class="headerlink" href="#creating-and-validating" title="Permanent link">&para;</a></h3>
 <p><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_voxeldata&lt;/span&gt;" href="../../api/create/#voxeldata.create.create_voxeldata"><code>create_voxeldata</code></a> builds a VoxelData array from
-any array-like data. Describe the grid with <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;spacing&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(spacing)"><code>spacing</code></a>,
-<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;origin&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(origin)"><code>origin</code></a>, and <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;direction&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(direction)"><code>direction</code></a>, or pass a full
+any array-like data. Describe the grid with
+<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;spacing&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(spacing)"><code>spacing</code></a>,
+<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;origin&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(origin)"><code>origin</code></a>, and
+<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;direction&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(direction)"><code>direction</code></a>, or pass a full
 <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;voxel_to_world&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(voxel_to_world)"><code>voxel_to_world</code></a> affine.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.validate_voxeldata"><code>validate_voxeldata</code></a> checks that an array
-still satisfies the model.
+satisfies the model.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> also restores
 voxel dimensions removed by scalar indexing such as <code>data.isel(k=0)</code>, then validates.</p>
 <h2 id="spaces">Spaces<a class="headerlink" href="#spaces" title="Permanent link">&para;</a></h2>
@@ -1535,7 +1537,7 @@ leading axis per geometry dimension, mapping voxel labels to world coordinates:<
 replace it with
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_voxel_to_world&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.set_voxel_to_world"><code>.vd.set_voxel_to_world</code></a>.
 Because it maps labels, not array positions, call <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.reindex_voxels"><code>.vd.reindex_voxels()</code></a> first when you
-need the affine of array positions, as NiBabel and NIfTI expect.</p>
+need the affine of array positions, as NiBabel and ITK expect.</p>
 <h4 id="origin-spacing-direction">Origin, Spacing, Direction<a class="headerlink" href="#origin-spacing-direction" title="Permanent link">&para;</a></h4>
 <p><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;origin&lt;/span&gt;
 
@@ -1603,7 +1605,7 @@ only relabels the unit: use it to correct a wrong label, not to convert.</p>
 </span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">volume</span> <span class="o">+</span> <span class="n">micro</span>
 </span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="gt">Traceback (most recent call last):</span>
 </span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="w">    </span><span class="o">...</span>
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="gr">ValueError</span>: <span class="n">Cannot automatically align VoxelToWorldIndex-backed arrays with different world coordinates or units using join='inner'. Resample one array onto the other's grid, or convert its units with .vd.convert_world_units() first.</span>
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="gr">ValueError</span>: <span class="n">Cannot automatically align VoxelData arrays using join='inner': their world units differ ('mm' and 'um'). Convert one with .vd.convert_world_units() first.</span>
 </span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Don't set attributes on world coordinates directly</p>
