@@ -51,6 +51,7 @@ dev = [
     "ty>=0.0.77,<0.1.0",
     "zensical>=0.0.67",
     "mkdocstrings[python]>=1.0.4",
+    "mike",
 ]
 
 [tool.numpydoc_validation]
@@ -95,3 +96,6 @@ filterwarnings = [
     # Flox 0.11 identifies NaT using NumPy's deprecated generic timedelta dtype.
     "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning:flox.xrdtypes",
 ]
+
+[tool.uv.sources]
+mike = { git = "https://github.com/squidfunk/mike.git" }
