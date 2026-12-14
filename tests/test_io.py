@@ -371,8 +371,8 @@ def test_invalid_geometry_metadata(
         vd.load_array(path)
 
 
-def test_preserve_dim_order_on_disk_and_load(multiaxis_timestamps, store):
-    """Opting out of canonical order keeps the source dims on disk and on load."""
+def test_dim_order_kept_on_disk_and_load(multiaxis_timestamps, store):
+    """Saving and loading keep the source dimension order."""
     source = vd.create_voxeldata(
         np.arange(12).reshape(3, 2, 2, 1, 1, 1),
         dims=("time", "view", "channel", "k", "j", "i"),
@@ -382,12 +382,12 @@ def test_preserve_dim_order_on_disk_and_load(multiaxis_timestamps, store):
     )
     source = source.assign_coords(time=source.time.transpose("channel", "time", "view"))
     path, options = store
-    vd.save(source, path, preserve_dim_order=True, **options)
+    vd.save(source, path, **options)
     opener = xr.open_zarr if path.suffix == ".zarr" else xr.open_dataset
     with opener(path, chunks=None) as raw:
         assert raw.signal.dims == source.dims
         assert_array_equal(raw.signal, source)
-    with vd.load_array(path, preserve_dim_order=True) as result:
+    with vd.load_array(path) as result:
         assert result.dims == source.dims
         assert_array_equal(result, source)
         assert result.time.dims == source.time.dims

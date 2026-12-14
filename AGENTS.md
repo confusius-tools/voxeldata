@@ -14,9 +14,9 @@ API details belong in `docs/api/` and the README, not session logs.
 ## Data Model: VoxelData
 
 - A **VoxelData array** has dimensions `(*nonspatial_dims, k, j, i)`. Native
-  `(k, j, i)` map to world `(z, y, x)`; these names are fixed. Creation preserves
-  leading dimension order; canonicalization uses `(...extra, time, k, j, i)`
-  and restores scalar-selected voxel dimensions.
+  `(k, j, i)` map to world `(z, y, x)`; these names are fixed. Creation and
+  canonicalization preserve leading dimension order; canonicalization also
+  restores scalar-selected voxel dimensions.
 - A `VoxelToWorldIndex` owns lazily derived `z/y/x` coordinates. Ordinary indexes
   own native voxel and nonspatial labels; do not combine their ownership or
   materialize dense world coordinates unnecessarily. Affines act on native voxel

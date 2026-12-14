@@ -60,9 +60,7 @@ never infer geometry axes. Identical affines and varying spatial scales are allo
 
 Creation preserves the input nonspatial dimension order, so both
 `(time, view, k, j, i)` and `(view, time, k, j, i)` are valid.
-`canonicalize_voxeldata` normalizes and validates, using
-`(...extra_dims, time, k, j, i)`, preserving
-the relative order of extra dimensions and omitting absent `time` dimensions.
+`canonicalize_voxeldata` keeps that order, places `(k, j, i)` last, and validates.
 Scalar-selected spatial dimensions are restored, but selected nonspatial dimensions are not.
 
 World coordinates remain lazy: representing, indexing, transposing, or rebuilding

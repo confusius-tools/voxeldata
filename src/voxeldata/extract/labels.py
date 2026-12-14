@@ -137,7 +137,7 @@ def extract_with_labels(
     (currently `pandas.errors.InvalidIndexError`). Label metadata are evaluated eagerly to
     determine groups. No modality-specific acquisition metadata are required.
     """
-    data = canonicalize_voxeldata(data, allow_extra_dims=True, preserve_dim_order=True)
+    data = canonicalize_voxeldata(data, allow_extra_dims=True)
     labels = ensure_labels(labels, data, "labels")
     missing = [dim for dim in labels.dims if dim != "mask" and dim not in data.dims]
     if missing:

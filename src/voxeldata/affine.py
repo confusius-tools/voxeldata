@@ -260,7 +260,7 @@ def restore_scalar_voxel_dims(
         return da
     if inplace:
         raise ValueError("inplace=True needs all native voxel dims; use inplace=False.")
-    return canonicalize_voxeldata(da, preserve_dim_order=True)
+    return canonicalize_voxeldata(da)
 
 
 def apply_affine(

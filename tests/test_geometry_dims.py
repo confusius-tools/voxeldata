@@ -472,10 +472,8 @@ def test_time_offsets_require_named_timestamps():
         ("echo", "time", "component", "view"),
     ],
 )
-def test_creation_keeps_leading_dim_order_and_canonicalization_moves_time_last(
-    leading_dims,
-):
-    """Leading dims keep their order until canonicalized to `(...extra, time, k, j, i)`."""
+def test_creation_and_canonicalization_keep_leading_dim_order(leading_dims):
+    """Creation and canonicalization keep the leading dimension order."""
     dims = (*leading_dims, "k", "j", "i")
     sizes = {"view": 2, "time": 3, "component": 2, "echo": 2, "k": 2, "j": 3, "i": 4}
     values = np.arange(np.prod([sizes[dim] for dim in dims])).reshape(
@@ -501,13 +499,7 @@ def test_creation_keeps_leading_dim_order_and_canonicalization_moves_time_last(
     np.testing.assert_allclose(data.coords["time"].values[:, 1], [10.0, 10.5, 11.0])
     np.testing.assert_allclose(data.coords["z"].isel(view=1, k=1, j=0, i=0), 11.0)
 
-    expected_dims = (
-        *(dim for dim in leading_dims if dim != "time"),
-        "time",
-        "k",
-        "j",
-        "i",
-    )
+    expected_dims = dims
     for canonical in (data.vd.canonicalize(), vd.canonicalize_voxeldata(data)):
         assert canonical.dims == expected_dims
         np.testing.assert_array_equal(

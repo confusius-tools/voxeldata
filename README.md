@@ -102,10 +102,9 @@ update the index. This does not affect the explicit `.vd.reindex_voxels()` and
 
 Creation preserves the supplied nonspatial dimension order. For example, both
 `(time, view, k, j, i)` and `(view, time, k, j, i)` are valid.
-`data.vd.canonicalize()` normalizes and validates, using
-`(...extra_dims, time, k, j, i)`, preserving the relative order of extra
-dimensions and omitting absent `time` dimensions. Canonicalization also
-restores scalar-selected spatial dimensions, but does not restore selected nonspatial dimensions.
+`data.vd.canonicalize()` restores scalar-selected voxel dimensions, places
+`(k, j, i)` last, and validates. Other dimensions keep their order, and selected
+nonspatial dimensions are not restored.
 
 `get_array_origin(data)` returns the world position of the first sampled voxel;
 `get_array_spacing(data)` returns physical step lengths along native voxel axes.

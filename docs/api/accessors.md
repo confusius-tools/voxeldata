@@ -36,7 +36,7 @@ agree. Geometry dependencies are independent and need not be selected for `dt`.
 For other dimensions, access coordinates directly.
 
 `.vd.canonicalize(**validation_options)` restores scalar-selected voxel axes,
-normalizes dimension order, and validates the result. There is no separate ensure
+places `(k, j, i)` last, and validates the result. There is no separate ensure
 entry point or unchecked canonicalization API. Use `.vd.validate(...)` to check
 an array without changing its dimension order.
 

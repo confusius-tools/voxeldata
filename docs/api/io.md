@@ -24,15 +24,10 @@ with vd.load_array("volume.nc", chunks=None) as restored:
 Both formats preserve signal values, ordinary coordinates (including native voxel
 labels, auxiliary coordinates, and multidimensional timestamps), spatial units,
 ordered geometry dependencies, and shared or stacked space transforms. Saving restores
-scalar-selected voxel dimensions and canonicalizes dimension order as
-`(...extra, time, k, j, i)` without mutating the input. Loading returns canonical,
+scalar-selected voxel dimensions and places `(k, j, i)` last without mutating the
+input; other dimensions keep their order on disk and on reload. Loading returns
 validated VoxelData. Shared geometry stays shared regardless of timestamp or other
 nonspatial dimensions.
-
-For a DataArray, pass `preserve_dim_order=True` to both `save` and `load_array`
-to keep leading axes in acquisition order on disk and on reload. Native spatial
-axes still end in `(k, j, i)`. Auxiliary coordinates keep their own dimension order,
-including timestamps whose axes differ from the signal.
 
 ## Dataset and tree conventions
 
