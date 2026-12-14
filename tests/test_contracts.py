@@ -154,7 +154,7 @@ def test_missing_transform_raises_key_error(
 ) -> None:
     """Applying or removing an unknown transform names the missing key."""
     with pytest.raises(KeyError, match="lab"):
-        sample_voxeldata_3d.vd.apply("lab")
+        sample_voxeldata_3d.vd.set_world_space("lab")
     with pytest.raises(KeyError, match="lab"):
         sample_voxeldata_3d.vd.drop_transforms("lab")
 
@@ -337,19 +337,7 @@ def test_multidimensional_voxel_indexer_drops_geometry(
 
     result = sample_voxeldata_3d.isel(k=indexer)
 
-    assert not vd.has_voxel_to_world_index(result)
-
-
-def test_restore_keeps_geometry_while_a_voxel_dim_is_still_fixed(
-    sample_voxeldata_3d: xr.DataArray,
-) -> None:
-    """Restoring is a no-op until every scalar-selected voxel dim is back."""
-    plane = sample_voxeldata_3d.isel(k=1)
-
-    result = vd.restore_voxel_to_world_index(plane)
-
-    assert result is plane
-    assert result.vd.index.fixed_voxel_coords == {"k": 1.0}
+    assert not isinstance(result.xindexes.get("z"), vd.VoxelToWorldIndex)
 
 
 def test_nearest_lookup_honours_explicit_tolerance(
@@ -613,7 +601,8 @@ def test_convert_world_units_keeps_physical_positions(
         np.testing.assert_allclose(result[name], data[name] * 1000)
         # Space transforms are converted too, so applying one stays consistent.
         np.testing.assert_allclose(
-            result.vd.apply("lab")[name], data.vd.apply("lab")[name] * 1000
+            result.vd.set_world_space("lab")[name],
+            data.vd.set_world_space("lab")[name] * 1000,
         )
     np.testing.assert_array_equal(data.vd.set_world_units("um").x, data.x)
     # A round trip restores a grid that combines with the original again.

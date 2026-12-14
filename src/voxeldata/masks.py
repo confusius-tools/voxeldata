@@ -3,7 +3,7 @@
 import numpy as np
 import xarray as xr
 
-from voxeldata._geometry import voxel_affines_match
+from voxeldata._affine import voxel_affines_match
 from voxeldata.validation import canonicalize_voxeldata, validate_voxeldata
 
 

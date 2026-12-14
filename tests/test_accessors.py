@@ -41,7 +41,7 @@ def test_set_voxel_to_world_on_plain_dataarray(plain_volume: xr.DataArray) -> No
     )
     assert result.vd.world_units == "um"
     assert result.vd.spacing == {"k": 2.0, "j": 3.0, "i": 4.0}
-    assert not vd.has_voxel_to_world_index(plain_volume)
+    assert not isinstance(plain_volume.xindexes.get("z"), vd.VoxelToWorldIndex)
     np.testing.assert_array_equal(result.values, plain_volume.values)
 
 
@@ -67,7 +67,7 @@ def test_apply_space_transform_composition(
         lab=transforms["lab"], atlas=transforms["atlas"]
     )
     before = data.copy(deep=True)
-    result = data.vd.apply("lab", inplace=inplace)
+    result = data.vd.set_world_space("lab", inplace=inplace)
     assert (result is data) is inplace
     np.testing.assert_array_equal(result.vd.transforms["lab"], np.eye(4))
     np.testing.assert_allclose(
@@ -94,7 +94,7 @@ def test_apply_per_view_transform_broadcasts_shared_transforms(
     data = sample_voxeldata_views.vd.assign_transforms(
         lab=lab_transforms, atlas=transforms["atlas"]
     )
-    result = data.vd.apply("lab")
+    result = data.vd.set_world_space("lab")
     np.testing.assert_array_equal(result.vd.transforms["lab"], np.eye(4))
     np.testing.assert_allclose(
         result.vd.transforms["atlas"],

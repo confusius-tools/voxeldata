@@ -13,7 +13,7 @@ with a voxel-to-world index that places each voxel in physical space. It has:
 1. Dimensions `(*nonspatial_dims, k, j, i)`: the voxel dimensions `k`, `j`, and `i`
    are mandatory and last. Any other dimensions, such as `time`, may precede them in
    any order.
-2. A **[`VoxelToWorldIndex`][voxeldata.geometry.VoxelToWorldIndex]** that derives the world
+2. A **[`VoxelToWorldIndex`][voxeldata.index.VoxelToWorldIndex]** that derives the world
    coordinates `(z, y, x)` from the voxel labels, through one `(4, 4)` voxel-to-world
    affine or through a stack of affines indexed by [geometry
    dimensions](#geometry-dimensions).
@@ -144,11 +144,17 @@ any array-like data. Describe the grid with
 [`spacing`][voxeldata.create.create_voxeldata(spacing)],
 [`origin`][voxeldata.create.create_voxeldata(origin)], and
 [`direction`][voxeldata.create.create_voxeldata(direction)], or pass a full
-[`voxel_to_world`][voxeldata.create.create_voxeldata(voxel_to_world)] affine.
+[`voxel_to_world`][voxeldata.create.create_voxeldata(voxel_to_world)] affine. To
+turn an existing DataArray into a VoxelData array, keeping its coordinates and
+attributes, use [`assign_index`][voxeldata.index.assign_index] instead.
+
 [`validate_voxeldata`][voxeldata.validation.validate_voxeldata] checks that an array
 satisfies the model.
 [`canonicalize_voxeldata`][voxeldata.validation.canonicalize_voxeldata] also restores
 voxel dimensions removed by scalar indexing such as `data.isel(k=0)`, then validates.
+To only test whether an array is a VoxelData array, check its index with
+`isinstance(data.xindexes.get("z"), vd.VoxelToWorldIndex)`: unlike validation, this
+never raises.
 
 ## Spaces
 
@@ -220,7 +226,7 @@ relabels an array to match another that occupies the same world grid.
 ### World Space
 
 World space is defined by the voxel-to-world affine held by the
-[`VoxelToWorldIndex`][voxeldata.geometry.VoxelToWorldIndex] and exposed as the
+[`VoxelToWorldIndex`][voxeldata.index.VoxelToWorldIndex] and exposed as the
 coordinates `(z, y, x)`. For one grid, these coordinates have shape `(k, j, i)`; with
 geometry dimensions, they depend on them too, for example `(view, k, j, i)`.
 
@@ -366,11 +372,11 @@ its own: its translations are in the array's world units.
 ## Switching World Spaces
 
 World and reference spaces differ only in which one the voxel-to-world affine targets.
-[`.vd.apply`][voxeldata.accessors.VoxelDataAccessor.apply] makes a reference space the
-world space: given the name of a space transform, or any `(4, 4)` affine, it
-re-expresses the world coordinates in that space without resampling. A single affine
-applies to every grid of an array with geometry dimensions; a stack applies grid by
-grid.
+[`.vd.set_world_space`][voxeldata.accessors.VoxelDataAccessor.set_world_space] makes a reference space the
+world space: it re-expresses the world coordinates in the space a stored transform
+leads to, without resampling. To move the grid by any other world-space affine, use
+[`.vd.apply_affine`][voxeldata.accessors.VoxelDataAccessor.apply_affine]. A single affine applies to every grid of an
+array with geometry dimensions; a stack applies grid by grid.
 
 Take a small array whose lab space is rotated by 90° in the `(z, y)` plane:
 
@@ -399,7 +405,7 @@ transforms are re-expressed from the new world space, so they still reach the sa
 spaces:
 
 ```pycon
->>> lab = small.vd.apply("lab")
+>>> lab = small.vd.set_world_space("lab")
 >>> lab.coords["z"].values.ravel()
 array([-0.5, -1.5, -2.5, -3.5, -0.5, -1.5, -2.5, -3.5, -0.5, -1.5, -2.5,
        -3.5])

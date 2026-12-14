@@ -10,7 +10,7 @@ import numpy as np
 import xarray as xr
 
 from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
-from voxeldata.geometry import attach_voxel_to_world_index
+from voxeldata.index import assign_index
 from voxeldata.validation import canonicalize_voxeldata
 
 _GEOMETRY_ARRAY_ATTRS = (
@@ -461,7 +461,7 @@ def _restore_array(
         raise TypeError(
             "voxel_to_world_geometry_dims must be an ordered sequence of names."
         )
-    data = attach_voxel_to_world_index(
+    data = assign_index(
         data,
         affine,
         units=units,

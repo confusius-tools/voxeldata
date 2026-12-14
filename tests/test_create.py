@@ -82,9 +82,9 @@ def test_spacing_origin_and_direction_compose_into_affine(
         origin=(4, 5, 6),
         direction=direction,
     )
-    assert vd.has_voxel_to_world_index(data)
-    assert vd.get_voxel_to_world_units(data) == "mm"
-    np.testing.assert_allclose(vd.get_voxel_to_world_affine(data), expected_affine)
+    assert isinstance(data.xindexes.get("z"), vd.VoxelToWorldIndex)
+    assert data.vd.world_units == "mm"
+    np.testing.assert_allclose(data.vd.voxel_to_world, expected_affine)
     point = data.isel(k=1, j=2, i=3)
     np.testing.assert_allclose(
         [point.coords[d].item() for d in ("z", "y", "x")], expected_point

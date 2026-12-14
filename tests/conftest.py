@@ -118,7 +118,7 @@ def sample_voxeldata_3d(
     xarray.DataArray
         Volume with origin `(10, 20, 30)` and spacing `(1, 2, 3)`.
     """
-    return vd.attach_voxel_to_world_index(plain_volume, voxel_affine)
+    return vd.assign_index(plain_volume, voxel_affine)
 
 
 @pytest.fixture
@@ -161,7 +161,7 @@ def sample_voxeldata_3d_oblique(
     xarray.DataArray
         Oblique volume with distinguishable samples.
     """
-    return vd.attach_voxel_to_world_index(plain_volume, oblique_affine)
+    return vd.assign_index(plain_volume, oblique_affine)
 
 
 @pytest.fixture
@@ -203,7 +203,7 @@ def sample_voxeldata_views(
     """
     data = plain_volume.expand_dims(view=[10, 20]).copy(deep=True)
     data.data = np.arange(48, dtype=float).reshape(2, 2, 3, 4)
-    return vd.attach_voxel_to_world_index(data, view_affines, geometry_dims=("view",))
+    return vd.assign_index(data, view_affines, geometry_dims=("view",))
 
 
 @pytest.fixture
@@ -242,7 +242,7 @@ def sample_voxeldata_irregular(plain_volume: xr.DataArray) -> xr.DataArray:
         Irregular integer labels with world scales `(10, 2, 3)`.
     """
     data = plain_volume.assign_coords(k=[0, 2], j=[0, 1, 3], i=[0, 2, 3, 7])
-    return vd.attach_voxel_to_world_index(data, np.diag([10.0, 2.0, 3.0, 1.0]))
+    return vd.assign_index(data, np.diag([10.0, 2.0, 3.0, 1.0]))
 
 
 @pytest.fixture

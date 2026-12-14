@@ -19,7 +19,7 @@ def test_mask_accessor_selects_samples_and_reconstructs_full_grid(
     assert signals.dims == ("time", "space")
     np.testing.assert_array_equal(signals, data.values.reshape(4, -1)[:, [0, 5, 23]])
     assert signals.time.attrs == data.time.attrs
-    assert not vd.has_voxel_to_world_index(signals)
+    assert not isinstance(signals.xindexes.get("z"), vd.VoxelToWorldIndex)
     restored = signals.vd.unmask(mask, fill_value=-1.0)
     expected = np.full(data.shape, -1.0)
     expected.reshape(4, -1)[:, [0, 5, 23]] = signals.values

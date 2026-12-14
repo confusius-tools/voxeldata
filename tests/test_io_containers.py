@@ -107,7 +107,7 @@ def test_tree_distinct_grids_and_empty_groups(
     """Distinct sibling grids never align, broadcast, or inherit spatial indexes."""
     image = sample_voxeldata_3dt
     field = sample_voxeldata_3d_oblique.isel(k=[1], j=[0, 2], i=[1, 3])
-    field = vd.attach_voxel_to_world_index(
+    field = vd.assign_index(
         field, field.vd.voxel_to_world, units="um", transforms=transforms
     ).expand_dims(component=["z", "y", "x"])
     source = xr.DataTree.from_dict(

@@ -9,13 +9,12 @@ import numpy as np
 import xarray as xr
 
 from voxeldata._dims import CORE_DIMS, TIME_DIM, VOXEL_DIMS
-from voxeldata.coordinates import get_coordinate_spacing_info, get_representative_step
-from voxeldata.geometry import (
+from voxeldata._lookup import (
     get_voxel_to_world_index,
-    get_voxel_to_world_spatial_dims,
     has_voxel_to_world_index,
     restore_voxel_to_world_index,
 )
+from voxeldata.coordinates import get_coordinate_spacing_info, get_representative_step
 
 RegularSpacingDims = Literal["space", "core", "all"] | str | Sequence[str]
 """Selector for dimensions that must satisfy regular-spacing checks."""
@@ -118,7 +117,7 @@ def _validate_voxel_to_world_geometry(da: xr.DataArray) -> None:
         raise ValueError(
             "Geometry dimensions or affine batch shape do not match the DataArray."
         )
-    voxel_dims = get_voxel_to_world_spatial_dims(da)
+    voxel_dims = tuple(dim for dim in VOXEL_DIMS if dim in da.dims)
     if set(voxel_dims) != set(VOXEL_DIMS):
         raise ValueError(
             f"Voxel-to-world index must cover native voxel dimensions {VOXEL_DIMS!r}, "

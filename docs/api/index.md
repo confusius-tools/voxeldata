@@ -22,17 +22,18 @@ Complete reference documentation for the VoxelData API.
 
     Checking and canonicalizing VoxelData arrays.
 
+- **[:lucide-grid-3x3: Voxel-to-World Index](voxel-to-world-index.md)**
+
+    ---
+
+    The Xarray index that derives world coordinates from voxel labels.
+
 - **[:lucide-move-3d: Geometry](geometry.md)**
 
     ---
 
-    The voxel-to-world index and helpers to read geometry from it.
-
-- **[:lucide-rotate-3d: Affine Operations](affine.md)**
-
-    ---
-
-    Moving grids in world space without resampling, and relabeling voxels.
+    Querying, moving, and relabeling grids without resampling, and switching world
+    space.
 
 - **[:lucide-ruler: Coordinate Spacing](coordinates.md)**
 

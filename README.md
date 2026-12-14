@@ -106,11 +106,9 @@ Creation preserves the supplied nonspatial dimension order. For example, both
 `(k, j, i)` last, and validates. Other dimensions keep their order, and selected
 nonspatial dimensions are not restored.
 
-`get_array_origin(data)` returns the world position of the first sampled voxel;
-`get_array_spacing(data)` returns physical step lengths along native voxel axes.
-Both account for retained voxel labels after cropping or striding. `.vd.origin`
-and `.vd.spacing` expose the same spatial-only values, keyed by `z/y/x` and
-`k/j/i`, respectively. `.vd.world_units` and `.vd.set_world_units(...)` describe
+`.vd.origin` returns the world position of the first sampled voxel, keyed by
+`z/y/x`; `.vd.spacing` returns physical step lengths along native voxel axes, keyed
+by `k/j/i`. Both account for retained voxel labels after cropping or striding. `.vd.world_units` and `.vd.set_world_units(...)` describe
 world-coordinate units, not signal-value or time units. Arrays in different units
 do not combine; `.vd.convert_world_units("mm")` rescales the geometry and
 space transforms to another length unit, keeping every voxel at the same physical place.
@@ -178,14 +176,13 @@ center. Scalar-selected voxel dimensions are restored in non-inplace results.
 | Area | Functions |
 |---|---|
 | Dimensions | `VOXEL_DIMS`, `WORLD_DIMS`, `TIME_DIM`, `CORE_DIMS` |
-| Construction | `create_voxeldata`, `attach_voxel_to_world_index` |
-| Accessor | `data.vd` ([`VoxelDataAccessor`](src/voxeldata/accessors.py)), including `assign_geometry_coords` |
-| Index | `VoxelToWorldIndex`, `VoxelToWorldTransform`, `get_voxel_to_world_index`, `has_voxel_to_world_index`, `has_axis_aligned_voxel_to_world_index`, `restore_voxel_to_world_index` |
-| Geometry | `get_voxel_to_world_affine`, `get_voxel_to_world_units`, `get_voxel_to_world_spatial_dims`, `get_array_origin`, `get_array_spacing`, `get_voxel_to_world_direction_matrix`, `get_affine_axis_scalings`, `get_affine_direction_matrix`, `require_single_geometry_affine`, `convert_length_units` |
+| Construction | `create_voxeldata`, `assign_index` |
+| Accessor | `data.vd` ([`VoxelDataAccessor`](src/voxeldata/accessors.py)): geometry properties (`voxel_to_world`, `world_units`, `origin`, `spacing`, `direction`, `is_axis_aligned`, `index`) and `assign_geometry_coords` |
+| Index | `VoxelToWorldIndex`, `VoxelToWorldTransform`, `convert_length_units` |
 | Coordinate spacing | `get_representative_step`, `get_coordinate_spacing_info`, `CoordinateSpacingInfo` |
 | Validation | `validate_voxeldata`, `canonicalize_voxeldata`, `require_dataarray`, `require_positive_finite` |
-| Affine operations | `apply_affine`, `apply_translation`, `apply_rotation`, `apply_zoom`, `apply_flip`, `TransformCenter`, `get_geometry_center`, `reindex_voxels`, `reindex_voxels_like`, `get_bounding_box`, `get_relative_transform` |
-| Space transforms | `data.vd.transforms[name]`, `assign_transforms`, `drop_transforms`, `apply`, `get_relative_transform` |
+| Geometry | `apply_affine`, `apply_translation`, `apply_rotation`, `apply_zoom`, `apply_flip`, `TransformCenter`, `set_world_space`, `get_geometry_center`, `reindex_voxels`, `reindex_voxels_like`, `get_bounding_box`, `get_relative_transform` |
+| Space transforms | `data.vd.transforms[name]`, `assign_transforms`, `drop_transforms`, `set_world_space`, `get_relative_transform` |
 | Extraction | `.vd.extract_with_mask`, `.vd.extract_with_labels`, `.vd.unmask`; functions `extract_with_mask`, `extract_with_labels`, `unmask` |
 | Persistence | `save`, `load_array`, `load_dataset`, `load_tree` |
 | Masks and labels | `ensure_mask`, `validate_mask`, `ensure_labels`, `validate_labels`, `check_mask_dtype`, `check_spatial_alignment` |

@@ -43,7 +43,7 @@ A VoxelData array is an `xarray.DataArray` with:
 
 1. dimensions `(*nonspatial_dims, k, j, i)`, where the voxel dimensions `k`, `j`, and
    `i` are always present and last, and other dimensions keep any order;
-2. a [`VoxelToWorldIndex`][voxeldata.geometry.VoxelToWorldIndex] that derives the world
+2. a [`VoxelToWorldIndex`][voxeldata.index.VoxelToWorldIndex] that derives the world
    coordinates `z`, `y`, and `x` lazily from a voxel-to-world affine, or from one affine
    per grid along named geometry dimensions.
 
@@ -91,14 +91,14 @@ generate a shared time vector with `dt` and scalar `t0`.
     Save and load arrays, datasets, and trees as Zarr or NetCDF without storing
     dense world coordinates.
 
--   [:lucide-move-3d:{ .lg .middle } **Geometry**](api/geometry.md)
+-   [:lucide-grid-3x3:{ .lg .middle } **Voxel-to-World Index**](api/voxel-to-world-index.md)
 
     ---
 
     Lazy world coordinates from one affine or a stack, exact through slicing,
     cropping, and stacking.
 
--   [:lucide-rotate-3d:{ .lg .middle } **Affine Operations**](api/affine.md)
+-   [:lucide-move-3d:{ .lg .middle } **Geometry**](api/geometry.md)
 
     ---
 

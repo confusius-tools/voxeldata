@@ -10,8 +10,19 @@ from typing import TYPE_CHECKING, Any, Literal
 import numpy as np
 import xarray as xr
 
+from voxeldata._affine import is_axis_aligned_affine
 from voxeldata._dims import TIME_DIM, WORLD_DIMS
-from voxeldata.affine import (
+from voxeldata._lookup import (
+    get_array_origin,
+    get_array_spacing,
+    get_voxel_to_world_affine,
+    get_voxel_to_world_direction_matrix,
+    get_voxel_to_world_index,
+    get_voxel_to_world_units,
+    require_voxel_to_world_index,
+    restore_scalar_voxel_dims,
+)
+from voxeldata.geometry import (
     TransformCenter,
     apply_affine,
     apply_flip,
@@ -22,20 +33,9 @@ from voxeldata.affine import (
     get_geometry_center,
     reindex_voxels,
     reindex_voxels_like,
-    restore_scalar_voxel_dims,
+    set_world_space,
 )
-from voxeldata.geometry import (
-    VoxelToWorldIndex,
-    attach_voxel_to_world_index,
-    convert_length_units,
-    get_array_origin,
-    get_array_spacing,
-    get_voxel_to_world_affine,
-    get_voxel_to_world_direction_matrix,
-    get_voxel_to_world_index,
-    get_voxel_to_world_units,
-    has_axis_aligned_voxel_to_world_index,
-)
+from voxeldata.index import VoxelToWorldIndex, assign_index, convert_length_units
 from voxeldata.validation import (
     canonicalize_voxeldata,
     validate_voxeldata,
@@ -183,7 +183,7 @@ class VoxelDataAccessor:
         ValueError
             If the DataArray carries no voxel-to-world index.
         """
-        return _require_index(self._obj)
+        return require_voxel_to_world_index(self._obj)
 
     @property
     def geometry_dims(self) -> tuple[str, ...]:
@@ -208,7 +208,11 @@ class VoxelDataAccessor:
         bool
             Whether the linear part of every voxel-to-world affine is diagonal.
         """
-        return has_axis_aligned_voxel_to_world_index(self._obj)
+        # Test the index's full affine: a scalar selection drops a column from the
+        # affine of the remaining dimensions, but not from the index's.
+        return is_axis_aligned_affine(
+            require_voxel_to_world_index(self._obj).voxel_to_world
+        )
 
     @property
     def world_units(self) -> str:
@@ -248,7 +252,7 @@ class VoxelDataAccessor:
         ValueError
             If geometry is missing or geometry dependencies remain unselected.
         """
-        _require_index(self._obj)
+        require_voxel_to_world_index(self._obj)
         return get_array_origin(self._obj)
 
     @property
@@ -267,7 +271,7 @@ class VoxelDataAccessor:
         ValueError
             If geometry is missing or spatial scalings differ across geometries.
         """
-        _require_index(self._obj)
+        require_voxel_to_world_index(self._obj)
         return get_array_spacing(self._obj)
 
     @property
@@ -289,7 +293,7 @@ class VoxelDataAccessor:
             dependencies remain unselected, or timestamps are not finite, real,
             and strictly increasing.
         """
-        _require_index(self._obj)
+        require_voxel_to_world_index(self._obj)
         if TIME_DIM not in self._obj.coords:
             raise ValueError("DataArray must have a 'time' coordinate.")
         time = self._obj.coords[TIME_DIM]
@@ -369,7 +373,7 @@ class VoxelDataAccessor:
         return MappingProxyType(
             {
                 name: transform.copy()
-                for name, transform in _require_index(
+                for name, transform in require_voxel_to_world_index(
                     self._obj
                 ).named_transforms.items()
             }
@@ -412,7 +416,7 @@ class VoxelDataAccessor:
             If an affine has an incompatible shape, non-finite values, or an
             invalid homogeneous last row.
         """
-        index = _require_index(self._obj)
+        index = require_voxel_to_world_index(self._obj)
         updated = {**index.named_transforms, **(transforms or {}), **transforms_kwargs}
         return self._replace_index(index=index, transforms=updated, inplace=inplace)
 
@@ -438,7 +442,7 @@ class VoxelDataAccessor:
         KeyError
             If no transform to one of `names` is stored.
         """
-        index = _require_index(self._obj)
+        index = require_voxel_to_world_index(self._obj)
         names = [names] if isinstance(names, str) else list(names)
         missing = [name for name in names if name not in index.named_transforms]
         if missing:
@@ -507,7 +511,7 @@ class VoxelDataAccessor:
             if existing is None
             else restore_scalar_voxel_dims(self._obj, inplace=inplace)
         )
-        result = attach_voxel_to_world_index(
+        result = assign_index(
             data,
             voxel_to_world,
             geometry_dims=geometry_dims,
@@ -552,9 +556,9 @@ class VoxelDataAccessor:
             voxel-to-world index.
         """
         labels = {**(coords or {}), **coords_kwargs}
-        _require_index(self._obj)
+        require_voxel_to_world_index(self._obj)
         data = restore_scalar_voxel_dims(self._obj, inplace=inplace)
-        index = _require_index(data)
+        index = require_voxel_to_world_index(data)
         unknown = [dim for dim in labels if dim not in index.geometry_dims]
         if unknown:
             raise ValueError(
@@ -569,7 +573,7 @@ class VoxelDataAccessor:
             ):
                 values = (dim, np.asarray(values), data.coords[dim].attrs)
             relabeled = relabeled.assign_coords({dim: values})
-        result = attach_voxel_to_world_index(
+        result = assign_index(
             relabeled,
             index.voxel_to_world,
             geometry_dims=index.geometry_dims,
@@ -605,13 +609,13 @@ class VoxelDataAccessor:
             If the current or target unit is not a recognized length unit, or the
             DataArray has no voxel-to-world index.
         """
-        _require_index(self._obj)
+        require_voxel_to_world_index(self._obj)
         data = restore_scalar_voxel_dims(self._obj, inplace=inplace)
-        index = _require_index(data)
+        index = require_voxel_to_world_index(data)
         factor = float(convert_length_units(1.0, index.units, units))
         scale = np.diag([factor, factor, factor, 1.0])
         unscale = np.diag([1 / factor, 1 / factor, 1 / factor, 1.0])
-        result = attach_voxel_to_world_index(
+        result = assign_index(
             data,
             scale @ index.voxel_to_world,
             geometry_dims=index.geometry_dims,
@@ -642,29 +646,49 @@ class VoxelDataAccessor:
         xarray.DataArray
             DataArray with the new unit.
         """
-        index = _require_index(self._obj)
+        index = require_voxel_to_world_index(self._obj)
         return self._replace_index(index=index, units=units, inplace=inplace)
 
-    def apply(
+    def set_world_space(self, name: str, *, inplace: bool = False) -> xr.DataArray:
+        """Make a stored reference space the world space, without resampling.
+
+        See [set_world_space][voxeldata.geometry.set_world_space].
+
+        Parameters
+        ----------
+        name : str
+            Name of a stored space transform, such as `"lab"`. That transform
+            becomes the identity and every other one is re-expressed.
+        inplace : bool, default: False
+            Whether to modify the DataArray in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.DataArray
+            DataArray with world coordinates in `name` space. Scalar-selected voxel
+            dims are restored unless modifying in place.
+        """
+        return set_world_space(self._obj, name, inplace=inplace)
+
+    def apply_affine(
         self,
-        affine: Any,
+        affine: npt.ArrayLike,
         *,
         geometry_dims: tuple[str, ...] | None = None,
         inplace: bool = False,
     ) -> xr.DataArray:
-        """Apply a world-space affine to the world coordinates.
+        """Move the grid in world space by an affine, without resampling.
+
+        See [apply_affine][voxeldata.geometry.apply_affine].
 
         Parameters
         ----------
-        affine : (4, 4) numpy.ndarray or str
-            World-space affine, or the target space name of a stored transform.
-            Applying a stored transform makes its space the world space: that
-            transform becomes the identity and every other one is re-expressed.
+        affine : (4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray
+            Homogeneous world-space affine, or a stack of them.
         geometry_dims : tuple[str, ...], optional
-            Ordered dependencies of a NumPy action. Defaults to the existing
-            geometry dimensions for a stack, or `()` for a shared affine. Stored
-            transforms already carry their dependencies. New action dependencies
-            are broadcast by name and added to the geometry.
+            Named batch axes of a stacked affine. Defaults to the existing geometry
+            dimensions for a stack, or `()` for a shared affine. New dimensions are
+            broadcast by name and added to the geometry.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 
@@ -693,7 +717,7 @@ class VoxelDataAccessor:
         Returns
         -------
         xarray.DataArray
-            Translated array. See [apply_translation][voxeldata.affine.apply_translation].
+            Translated array. See [apply_translation][voxeldata.geometry.apply_translation].
         """
         return apply_translation(self._obj, translation, inplace=inplace)
 
@@ -727,7 +751,7 @@ class VoxelDataAccessor:
         Returns
         -------
         xarray.DataArray
-            Rotated array. See [apply_rotation][voxeldata.affine.apply_rotation].
+            Rotated array. See [apply_rotation][voxeldata.geometry.apply_rotation].
         """
         return apply_rotation(
             self._obj, angle, axis, center=center, degrees=degrees, inplace=inplace
@@ -756,7 +780,7 @@ class VoxelDataAccessor:
         Returns
         -------
         xarray.DataArray
-            Rescaled array. See [apply_zoom][voxeldata.affine.apply_zoom].
+            Rescaled array. See [apply_zoom][voxeldata.geometry.apply_zoom].
         """
         return apply_zoom(self._obj, zoom, center=center, inplace=inplace)
 
@@ -779,7 +803,7 @@ class VoxelDataAccessor:
         Returns
         -------
         xarray.DataArray
-            Reflected array. See [apply_flip][voxeldata.affine.apply_flip].
+            Reflected array. See [apply_flip][voxeldata.geometry.apply_flip].
         """
         return apply_flip(self._obj, axis, center=center, inplace=inplace)
 
@@ -854,7 +878,7 @@ class VoxelDataAccessor:
         KeyError
             If either array has no transform to `via` space.
         """
-        from voxeldata.affine import get_relative_transform
+        from voxeldata.geometry import get_relative_transform
 
         return get_relative_transform(self._obj, other, via)
 
@@ -922,7 +946,7 @@ class VoxelDataAccessor:
             If voxel dims are missing and `inplace` is set.
         """
         data = restore_scalar_voxel_dims(self._obj, inplace=inplace)
-        result = attach_voxel_to_world_index(
+        result = assign_index(
             data,
             index.voxel_to_world,
             geometry_dims=index.geometry_dims,
@@ -930,30 +954,6 @@ class VoxelDataAccessor:
             transforms=(index.named_transforms if transforms is None else transforms),
         )
         return _maybe_inplace(self._obj, result, inplace)
-
-
-def _require_index(data: xr.DataArray) -> VoxelToWorldIndex:
-    """Return `data`'s voxel-to-world index or raise.
-
-    Parameters
-    ----------
-    data : xarray.DataArray
-        DataArray to inspect.
-
-    Returns
-    -------
-    VoxelToWorldIndex
-        The attached index.
-
-    Raises
-    ------
-    ValueError
-        If `data` has no voxel-to-world index.
-    """
-    index = get_voxel_to_world_index(data)
-    if index is None:
-        raise ValueError("DataArray must have a voxel-to-world index.")
-    return index
 
 
 def _maybe_inplace(

@@ -10,7 +10,7 @@ import numpy.typing as npt
 import xarray as xr
 
 from voxeldata._dims import CORE_DIMS, TIME_DIM, VOXEL_DIMS, WORLD_DIMS
-from voxeldata.geometry import attach_voxel_to_world_index
+from voxeldata.index import assign_index
 from voxeldata.validation import require_positive_finite, validate_voxeldata
 
 _TIME_UNITS = "s"
@@ -479,7 +479,7 @@ def create_voxeldata(
         attrs={} if attrs is None else dict(attrs),
     )
 
-    result = attach_voxel_to_world_index(
+    result = assign_index(
         result,
         resolved_voxel_to_world,
         units=units,

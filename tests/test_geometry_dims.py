@@ -128,7 +128,7 @@ def test_transform_composition_with_permuted_dimensions(multigeometry_data, tran
     np.testing.assert_allclose(data.vd.get_relative_transform(other, "lab"), expected)
     action = np.broadcast_to(transforms["lab"], (2, 3, 4, 4)).copy()
     action[1, :, 0, 3] += 8
-    result = data.vd.apply(action, geometry_dims=("view", "time"))
+    result = data.vd.apply_affine(action, geometry_dims=("view", "time"))
     ordered = action.transpose(1, 0, 2, 3)
     np.testing.assert_allclose(
         result.vd.index.voxel_to_world, ordered @ data.vd.index.voxel_to_world
@@ -136,7 +136,7 @@ def test_transform_composition_with_permuted_dimensions(multigeometry_data, tran
     np.testing.assert_allclose(
         result.vd.transforms["atlas"], transforms["atlas"] @ np.linalg.inv(ordered)
     )
-    rebased = result.vd.apply("lab")
+    rebased = result.vd.set_world_space("lab")
     np.testing.assert_array_equal(rebased.vd.transforms["lab"], np.eye(4))
 
 
@@ -144,7 +144,7 @@ def test_composition_adds_named_geometry_dependency(multigeometry_data):
     """A per-channel action broadcasts over unrelated time/view geometry axes."""
     action = np.broadcast_to(np.eye(4), (2, 4, 4)).copy()
     action[1, 0, 3] = 13
-    result = multigeometry_data.vd.apply(action, geometry_dims=("channel",))
+    result = multigeometry_data.vd.apply_affine(action, geometry_dims=("channel",))
     assert result.vd.geometry_dims == ("time", "view", "channel")
     np.testing.assert_allclose(
         result.vd.index.voxel_to_world[:, :, 1],
@@ -300,7 +300,7 @@ def test_lazy_geometry_does_not_compute_signal_data(make_uncomputable_signal):
             "x": (-1.0, 3.0),
         }
         assert isinstance(selected.vd.reindex_voxels().data, da.Array)
-        assert selected.vd.apply(np.eye(4), inplace=True) is selected
+        assert selected.vd.apply_affine(np.eye(4), inplace=True) is selected
         assert isinstance(selected.data, da.Array)
 
 
@@ -352,7 +352,7 @@ def test_assign_transforms_validates_every_matrix_of_a_stack(
 def test_relative_transform_rejects_mismatched_geometry_labels(multigeometry_data):
     """Relative affines need the same labels on every geometry dim."""
     data = multigeometry_data
-    other = vd.attach_voxel_to_world_index(
+    other = vd.assign_index(
         data.assign_coords(view=[11, 99]),
         data.vd.index.voxel_to_world,
         geometry_dims=data.vd.geometry_dims,

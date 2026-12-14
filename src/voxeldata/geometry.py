@@ -1,2170 +1,941 @@
-"""The voxel-to-world index that derives world coordinates from voxel labels."""
+"""Query, move, and relabel VoxelData grids without resampling."""
 
-# A DataArray keeps 1D voxel coordinates (`k`, `j`, `i`) and a shared affine, or a
-# stack indexed by geometry dimensions, mapping them to world coordinates (`z`, `y`,
-# `x`). The world coordinates are exposed lazily through one joint
-# `VoxelToWorldIndex` backed by Xarray's `CoordinateTransformIndex`, for both
-# axis-aligned and oblique affines; see `VoxelToWorldIndex` for why one shared index,
-# rather than one per axis, is required by `.stack()`. When a world coordinate's
-# affine row depends on a single voxel dimension, `VoxelToWorldIndex.sel` implements
-# ordinary per-axis selection (slices, single labels) against the joint transform.
-
-from __future__ import annotations
-
-from collections.abc import Hashable, Iterable, Mapping, Sequence
-from typing import Any, Self, cast
+import itertools
+import math
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Literal, TypeAlias
 
 import numpy as np
-import numpy.typing as npt
-import pandas as pd
 import xarray as xr
-from xarray import Index, Variable
-from xarray.core.indexing import IndexSelResult
-from xarray.indexes import CoordinateTransform, CoordinateTransformIndex
 
 from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
-from voxeldata._geometry import voxel_affines_match
+from voxeldata._lookup import (
+    get_array_origin,
+    get_voxel_to_world_affine,
+    get_voxel_to_world_units,
+    has_voxel_to_world_index,
+    require_voxel_to_world_index,
+    restore_scalar_voxel_dims,
+)
 from voxeldata.coordinates import get_representative_step
+from voxeldata.index import assign_index
+
+if TYPE_CHECKING:
+    import numpy.typing as npt
 
 
-def _is_scalar_indexer(indexer: Any) -> bool:
-    """Return whether `indexer` reduces its dimension to a scalar (drops it).
+def get_bounding_box(data: xr.DataArray) -> dict[str, tuple[float, float]]:
+    """Return the world-space bounding box of a VoxelData array.
+
+    The box encloses the full extent of every voxel, not just the voxel centers: the
+    voxel-coordinate range of each `k`/`j`/`i` dim is extended by half a voxel at
+    both ends before mapping through the voxel-to-world affine. The voxel size is
+    [`.vd.spacing`][voxeldata.accessors.VoxelDataAccessor.spacing] (so a singleton dim spans
+    one voxel, and irregular voxel coordinates are rejected). The result is exact for
+    any affine without materializing the lazily derived world coordinates: each world
+    coordinate is an affine function of the voxel coordinates, so its extremes over the
+    grid are attained at the corners of the (extended) voxel-coordinate box. For stacked
+    geometry, the box encloses all grids. Select geometry dependencies first for a
+    grid-specific bounding box.
 
     Parameters
     ----------
-    indexer : Any
-        A single dimension's indexer, as passed to `Index.isel`.
+    data : xarray.DataArray
+        VoxelData array, normalized with
+        [canonicalize_voxeldata][voxeldata.validation.canonicalize_voxeldata] (scalar-indexed
+        voxel dims are restored as singletons before computing the bounds).
 
     Returns
     -------
-    bool
-        Whether `indexer` is a bare integer or a 0D array/Variable. `slice`, `list`,
-        `tuple`, and >=1D array/Variable indexers all return `False`, even when they
-        select only one element (those keep the dimension, just with size 1).
-    """
-    if isinstance(indexer, slice | list | tuple):
-        return False
-    if isinstance(indexer, int | np.integer):
-        return True
-    if isinstance(indexer, Variable | np.ndarray):
-        return np.ndim(indexer) == 0
-    return False
-
-
-def _scalar_indexer_value(indexer: Any) -> int:
-    """Return the integer position selected by a scalar indexer.
-
-    Parameters
-    ----------
-    indexer : Any
-        A scalar indexer, as identified by
-        [_is_scalar_indexer][voxeldata.geometry._is_scalar_indexer].
-
-    Returns
-    -------
-    int
-        The selected dense position.
-    """
-    if isinstance(indexer, Variable):
-        return int(indexer.values)
-    return int(indexer)
-
-
-def _reverse_lookup_positions(
-    values: npt.NDArray[np.float64], voxel_axis: npt.NDArray[np.float64]
-) -> npt.NDArray[np.float64]:
-    """Return floating dense positions of `values` within `voxel_axis`.
-
-    Parameters
-    ----------
-    values : numpy.ndarray
-        Values to locate within `voxel_axis`.
-    voxel_axis : numpy.ndarray
-        1D array of voxel-space coordinates, in dense-position order.
-
-    Returns
-    -------
-    numpy.ndarray
-        Dense positions, same shape as `values`. When `voxel_axis` is monotonic
-        (increasing or decreasing), positions are linearly interpolated, so
-        `values` falling between two samples resolve to a fractional position.
-        Otherwise, only exact matches resolve; a value with no exact match in
-        `voxel_axis` resolves to `nan`.
-    """
-    shape = values.shape
-    flat = values.reshape(-1)
-    if voxel_axis.size <= 1 or np.all(np.diff(voxel_axis) > 0):
-        xp, fp = voxel_axis, np.arange(voxel_axis.size, dtype=np.float64)
-    elif np.all(np.diff(voxel_axis) < 0):
-        xp = voxel_axis[::-1]
-        fp = np.arange(voxel_axis.size - 1, -1, -1, dtype=np.float64)
-    else:
-        lookup = {
-            float(value): float(position) for position, value in enumerate(voxel_axis)
-        }
-        return np.array(
-            [lookup.get(float(value), np.nan) for value in flat], dtype=np.float64
-        ).reshape(shape)
-    return np.interp(flat, xp, fp).reshape(shape)
-
-
-class VoxelToWorldIndex(Index):
-    """Xarray index deriving world coordinates from geometry-dependent affines.
-
-    Owns `z`/`y`/`x` jointly; voxel and nonspatial dimensions retain their ordinary
-    Xarray indexes. `geometry_dims` records affine batch-axis names and ordering,
-    independently of the parent array order or acquisition timestamp dependencies.
-    World coordinates have only geometry and active voxel dimensions. Coordinates
-    remain lazy through index reconstruction and ordinary slicing.
-
-    World lookup requires a single geometry: first select a scalar on every
-    geometry dimension, then select world coordinates in a separate `.sel` call.
-    Xarray resolves their ordinary indexes separately from this world index.
-
-    Parameters
-    ----------
-    index : xarray.indexes.CoordinateTransformIndex
-        Index wrapping a `VoxelToWorldTransform`.
-    voxel_to_world : numpy.typing.ArrayLike
-        Homogeneous matrices in the transform's geometry dimension order.
-    units : str, default: "mm"
-        Shared physical unit of the world coordinates.
-    transforms : mapping[str, numpy.typing.ArrayLike], optional
-        Space transforms keyed by target space name: each entry maps world space
-        to the space named by its key. Values are affine for now: shared `(4, 4)`
-        matrices or full geometry-shaped stacks, expressed in `units` like the
-        world coordinates. Stored as `named_transforms`.
-    """
-
-    def __init__(
-        self,
-        index: CoordinateTransformIndex,
-        voxel_to_world: npt.ArrayLike,
-        units: str = "mm",
-        transforms: Mapping[str, npt.ArrayLike] | None = None,
-    ) -> None:
-        self._index = index
-        # Copied so later mutation of the caller's matrix cannot move this array.
-        self.voxel_to_world = np.array(voxel_to_world, dtype=np.float64)
-        self.units = units
-        self.named_transforms = _normalize_named_transforms(
-            transforms, self.voxel_to_world.shape[:-2]
-        )
-
-    def with_named_transforms(self, transforms: Mapping[str, npt.ArrayLike]) -> Self:
-        """Return a copy of this index with replaced space transforms.
-
-        Parameters
-        ----------
-        transforms : mapping[str, numpy.typing.ArrayLike]
-            New space transforms. Each entry maps world space to the space named by
-            its key.
-
-        Returns
-        -------
-        VoxelToWorldIndex
-            Index sharing this index's voxel-to-world transform and units, with the
-            new space transforms.
-        """
-        return type(self)(
-            self._index,
-            self.voxel_to_world,
-            units=self.units,
-            transforms=transforms,
-        )
-
-    @property
-    def voxel_dims(self) -> tuple[str, ...]:
-        """Active voxel dimensions.
-
-        Returns
-        -------
-        tuple[str, ...]
-            Active voxel dimension names.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        return tuple(transform.active_voxel_coords)
-
-    @property
-    def geometry_dims(self) -> tuple[str, ...]:
-        """Return geometry-dependent dimension names in affine-axis order.
-
-        Returns
-        -------
-        tuple[str, ...]
-            Nonspatial dimensions selecting affine matrices; empty for shared geometry.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        return tuple(transform.geometry_coords)
-
-    @property
-    def fixed_voxel_coords(self) -> dict[str, float]:
-        """Voxel-space coordinate value pinned by a prior scalar `isel` selection.
-
-        The dimension was removed as an array dimension (e.g. by `.isel(k=0)`) but
-        its contribution to the world coordinates is still tracked exactly, so it
-        can later be reinstated by
-        [canonicalize_voxeldata][voxeldata.validation.canonicalize_voxeldata].
-
-        Returns
-        -------
-        dict[str, float]
-            Pinned voxel-space coordinate value keyed by dimension name.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        return dict(transform.fixed_voxel_coords)
-
-    @classmethod
-    def from_affine(
-        cls,
-        active_voxel_coords: Mapping[str, npt.ArrayLike],
-        voxel_to_world: npt.ArrayLike,
-        *,
-        units: str = "mm",
-        geometry_coords: Mapping[str, npt.ArrayLike] | None = None,
-        transforms: Mapping[str, npt.ArrayLike] | None = None,
-    ) -> Self:
-        """Create a voxel-to-world index from an affine.
-
-        Parameters
-        ----------
-        active_voxel_coords : mapping[str, array-like]
-            Ordered mapping from voxel dimension name (`k`/`j`/`i`) to its 1D
-            voxel-space coordinates.
-        voxel_to_world : numpy.typing.ArrayLike
-            Homogeneous affine, shared or stacked in `geometry_coords` order.
-            Full affines map `(k, j, i)` columns to `(z, y, x)` rows.
-        units : str, default: "mm"
-            Physical unit shared by every derived world coordinate.
-        geometry_coords : mapping[str, numpy.typing.ArrayLike], optional
-            Ordered 1D coordinate labels for arbitrary affine batch dimensions.
-        transforms : mapping[str, numpy.typing.ArrayLike], optional
-            Space transforms, each mapping world space to the space named by its
-            key.
-
-        Returns
-        -------
-        VoxelToWorldIndex
-            Index wrapping the resolved joint transform, always exposing world
-            coordinates `z`/`y`/`x`.
-        """
-        affine = np.asarray(voxel_to_world, dtype=np.float64)
-        transform = VoxelToWorldTransform(
-            active_voxel_coords,
-            affine,
-            geometry_coords=geometry_coords,
-        )
-        return cls(
-            CoordinateTransformIndex(transform),
-            affine,
-            units=units,
-            transforms=transforms,
-        )
-
-    def create_variables(
-        self, variables: Mapping[Any, Variable] | None = None
-    ) -> dict[Hashable, Variable]:
-        """Create coordinate variables from the wrapped transform index.
-
-        Parameters
-        ----------
-        variables : mapping[Any, xarray.Variable], optional
-            Unused compatibility argument required by Xarray's index API.
-
-        Returns
-        -------
-        dict[Hashable, xarray.Variable]
-            World coordinate variables, keyed by coordinate name. Native voxel and
-            nonspatial coordinates retain their own indexes.
-        """
-        new_variables = dict(self._index.create_variables())
-        # Always regenerated from self.units, never merged with whatever the
-        # variable's own attrs happened to hold before -- this is what keeps units
-        # correct even after an xarray operation (e.g. a broadcasting xr.where) that
-        # rebuilds the variable without properly re-deriving it from this index.
-        for variable in new_variables.values():
-            variable.attrs["units"] = self.units
-        return new_variables
-
-    def rename(
-        self,
-        name_dict: Mapping[Any, Hashable],
-        dims_dict: Mapping[Any, Hashable],
-    ) -> Self:
-        """Rename dimensions and coordinates, keeping the wrapped transform consistent.
-
-        The default `xarray.Index.rename` only renames the base
-        `CoordinateTransform` fields (`dims`, `coord_names`, `dim_size`); it does not
-        touch this module's own transform-specific fields (`active_voxel_coords`,
-        `fixed_voxel_coords`, and the affine's original dimension order), which would
-        otherwise desync from the renamed dimensions.
-
-        Parameters
-        ----------
-        name_dict : mapping[Any, Hashable]
-            Mapping of current coordinate names to desired names.
-        dims_dict : mapping[Any, Hashable]
-            Mapping of current dimension names to desired names.
-
-        Returns
-        -------
-        VoxelToWorldIndex
-            Renamed index.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        if any(dims_dict.get(d, d) != d for d in VOXEL_DIMS) or any(
-            name_dict.get(d, d) != d for d in WORLD_DIMS
-        ):
-            raise ValueError(
-                "Native voxel and world coordinate names are fixed; rename nonspatial dimensions instead."
-            )
-
-        def _rename_dim(dim: str) -> str:
-            return str(dims_dict.get(dim, dim))
-
-        new_transform = VoxelToWorldTransform(
-            {
-                _rename_dim(dim): values
-                for dim, values in transform.active_voxel_coords.items()
-            },
-            transform.voxel_to_world,
-            fixed_voxel_coords={
-                _rename_dim(dim): value
-                for dim, value in transform.fixed_voxel_coords.items()
-            },
-            geometry_coords={
-                _rename_dim(dim): values
-                for dim, values in transform.geometry_coords.items()
-            },
-        )
-        return type(self)(
-            CoordinateTransformIndex(new_transform),
-            self.voxel_to_world,
-            units=self.units,
-            transforms=self.named_transforms,
-        )
-
-    def isel(
-        self, indexers: Mapping[Any, int | slice | np.ndarray | Variable]
-    ) -> Self | None:
-        """Preserve voxel-to-world geometry through indexing.
-
-        A scalar indexer on a voxel dimension fixes that dimension (see
-        `fixed_voxel_coords`) rather than dropping the geometry outright.
-
-        Parameters
-        ----------
-        indexers : mapping[Any, int or slice or numpy.ndarray or xarray.Variable]
-            Indexers keyed by dimension name.
-
-        Returns
-        -------
-        VoxelToWorldIndex or None
-            The indexed index, or `None` when the indexer is unsupported (a
-            multi-dimensional fancy index) or every active dimension would be fixed.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        new_transform = transform.isel(indexers)
-        if new_transform is None:
-            return None
-        new_transforms = self._isel_named_transforms(indexers)
-        if new_transforms is None:
-            return None
-        return type(self)(
-            CoordinateTransformIndex(new_transform),
-            new_transform.voxel_to_world,
-            units=self.units,
-            transforms=new_transforms,
-        )
-
-    def _isel_named_transforms(
-        self, indexers: Mapping[Any, int | slice | np.ndarray | Variable]
-    ) -> dict[str, npt.NDArray[np.float64]] | None:
-        """Index space transforms alongside the geometry.
-
-        Parameters
-        ----------
-        indexers : mapping[Any, int or slice or numpy.ndarray or xarray.Variable]
-            Indexers keyed by dimension name.
-
-        Returns
-        -------
-        dict[str, numpy.ndarray] or None
-            Indexed space transforms, or `None` when an indexer is unsupported.
-            Shared `(4, 4)` transforms are unchanged; geometry-dependent stacks are
-            sliced or reduced exactly like `voxel_to_world`.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        result = {}
-        for name, affine in self.named_transforms.items():
-            if affine.ndim == 2:
-                result[name] = affine
-            else:
-                result[name], _ = _index_geometry(
-                    affine, transform.geometry_coords, indexers
-                )
-        return result
-
-    def sel(
-        self, labels: dict[Any, Any], method=None, tolerance=None
-    ) -> IndexSelResult:
-        """Select by world coordinates.
-
-        Each *requested* world coordinate is resolved independently per axis
-        (supporting slices and single-axis queries, like an ordinary dimension
-        coordinate) whenever its own affine row depends on exactly one voxel
-        dimension -- true for every row on ordinary axis-aligned geometry, but also
-        true for just one row of an otherwise-oblique affine (e.g. a probe swept
-        along a physically world-aligned axis while the other two stay genuinely
-        oblique). If any requested row depends on more than one voxel dimension,
-        the whole query instead delegates to `CoordinateTransformIndex.sel`, which
-        only supports point-wise `nearest` queries providing all axes at once.
-        Affine terms that are zero up to single-precision noise are ignored when
-        deciding which rows are axis-aligned. Labels sharing a dimension select one
-        voxel per label, as with an ordinary Xarray index.
-
-        Geometry dimensions have separate ordinary indexes. Select a scalar on
-        every geometry dependency before selecting world coordinates in a separate
-        call, for example `.isel(view=0).sel(z=..., y=..., x=...)`.
-
-        Parameters
-        ----------
-        labels : dict[Any, Any]
-            World coordinate labels to select, keyed by world coordinate name.
-        method : str, optional
-            Selection method. Unused when every requested axis resolves
-            independently (per-axis selection always supports both exact and
-            nearest lookup); forwarded to `CoordinateTransformIndex.sel` otherwise,
-            defaulting to `"nearest"`.
-        tolerance : float, optional
-            Maximum absolute distance, in world units, between a requested label and
-            the matched voxel's world coordinate, for exact and nearest lookup alike.
-            If not provided, exact lookup uses `1e-8` to absorb float roundoff and
-            nearest lookup accepts any label within the axis range. Point-wise
-            lookup on oblique geometry follows the same rule per world axis: points
-            outside the grid never match.
-
-        Returns
-        -------
-        xarray.core.indexing.IndexSelResult
-            Resolved voxel-dimension indexers.
-
-        Raises
-        ------
-        ValueError
-            If `data` still carries geometry-dependent (stacked) geometry and `labels`
-            selects world coordinates; select all geometry dependencies first. Also
-            if a range (slice) is requested on a world coordinate that depends on
-            several voxel dimensions.
-        KeyError
-            If a world coordinate label or point is farther than `tolerance` from
-            every voxel (for nearest lookup, only when a tolerance is given), or
-            falls outside the grid by more than `tolerance`.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-
-        coord_labels: dict[Hashable, Any] = {
-            name: labels[name] for name in WORLD_DIMS if name in labels
-        }
-        if transform.geometry_coords:
-            if coord_labels:
-                dependencies = " and ".join(f"`{d}`" for d in transform.geometry_coords)
-                raise ValueError(
-                    f"Selecting world coordinates requires reducing {dependencies} to a scalar "
-                    "first. Select geometry dimensions in a separate .isel()/.sel() call "
-                    "before selecting world coordinates; a single combined call is not supported."
-                )
-            return IndexSelResult({})
-        if not coord_labels:
-            return IndexSelResult({})
-
-        # A requested world coordinate is axis-aligned when its affine row has exactly
-        # one nonzero column. Then it depends on one voxel dimension only. The test is
-        # per row, not per affine: an oblique affine can still have one axis-aligned
-        # row.
-        linear = np.asarray(transform.voxel_to_world, dtype=np.float64)[:-1, :-1]
-        negligible = _get_negligible_linear_terms(linear)
-        single_axis: dict[Hashable, tuple[int, int]] = {}
-        for name in coord_labels:
-            row = WORLD_DIMS.index(name)
-            nonzero_columns = np.nonzero(~negligible[row])[0]
-            if nonzero_columns.size == 1:
-                single_axis[name] = (row, int(nonzero_columns[0]))
-
-        # If any requested coordinate is not axis-aligned, the whole query goes to
-        # `CoordinateTransformIndex.sel`, which supports only nearest lookup with
-        # all axes given at once.
-        if len(single_axis) != len(coord_labels):
-            ranges = [
-                str(name)
-                for name, label in coord_labels.items()
-                if isinstance(label, slice)
-            ]
-            if ranges:
-                # The delegated lookup fails on slices with an arithmetic TypeError
-                # that says nothing about the geometry.
-                raise ValueError(
-                    f"Cannot select a range of world coordinate(s) {ranges} on "
-                    "oblique geometry: they depend on several voxel dimensions, so a "
-                    "range does not select a rectangular block of voxels. Select the "
-                    "voxel nearest to a full (z, y, x) point with method='nearest', "
-                    "or select voxels by index with .isel()."
-                )
-            # Xarray's transform index only accepts Variable/DataArray labels;
-            # scalars become 0D variables so a point query returns one sample.
-            point_labels = {
-                name: label
-                if isinstance(label, Variable | xr.DataArray)
-                else Variable((), label)
-                if np.ndim(label) == 0
-                else label
-                for name, label in coord_labels.items()
-            }
-            # Unmatched positions are NaN; the delegated lookup rounds them before
-            # they are rejected below, which would otherwise warn on the cast.
-            with np.errstate(invalid="ignore"):
-                result = self._index.sel(
-                    point_labels, method=method or "nearest", tolerance=tolerance
-                )
-            self._require_point_matches(point_labels, tolerance)
-            return result
-
-        # Each axis-aligned coordinate resolves on its own voxel dimension. This
-        # path supports slices, exact lookup, and nearest lookup.
-        dim_indexers: dict[Hashable, Any] = {}
-        # An explicit tolerance also bounds nearest matches, as for ordinary
-        # Xarray indexes; without one, nearest lookup accepts any in-range label.
-        bound_matches = method != "nearest" or tolerance is not None
-        if tolerance is None:
-            tolerance = 1e-8
-        for name, (row, column) in single_axis.items():
-            dim = VOXEL_DIMS[column]
-            scale = linear[row, column]
-            offset = transform.voxel_to_world[row, -1]
-            label = coord_labels[name]
-            # The world coordinates users read include the negligible off-axis terms
-            # that this per-axis lookup ignores, so labels taken from the array may
-            # differ from the per-axis values by up to their largest contribution.
-            axis_tolerance = tolerance + sum(
-                abs(linear[row, other])
-                * _get_voxel_extent(transform, VOXEL_DIMS[other])
-                for other in range(linear.shape[1])
-                if other != column
-            )
-            if dim in transform.fixed_voxel_coords:
-                # A scalar `isel` reduced this dim, so the array lies in a single world
-                # plane. Validate the label against that plane instead of silently
-                # dropping it; there is no dimension left to emit an indexer (or an
-                # empty result) for, so a miss must raise.
-                plane = scale * transform.fixed_voxel_coords[dim] + offset
-                if isinstance(label, slice):
-                    hit = pd.Index([plane]).slice_indexer(
-                        label.start, label.stop, label.step
-                    )
-                    matched = len(range(*hit.indices(1))) == 1
-                else:
-                    matched = not bound_matches or bool(
-                        np.all(
-                            np.abs(np.asarray(label, dtype=np.float64) - plane)
-                            <= axis_tolerance
-                        )
-                    )
-                if not matched:
-                    raise KeyError(
-                        f"World coordinate {name}={label!r} does not match the "
-                        f"fixed plane {name}={plane!r} (dimension {dim!r} was "
-                        "reduced to a scalar)."
-                    )
-                continue
-            voxel_axis = transform.active_voxel_coords[dim]
-            if isinstance(label, slice):
-                values = scale * voxel_axis + offset
-                dim_indexers[dim] = pd.Index(values).slice_indexer(
-                    label.start, label.stop, label.step
-                )
-
-            else:
-                label_array = np.asarray(label, dtype=np.float64)
-                voxel_label = (label_array - offset) / scale
-                position = _reverse_lookup_positions(voxel_label, voxel_axis)
-                # `np.interp` clamps out-of-domain queries to the boundary sample
-                # instead of raising, so the domain check runs on the label itself
-                # rather than on the already-clamped `position`. Both checks compare
-                # world coordinates, so `tolerance` means the same distance on every
-                # axis regardless of voxel spacing.
-                world_axis = scale * voxel_axis + offset
-                valid = (
-                    ~np.isnan(position)
-                    & (label_array >= np.min(world_axis) - axis_tolerance)
-                    & (label_array <= np.max(world_axis) + axis_tolerance)
-                )
-                if bound_matches:
-                    snapped = np.rint(np.nan_to_num(position)).astype(int)
-                    valid &= np.abs(label_array - world_axis[snapped]) <= axis_tolerance
-                if not np.all(valid):
-                    raise KeyError(
-                        f"World coordinate {name}={label!r} not found along "
-                        f"dimension {dim!r}."
-                    )
-                indexer = np.rint(position).astype(int)
-                # Labels with their own dimensions request one voxel per label, as
-                # for an ordinary Xarray index. A plain array indexer would select
-                # the outer product of the per-axis matches instead.
-                if isinstance(label, Variable | xr.DataArray):
-                    indexer = Variable(label.dims, indexer)
-                dim_indexers[dim] = indexer
-        return IndexSelResult(dim_indexers)
-
-    def _require_point_matches(
-        self, point_labels: Mapping[Hashable, Any], tolerance: float | None
-    ) -> None:
-        """Reject world points that the oblique lookup cannot honestly match.
-
-        `CoordinateTransformIndex.sel` clamps points outside the grid to its
-        nearest edge sample and ignores `tolerance`. This applies the same rules
-        as the axis-aligned path.
-
-        Parameters
-        ----------
-        point_labels : mapping[Hashable, Any]
-            Requested `z`/`y`/`x` labels, as arrays or Xarray objects of one shape.
-        tolerance : float, optional
-            Maximum absolute distance, in world units and per world axis, between a
-            requested point and its matched voxel. If not provided, any point
-            inside the grid matches.
-
-        Raises
-        ------
-        KeyError
-            If a point lies outside the grid, has no matching voxel label, or is
-            farther than `tolerance` from its matched voxel.
-        """
-        transform = self._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        affine = np.asarray(transform.voxel_to_world, dtype=np.float64)
-        world = np.stack(
-            [
-                np.asarray(getattr(point_labels[name], "values", point_labels[name]))
-                for name in WORLD_DIMS
-            ]
-        ).astype(np.float64)
-        points = world.reshape(len(WORLD_DIMS), -1)
-        voxels = (
-            np.linalg.inv(affine) @ np.vstack([points, np.ones(points.shape[1])])
-        )[:-1]
-
-        # The grid edge nearest to each point: active dimensions are clamped to
-        # their label range, and a scalar-selected dimension keeps the point's own
-        # value so that distance from the selected plane is only bounded by an
-        # explicit tolerance, as on the axis-aligned path.
-        edge = voxels.copy()
-        matched = voxels.copy()
-        found = np.ones(points.shape[1], dtype=bool)
-        for row, dim in enumerate(VOXEL_DIMS):
-            if dim in transform.fixed_voxel_coords:
-                matched[row] = transform.fixed_voxel_coords[dim]
-                continue
-            voxel_axis = np.asarray(transform.active_voxel_coords[dim], np.float64)
-            edge[row] = np.clip(voxels[row], np.min(voxel_axis), np.max(voxel_axis))
-            position = _reverse_lookup_positions(voxels[row], voxel_axis)
-            found &= ~np.isnan(position)
-            matched[row] = voxel_axis[np.rint(np.nan_to_num(position)).astype(int)]
-
-        linear, offset = affine[:-1, :-1], affine[:-1, -1:]
-        # Without a tolerance, only float roundoff separates a point from the grid.
-        grid_tolerance = 1e-8 if tolerance is None else tolerance
-        valid = found & np.all(
-            np.abs(points - (linear @ edge + offset)) <= grid_tolerance, axis=0
-        )
-        if tolerance is not None:
-            valid &= np.all(
-                np.abs(points - (linear @ matched + offset)) <= tolerance, axis=0
-            )
-        if not np.all(valid):
-            point = dict(zip(WORLD_DIMS, points[:, ~valid][:, 0].tolist(), strict=True))
-            raise KeyError(
-                f"World point {point!r} not found: it lies outside the grid or "
-                "farther than the tolerance from the nearest voxel."
-            )
-
-    def join(self, other: Index, how: str = "inner") -> Self:
-        """Reject implicit alignment of different world grids with a useful error.
-
-        Parameters
-        ----------
-        other : xarray.Index
-            The other index Xarray is trying to align with this one.
-        how : str, default: "inner"
-            Join method requested by Xarray.
-
-        Returns
-        -------
-        VoxelToWorldIndex
-            This index, when `other` already represents the same world grid.
-
-        Raises
-        ------
-        ValueError
-            If `other` represents a different world grid.
-        """
-        if self.equals(other):
-            return self
-        raise ValueError(
-            f"Cannot automatically align VoxelData arrays using join={how!r}: "
-            f"{self._describe_mismatch(other)}"
-        )
-
-    def reindex_like(self, other: Index) -> dict[Hashable, Any]:
-        """Reject implicit reindexing of different world grids with a useful error.
-
-        Parameters
-        ----------
-        other : xarray.Index
-            The other index Xarray is trying to reindex against.
-
-        Returns
-        -------
-        dict[Hashable, Any]
-            Empty positional indexers when `other` already represents the same world
-            grid.
-
-        Raises
-        ------
-        ValueError
-            If `other` represents a different world grid.
-        """
-        if self.equals(other):
-            return {}
-        raise ValueError(
-            "Cannot automatically reindex VoxelData arrays: "
-            f"{self._describe_mismatch(other)}"
-        )
-
-    def _describe_mismatch(self, other: Index) -> str:
-        """Explain why `other` represents a different world grid, and how to fix it.
-
-        Parameters
-        ----------
-        other : xarray.Index
-            The index that failed to align with this one.
-
-        Returns
-        -------
-        str
-            The cause of the mismatch and the operation that resolves it.
-        """
-        if not isinstance(other, VoxelToWorldIndex):
-            return f"the other array has a {type(other).__name__} instead."
-        if self.units != other.units:
-            return (
-                f"their world units differ ({self.units!r} and {other.units!r}). "
-                "Convert one with .vd.convert_world_units() first."
-            )
-        transform = self._index.transform
-        other_transform = other._index.transform
-        assert isinstance(transform, VoxelToWorldTransform)
-        assert isinstance(other_transform, VoxelToWorldTransform)
-        if self.geometry_dims == other.geometry_dims and all(
-            np.array_equal(
-                transform.geometry_coords[d], other_transform.geometry_coords[d]
-            )
-            for d in self.geometry_dims
-        ):
-            if np.allclose(transform.voxel_to_world, other_transform.voxel_to_world):
-                return (
-                    "they share a world grid but cover different voxels. Select "
-                    "the same voxel labels in both first, for example with "
-                    "a.sel(k=b.k, j=b.j, i=b.i)."
-                )
-            # Error path only, so comparing every world coordinate is affordable.
-            if transform.dim_size == other_transform.dim_size and all(
-                np.allclose(world, other_world)
-                for world, other_world in zip(
-                    transform.generate_coords().values(),
-                    other_transform.generate_coords().values(),
-                    strict=True,
-                )
-            ):
-                return (
-                    "they occupy the same world grid with different voxel labels. "
-                    "Relabel one with .vd.reindex_voxels_like() first."
-                )
-        return "they lie on different world grids. Resample one onto the other first."
-
-    def equals(
-        self, other: Index, *, exclude: frozenset[Hashable] | None = None
-    ) -> bool:
-        """Check equality with another voxel-to-world index.
-
-        Parameters
-        ----------
-        other : xarray.Index
-            Index to compare against.
-        exclude : frozenset[Hashable], optional
-            Dimensions to ignore, as used by Xarray's alignment machinery when
-            checking whether indexes can be concatenated along one of them (e.g.
-            `xr.concat(..., dim="view")` first aligns every other dimension while
-            excluding `"view"` from the comparison). Excluded geometry labels and
-            affine values are not compared; remaining geometry labels, units, voxel
-            coordinates, and fixed voxel dimensions must still match.
-
-        Returns
-        -------
-        bool
-            Whether the two indexes have equal units, affines, and wrapped transforms
-            (or, with geometry dimensions excluded, matching remaining geometry).
-            Space transforms are not compared.
-        """
-        if not isinstance(other, VoxelToWorldIndex):
-            return False
-        self_transform = self._index.transform
-        other_transform = other._index.transform
-        assert isinstance(self_transform, VoxelToWorldTransform)
-        assert isinstance(other_transform, VoxelToWorldTransform)
-        excluded = set(exclude or ()) & set(self.geometry_dims)
-        if excluded:
-            if (
-                self.geometry_dims != other.geometry_dims
-                or self.voxel_dims != other.voxel_dims
-            ):
-                return False
-            return (
-                self.units == other.units
-                and self_transform.fixed_voxel_coords
-                == other_transform.fixed_voxel_coords
-                and all(
-                    np.array_equal(
-                        self_transform.active_voxel_coords[d],
-                        other_transform.active_voxel_coords[d],
-                    )
-                    for d in self.voxel_dims
-                )
-                and all(
-                    np.array_equal(
-                        self_transform.geometry_coords[d],
-                        other_transform.geometry_coords[d],
-                    )
-                    for d in self.geometry_dims
-                    if d not in excluded
-                )
-            )
-        return (
-            self.units == other.units
-            and self.voxel_to_world.shape == other.voxel_to_world.shape
-            and voxel_affines_match(self.voxel_to_world, other.voxel_to_world)
-            and bool(
-                cast(Index, self._index).equals(
-                    cast(Index, other._index), exclude=exclude
-                )
-            )
-        )
-
-    @classmethod
-    def concat(
-        cls,
-        indexes: Sequence[Index],
-        dim: Hashable,
-        positions: Iterable[Iterable[int]] | None = None,
-    ) -> Self:
-        """Concatenate indexes along an existing geometry-dependent dimension.
-
-        Parameters
-        ----------
-        indexes : sequence[xarray.Index]
-            Indexes to concatenate, in `xarray.concat`'s array order. Each must
-            depend on the concatenation dimension. Other geometry labels, units,
-            voxel coordinates, and fixed voxel dimensions must match.
-        dim : Hashable
-            Existing geometry dimension being concatenated. Spatial concatenation
-            is not supported. Other geometry coordinates and voxel labels must match.
-        positions : iterable[iterable[int]], optional
-            Explicit positions are not supported; omit to follow input order.
-
-        Returns
-        -------
-        VoxelToWorldIndex
-            Index with concatenated geometry labels, affine stacks, and space
-            transforms.
-
-        Raises
-        ------
-        ValueError
-            If any index does not depend on `dim`, other geometry differs,
-            or explicit concat positions are supplied.
-        """
-        if positions is not None:
-            raise ValueError(
-                "Explicit concat positions are not supported for geometry indexes."
-            )
-        first_index = indexes[0]
-        assert isinstance(first_index, VoxelToWorldIndex)
-        first = first_index._index.transform
-        assert isinstance(first, VoxelToWorldTransform)
-        transforms: list[VoxelToWorldTransform] = []
-        if dim not in first.geometry_coords:
-            raise ValueError(
-                f"Cannot concatenate along {dim!r}; every input must already depend on that geometry dimension."
-            )
-        for index in indexes:
-            if (
-                not isinstance(index, VoxelToWorldIndex)
-                or dim not in index.geometry_dims
-            ):
-                raise ValueError(
-                    "Every input must already be geometry-dependent along the concatenation dimension."
-                )
-            if index.units != first_index.units or not first_index.equals(
-                index, exclude=frozenset({dim})
-            ):
-                raise ValueError(
-                    "Cannot concatenate indexes with different spatial geometry or geometry dimensions."
-                )
-            transform = index._index.transform
-            assert isinstance(transform, VoxelToWorldTransform)
-            transforms.append(transform)
-        assert isinstance(dim, str)
-        axis = first_index.geometry_dims.index(dim)
-        coords = dict(first.geometry_coords)
-        coords[dim] = np.concatenate([t.geometry_coords[dim] for t in transforms])
-        affine = np.concatenate([t.voxel_to_world for t in transforms], axis=axis)
-        transform = VoxelToWorldTransform(
-            first.active_voxel_coords,
-            affine,
-            fixed_voxel_coords=first.fixed_voxel_coords,
-            geometry_coords=coords,
-        )
-        return cls(
-            CoordinateTransformIndex(transform),
-            affine,
-            units=first_index.units,
-            transforms=_concat_named_transforms(
-                [cast(VoxelToWorldIndex, i) for i in indexes], axis=axis
-            ),
-        )
-
-
-def _normalize_named_transforms(
-    transforms: Mapping[str, npt.ArrayLike] | None,
-    geometry_shape: tuple[int, ...],
-) -> dict[str, npt.NDArray[np.float64]]:
-    """Validate and normalize space transforms.
-
-    Parameters
-    ----------
-    transforms : mapping[str, numpy.typing.ArrayLike], optional
-        Space transforms, each mapping world space to the space named by its key.
-    geometry_shape : tuple[int, ...]
-        Expected ordered affine batch shape; empty for shared geometry.
-
-    Returns
-    -------
-    dict[str, numpy.ndarray]
-        Validated shared or complete geometry-shaped float64 affine arrays.
+    dict[str, tuple[float, float]]
+        World coordinate names `z`, `y`, `x` mapped to `(min, max)` bounds in
+        `.vd.world_units`. The bounds enclose all geometries.
 
     Raises
     ------
     TypeError
-        If a transform is not a numeric array: only affine transforms are supported
-        for now.
+        If `data` is not an `xarray.DataArray`.
     ValueError
-        If an affine has an incompatible shape, non-finite value, or invalid
-        homogeneous final row.
+        If `data` is not a valid VoxelData array, or if a voxel dim has irregular
+        coordinates (no defined voxel extent).
+
+    Examples
+    --------
+    >>> bbox = get_bounding_box(volume)
+    >>> bbox["z"][0]
     """
-    if transforms is None:
-        return {}
-    result: dict[str, npt.NDArray[np.float64]] = {}
-    for name, transform in transforms.items():
-        affine = np.asarray(transform)
-        if affine.dtype.kind not in "biuf":
-            raise TypeError(
-                f"Transform {name!r} must be an affine matrix; only affine transforms "
-                f"are supported for now. Got {type(transform).__name__}."
-            )
-        # Copied so later mutation of the caller's matrix cannot change the transform.
-        array = np.array(affine, dtype=np.float64)
-        if array.shape not in ((4, 4), (*geometry_shape, 4, 4)):
+    from voxeldata.validation import canonicalize_voxeldata
+
+    data = canonicalize_voxeldata(data)
+    voxel_dims = tuple(dim for dim in VOXEL_DIMS if dim in data.dims)
+    affine = get_voxel_to_world_affine(data)
+
+    # Half a voxel per dim in voxel-coordinate units: the world spacing (world length per
+    # voxel, `None` for irregular coordinates) divided by the affine column norm
+    # (world length per voxel-coordinate unit).
+    half_steps = {}
+    for dim in voxel_dims:
+        step, approximate = get_representative_step(data.coords[dim].values)
+        if approximate:
             raise ValueError(
-                f"Transform {name!r} must have shape (4, 4) or {(*geometry_shape, 4, 4)}, got {array.shape}."
+                f"Voxel dim {dim!r} has irregular coordinates; its bounding box is undefined."
             )
-        if not np.all(np.isfinite(array)):
-            raise ValueError(f"Transform {name!r} contains non-finite values.")
-        if not np.allclose(array[..., -1, :], np.array([0.0, 0.0, 0.0, 1.0])):
-            raise ValueError(
-                f"Transform {name!r} must have a homogeneous last row [0, 0, 0, 1]."
+        half_steps[dim] = 0.5 * (abs(step) if step is not None else 1.0)
+
+    # The 8 corners of the voxel-coordinate box extended by half a voxel per dim, as
+    # homogeneous column vectors.
+    corners = np.array(
+        list(
+            itertools.product(
+                *(
+                    (
+                        data.coords[dim].values.min() - half_steps[dim],
+                        data.coords[dim].values.max() + half_steps[dim],
+                    )
+                    for dim in voxel_dims
+                )
             )
-        result[name] = array
-    return result
+        ),
+        dtype=np.float64,
+    )
+    corners_h = np.hstack([corners, np.ones((len(corners), 1))]).T
+
+    # (*geometry_shape, 4, 4) @ (4, 8) broadcasts to one corner set per geometry.
+    world_corners = (affine @ corners_h)[..., :-1, :]
+    # Reduce every geometry axis and the corner axis, retaining world components.
+    axes = (*range(world_corners.ndim - 2), -1)
+    bounds = np.stack([world_corners.min(axis=axes), world_corners.max(axis=axes)])
+
+    return {
+        dim: (float(bounds[0, axis]), float(bounds[1, axis]))
+        for axis, dim in enumerate(WORLD_DIMS)
+    }
 
 
-def _concat_named_transforms(
-    indexes: Sequence[VoxelToWorldIndex],
-    *,
-    axis: int = 0,
-) -> dict[str, npt.NDArray[np.float64]]:
-    """Merge space transforms across geometry-concatenated indexes.
+TransformCenter: TypeAlias = (
+    Literal["origin", "geometry"] | Sequence[float] | Mapping[str, float] | np.ndarray
+)
+"""Transform pivot: a named point or an explicit world `(z, y, x)` point."""
+
+
+def get_geometry_center(data: xr.DataArray) -> dict[str, float]:
+    """Return the midpoint of the world-space box enclosing all grids.
 
     Parameters
     ----------
-    indexes : sequence[VoxelToWorldIndex]
-        Indexes being concatenated along a geometry dimension, in order.
-    axis : int, default: 0
-        Affine batch axis corresponding to the concatenation dimension.
+    data : xarray.DataArray
+        VoxelData array, including cropped or scalar-selected voxel dimensions.
 
     Returns
     -------
-    dict[str, numpy.ndarray]
-        Union of space transforms. Shared transforms must match across every index
-        and are kept once; geometry-dependent stacks concatenate along `axis`.
+    dict[str, float]
+        Shared center keyed by `z`, `y`, `x`, in `.vd.world_units`. Select
+        geometry dependencies first for a grid-specific center.
 
     Raises
     ------
     ValueError
-        If the indexes carry different target space names, or mix shared and
-        geometry-dependent transforms for the same name.
+        If the array is invalid or voxel coordinates are irregular.
     """
-    if not indexes:
-        return {}
-    names = set(indexes[0].named_transforms)
-    for index in indexes[1:]:
-        if set(index.named_transforms) != names:
-            raise ValueError(
-                "Cannot concatenate VoxelToWorldIndex objects with different space "
-                f"transforms: {sorted(names)} vs {sorted(index.named_transforms)}."
-            )
-    result: dict[str, npt.NDArray[np.float64]] = {}
-    for name in names:
-        affines = [index.named_transforms[name] for index in indexes]
-        if all(affine.ndim == 2 for affine in affines):
-            first_affine = affines[0]
-            if not all(np.allclose(affine, first_affine) for affine in affines[1:]):
-                raise ValueError(
-                    f"Shared transform {name!r} differs across concatenated indexes."
-                )
-            result[name] = first_affine
-        elif all(affine.ndim > 2 for affine in affines):
-            result[name] = np.concatenate(affines, axis=axis)
-        else:
-            raise ValueError(
-                f"Transform {name!r} mixes shared and geometry-dependent stacks across "
-                "concatenated indexes."
-            )
-    return result
+    return {
+        dim: (lower + upper) / 2
+        for dim, (lower, upper) in get_bounding_box(data).items()
+    }
 
 
-def _validate_voxel_to_world_affine(
-    affine: npt.NDArray[np.float64],
-    ndim: int,
-    *,
-    geometry_shape: tuple[int, ...],
-) -> None:
-    """Validate a voxel-to-world affine's shape, finiteness, and homogeneous row.
+def get_relative_transform(
+    da: xr.DataArray,
+    other: xr.DataArray,
+    via: str,
+) -> "npt.NDArray[np.float64]":
+    """Return the transform mapping `da`'s world space into `other`'s.
+
+    Computes `inv(other.vd.transforms[via]) @ da.vd.transforms[via]`, giving the
+    transform that takes coordinates expressed in `da`'s world space and expresses
+    them in `other`'s world space. Both arrays must carry a transform to the space
+    named `via`.
 
     Parameters
     ----------
-    affine : (ndim+1, ndim+1) numpy.ndarray or (*geometry_shape, ndim+1, ndim+1) numpy.ndarray
-        Homogeneous affine, or a stack of one such affine per geometry.
-    ndim : int
-        Number of spatial dimensions the affine covers.
-    geometry_shape : tuple[int, ...]
-        Expected ordered affine batch shape.
+    da : xarray.DataArray
+        The source scan (origin world space).
+    other : xarray.DataArray
+        The scan whose world space is the target.
+    via : str
+        Target space name of a transform stored on both arrays (e.g. `"lab"`).
+
+    Returns
+    -------
+    (4, 4) numpy.ndarray
+        Homogeneous affine matrix mapping `da`'s world coordinates to `other`'s
+        world coordinates. Only affine transforms are supported for now; once
+        nonlinear transforms exist, this will return a transform object instead.
 
     Raises
     ------
     ValueError
-        If the affine shape does not match, or any matrix is nonfinite or has an
-        invalid homogeneous final row.
+        If either array lacks voxel-to-world geometry, or their world units differ.
+    KeyError
+        If either array has no transform to `via` space.
     """
-    expected_shape = (*geometry_shape, ndim + 1, ndim + 1)
-    if affine.shape != expected_shape:
+    self_index = require_voxel_to_world_index(da)
+    other_index = require_voxel_to_world_index(other)
+    if via not in self_index.named_transforms:
+        raise KeyError(f"'{via}' not found in da's space transforms.")
+    if via not in other_index.named_transforms:
+        raise KeyError(f"'{via}' not found in other's space transforms.")
+    if self_index.units != other_index.units:
+        # Transforms are expressed in their own array's world units, so composing
+        # them across units would silently rescale the result.
         raise ValueError(
-            f"voxel_to_world stack length or matrix shape must match geometry dimensions: "
-            f"must have shape {expected_shape}, got {affine.shape}."
+            f"World units differ ({self_index.units!r} and {other_index.units!r}). "
+            "Convert one array with .vd.convert_world_units() first."
         )
-    homogeneous_row = np.zeros(ndim + 1)
-    homogeneous_row[-1] = 1.0
-    if not np.all(np.isfinite(affine)) or not np.allclose(
-        affine[..., -1, :], homogeneous_row
-    ):
-        raise ValueError(
-            "Each affine must be finite with a valid homogeneous final row."
-        )
+    self_affine = np.asarray(self_index.named_transforms[via], dtype=np.float64)
+    other_affine = np.asarray(other_index.named_transforms[via], dtype=np.float64)
+    self_dims = self_index.geometry_dims if self_affine.ndim > 2 else ()
+    other_dims = other_index.geometry_dims if other_affine.ndim > 2 else ()
+    _check_geometry_labels(da, other, set(self_dims) & set(other_dims))
+    dims = tuple(dict.fromkeys((*self_dims, *other_dims)))
+    return np.linalg.inv(_align_affine(other_affine, other_dims, dims)) @ _align_affine(
+        self_affine, self_dims, dims
+    )
 
 
-class VoxelToWorldTransform(CoordinateTransform):
-    """Coordinate transform from voxel-space coordinates to world space.
-
-    The transform combines:
-
-    1. a dense array-position -> voxel-space lookup using the 1D coordinate arrays
-       attached to each dimension, and
-    2. a homogeneous affine that maps voxel-space coordinates to world-space
-       coordinates.
-
-    This lets a dense array with dimensions `(k, j, i)` carry irregular voxel-space
-    coordinates such as `i = [0, 2, 3]`, while still exposing exact world coordinates
-    through Xarray's `CoordinateTransformIndex`.
-
-    Voxel dimensions are always exactly `(k, j, i)`, and world coordinates are always
-    exactly `(z, y, x)` in that fixed row order. A voxel dimension can become "fixed" (see
-    `fixed_voxel_coords`) when a scalar `isel` selection removes it as an array
-    dimension, but it is never dropped from the affine: the affine itself is never
-    reduced so a fixed dimension's contribution to the world coordinates stays exact,
-    and a fixed dimension can later be reinstated (e.g. by
-    [canonicalize_voxeldata][voxeldata.validation.canonicalize_voxeldata]) without any
-    loss of precision.
-
-    Parameters
-    ----------
-    active_voxel_coords : mapping[str, array-like]
-        Ordered mapping from active dimension name `(k, j, i)` to its 1D voxel-space
-        coordinates.
-    voxel_to_world : (4, 4) or (*geometry_shape, 4, 4) numpy.ndarray
-        Homogeneous affine mapping voxel-space to world-space. The input column order
-        must be `(k, j, i)`. The output row order must be `(z, y, x)`. Leading
-        axes match `geometry_coords` in order and size.
-    fixed_voxel_coords : mapping[str, float], optional
-        Voxel-space coordinate value pinned for each dimension that was removed as an
-        array dimension by a scalar `isel` selection.
-    geometry_coords : mapping[str, numpy.typing.ArrayLike], optional
-        Ordered 1D coordinate labels for every nonspatial affine batch dimension.
-        Omit for a single shared affine. Spatial coordinate conventions do not change.
-
-    Raises
-    ------
-    ValueError
-        If any voxel coordinate is not 1D, if `active_voxel_coords` and
-        `fixed_voxel_coords` together do not exactly cover `voxeldata._dims.VOXEL_DIMS`,
-        if the affine shape does not match `geometry_coords`, or if any affine is
-        nonfinite or has an invalid homogeneous final row.
-    """
-
-    active_voxel_coords: dict[str, npt.NDArray[np.float64]]
-    voxel_to_world: npt.NDArray[np.float64]
-    fixed_voxel_coords: dict[str, float]
-    geometry_coords: dict[str, np.ndarray]
-
-    def __init__(
-        self,
-        active_voxel_coords: Mapping[str, npt.ArrayLike],
-        voxel_to_world: npt.ArrayLike,
-        *,
-        fixed_voxel_coords: Mapping[str, float] | None = None,
-        geometry_coords: Mapping[str, npt.ArrayLike] | None = None,
-    ) -> None:
-        active_voxel_coords_np = {
-            str(dim): np.asarray(values, dtype=np.float64)
-            for dim, values in active_voxel_coords.items()
-        }
-        fixed = {
-            str(dim): float(value) for dim, value in (fixed_voxel_coords or {}).items()
-        }
-        ndim = len(VOXEL_DIMS)
-
-        if not active_voxel_coords_np:
-            raise ValueError("VoxelToWorldTransform requires at least one active dim.")
-        if (
-            set(active_voxel_coords_np) | set(fixed) != set(VOXEL_DIMS)
-            or len(active_voxel_coords_np) + len(fixed) != ndim
-        ):
-            raise ValueError(
-                f"active_voxel_coords {tuple(active_voxel_coords_np)!r} and fixed_voxel_coords "
-                f"{tuple(fixed)!r} together must exactly cover {VOXEL_DIMS!r}."
-            )
-
-        for dim, values in active_voxel_coords_np.items():
-            if values.ndim != 1:
-                raise ValueError(
-                    f"Voxel coordinate {dim!r} must be 1D, got shape {values.shape}."
-                )
-
-        # Copied so later mutation of the caller's matrix cannot move the grid.
-        affine = np.array(voxel_to_world, dtype=np.float64)
-        coords = {
-            str(dim): np.asarray(values)
-            for dim, values in (geometry_coords or {}).items()
-        }
-        for dim, values in coords.items():
-            if dim in (*VOXEL_DIMS, *WORLD_DIMS) or values.ndim != 1:
-                raise ValueError(
-                    f"Geometry coordinate {dim!r} must be a nonspatial 1D coordinate."
-                )
-        _validate_voxel_to_world_affine(
-            affine,
-            ndim,
-            geometry_shape=tuple(len(v) for v in coords.values()),
-        )
-        dim_size = {dim: len(values) for dim, values in coords.items()}
-        dim_size.update(
-            {dim: len(values) for dim, values in active_voxel_coords_np.items()}
-        )
-        super().__init__(coord_names=WORLD_DIMS, dim_size=dim_size)
-        self.active_voxel_coords = active_voxel_coords_np
-        self.voxel_to_world = affine
-        self.fixed_voxel_coords = fixed
-        self.geometry_coords = coords
-
-    def forward(self, dim_positions: dict[str, Any]) -> dict[Hashable, Any]:
-        """Transform dense array positions into world coordinates.
-
-        Parameters
-        ----------
-        dim_positions : dict[str, Any]
-            Dense integer array positions keyed by the dimensions in `self.dims`.
-
-        Returns
-        -------
-        dict[Hashable, Any]
-            World-space coordinate values keyed by `self.coord_names`.
-        """
-        positions = np.broadcast_arrays(
-            *(np.asarray(dim_positions[d]) for d in self.dims)
-        )
-        by_dim = dict(zip(self.dims, positions, strict=True))
-        geometry_positions = tuple(by_dim[d].astype(int) for d in self.geometry_coords)
-        voxel_values = {
-            d: self.active_voxel_coords[d][by_dim[d]] for d in self.active_voxel_coords
-        }
-        result = {}
-        for row, name in enumerate(self.coord_names):
-            value = np.broadcast_to(
-                self.voxel_to_world[..., row, -1][geometry_positions],
-                positions[0].shape,
-            ).copy()
-            for column, dim in enumerate(VOXEL_DIMS):
-                labels = voxel_values.get(dim, self.fixed_voxel_coords.get(dim))
-                value += (
-                    self.voxel_to_world[..., row, column][geometry_positions] * labels
-                )
-            result[name] = value
-        return result
-
-    def reverse(self, coord_labels: dict[Hashable, Any]) -> dict[str, Any]:
-        """Transform world coordinates back into dense array positions.
-
-        The returned positions are floating-point dense positions. Xarray rounds them
-        during nearest-neighbour selection.
-
-        Parameters
-        ----------
-        coord_labels : dict[Hashable, Any]
-            World-space coordinate labels keyed by `self.coord_names`.
-
-        Returns
-        -------
-        dict[str, Any]
-            Dense array positions keyed by `self.dims`.
-
-        Raises
-        ------
-        ValueError
-            If this transform is geometry-dependent. Geometry dependencies must be
-            reduced to a single affine before reverse world-coordinate lookup
-            (see `VoxelToWorldIndex.sel`).
-        """
-        if self.geometry_coords:
-            raise ValueError(
-                "Reverse world-coordinate lookup requires a single "
-                f"geometry; select a scalar for geometry dimensions {tuple(self.geometry_coords)!r} first."
-            )
-        world_values = [np.asarray(coord_labels[name]) for name in self.coord_names]
-        shape = np.asarray(world_values[0]).shape
-        ones = np.ones(shape, dtype=np.float64)
-        stacked = np.stack([*world_values, ones], axis=0).reshape(
-            len(self.coord_names) + 1, -1
-        )
-        voxel_values = (np.linalg.inv(self.voxel_to_world) @ stacked).reshape(
-            (len(VOXEL_DIMS) + 1, *shape)
-        )
-
-        dim_positions: dict[str, Any] = {}
-        for i, dim in enumerate(VOXEL_DIMS):
-            if dim not in self.dims:
-                continue
-            dim_positions[dim] = _reverse_lookup_positions(
-                voxel_values[i].reshape(-1), self.active_voxel_coords[dim]
-            ).reshape(shape)
-        return dim_positions
-
-    def equals(
-        self,
-        other: CoordinateTransform,
-        *,
-        exclude: frozenset[Hashable] | None = None,
-    ) -> bool:
-        """Check equality with another voxel-space affine transform.
-
-        Parameters
-        ----------
-        other : xarray.indexes.CoordinateTransform
-            Transform to compare against.
-        exclude : frozenset[Hashable], optional
-            Unused compatibility argument required by Xarray's transform API.
-
-        Returns
-        -------
-        bool
-            Whether the two transforms have identical coordinate names, dimensions,
-            voxel-space coordinates, fixed voxel coordinates, and affine.
-        """
-        if not isinstance(other, VoxelToWorldTransform):
-            return False
-        geometry_equal = tuple(self.geometry_coords) == tuple(
-            other.geometry_coords
-        ) and all(
-            np.array_equal(values, other.geometry_coords[dim])
-            for dim, values in self.geometry_coords.items()
-        )
-        return (
-            self.dims == other.dims
-            and self.fixed_voxel_coords == other.fixed_voxel_coords
-            and geometry_equal
-            and all(
-                np.array_equal(
-                    self.active_voxel_coords[dim], other.active_voxel_coords[dim]
-                )
-                for dim in self.active_voxel_coords
-            )
-            and self.voxel_to_world.shape == other.voxel_to_world.shape
-            and voxel_affines_match(self.voxel_to_world, other.voxel_to_world)
-        )
-
-    def isel(self, indexers: Mapping[str, Any]) -> Self | None:
-        """Return the indexed transform, or `None` for unsupported indexers.
-
-        Scalar (0D) indexers fix the corresponding dimension (see
-        `fixed_voxel_coords`) rather than dropping the transform outright.
-
-        Parameters
-        ----------
-        indexers : mapping[str, Any]
-            Indexers keyed by dimension name, covering any subset of `self.dims`.
-
-        Returns
-        -------
-        VoxelToWorldTransform or None
-            The updated transform, or `None` when an indexer is unsupported (a
-            multi-dimensional fancy index) or every active dimension would be fixed.
-            A scalar geometry indexer selects the corresponding matrices and
-            removes that dependency. Scalar spatial selections instead retain the
-            native label in `fixed_voxel_coords`.
-        """
-        for dim, indexer in indexers.items():
-            if dim not in self.dims or isinstance(indexer, slice):
-                continue
-            values = np.asarray(indexer)
-            if values.size and values.dtype.kind not in "iub":
-                return None
-            if values.ndim > 1 and not isinstance(indexer, Variable | xr.DataArray):
-                return None
-        new_affine, coords = _index_geometry(
-            self.voxel_to_world, self.geometry_coords, indexers
-        )
-        new_active = dict(self.active_voxel_coords)
-        new_fixed = dict(self.fixed_voxel_coords)
-        for dim, indexer in indexers.items():
-            if dim not in new_active:
-                continue
-            if _is_scalar_indexer(indexer):
-                new_fixed[dim] = float(
-                    new_active.pop(dim)[_scalar_indexer_value(indexer)]
-                )
-            else:
-                if isinstance(indexer, Variable):
-                    if indexer.ndim != 1 or indexer.dims != (dim,):
-                        return None
-                    indexer = indexer.values
-                values = new_active[dim][indexer]
-                if values.ndim != 1:
-                    return None
-                new_active[dim] = values
-        if not new_active:
-            return None
-        return type(self)(
-            new_active, new_affine, fixed_voxel_coords=new_fixed, geometry_coords=coords
-        )
-
-    def __repr__(self) -> str:
-        """Return a compact repr."""
-        return (
-            f"VoxelToWorldTransform(dims={self.dims!r}, "
-            f"coord_names={self.coord_names!r})"
-        )
-
-
-_AXIS_ALIGNMENT_RTOL = 1e-6
-"""Size below which a term of an affine's linear part counts as zero, relative to its
-largest term. It sits just above single precision, so that an affine rebuilt from
-single-precision storage, such as a NIfTI qform quaternion, stays axis-aligned."""
-
-
-def _get_negligible_linear_terms(linear: npt.NDArray[np.float64]) -> npt.NDArray[Any]:
-    """Return which terms of an affine's linear part are zero up to storage noise.
-
-    Parameters
-    ----------
-    linear : (*geometry_shape, N, N) numpy.ndarray
-        Linear part of one voxel-to-world affine, or of a stack of them.
-
-    Returns
-    -------
-    (*geometry_shape, N, N) numpy.ndarray
-        Boolean array, `True` where a term is at most `_AXIS_ALIGNMENT_RTOL` times
-        the largest term of its own linear part.
-    """
-    largest = np.max(np.abs(linear), axis=(-2, -1), keepdims=True)
-    return np.abs(linear) <= _AXIS_ALIGNMENT_RTOL * largest
-
-
-def _get_voxel_extent(transform: VoxelToWorldTransform, dim: str) -> float:
-    """Return the largest absolute voxel label of a dimension.
-
-    Parameters
-    ----------
-    transform : VoxelToWorldTransform
-        Transform holding the voxel labels.
-    dim : str
-        Voxel dimension name.
-
-    Returns
-    -------
-    float
-        Largest absolute label along `dim`, or the absolute fixed label when the
-        dimension was reduced to a scalar.
-    """
-    if dim in transform.fixed_voxel_coords:
-        return abs(float(transform.fixed_voxel_coords[dim]))
-    return float(np.max(np.abs(transform.active_voxel_coords[dim])))
-
-
-def _is_axis_aligned_affine(voxel_to_world: npt.ArrayLike) -> bool:
-    """Return whether the affine has no cross-axis mixing.
-
-    Parameters
-    ----------
-    voxel_to_world : (N+1, N+1) numpy.ndarray or (*geometry_shape, N+1, N+1) numpy.ndarray
-        Homogeneous affine mapping voxel space to world space, or a stack of one
-        such affine per geometry.
-
-    Returns
-    -------
-    bool
-        Whether the affine linear part is diagonal up to single-precision noise
-        (see `_AXIS_ALIGNMENT_RTOL`), for every geometry when a stack is given.
-    """
-    affine = np.asarray(voxel_to_world, dtype=np.float64)
-    linear = affine[..., :-1, :-1]
-    off_diagonal = ~np.eye(*linear.shape[-2:], dtype=bool)
-    return bool(np.all(_get_negligible_linear_terms(linear)[..., off_diagonal]))
-
-
-def attach_voxel_to_world_index(
-    data: xr.DataArray,
-    voxel_to_world: npt.ArrayLike,
+def apply_affine(
+    da: xr.DataArray,
+    affine: "npt.ArrayLike",
+    inplace: bool = False,
     *,
-    units: str = "mm",
-    transforms: Mapping[str, npt.ArrayLike] | None = None,
     geometry_dims: tuple[str, ...] | None = None,
 ) -> xr.DataArray:
-    """Attach world coordinates to a DataArray, making it a VoxelData array.
+    """Move a DataArray's grid in world space by an affine, without resampling.
 
-    `data` must carry all three native voxel dims `k`/`j`/`i` (a lower-dimensional
-    slice is represented as a singleton voxel dim, never a missing one). The
-    resulting world coordinates are always `z`/`y`/`x`: a world coordinate's affine
-    row is, in general (e.g. an oblique/rotated affine), a linear combination of
-    every voxel dimension, so there is no meaningful per-dim `k`->`z` style
-    correspondence to preserve for a partial dim set.
+    The affine is composed into the DataArray's `VoxelToWorldIndex`, derived world
+    coordinates are regenerated, and the space transforms on that index are
+    re-expressed against the new world space.
 
     Parameters
     ----------
-    data : xarray.DataArray
-        Input array that already carries 1D integer voxel-space coordinates on its
-        native voxel dims `k`/`j`/`i`.
-    voxel_to_world : (4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray
-        Homogeneous affine mapping voxel-space coordinates to world-space
-        coordinates, or matrices indexed by `geometry_dims`. Unrelated dimensions
-        share geometry and never expand the derived world coordinates.
-    units : str, default: "mm"
-        Physical unit shared by every derived world coordinate.
-    transforms : mapping[str, numpy.typing.ArrayLike], optional
-        Space transforms to store on the resulting index, each mapping world space
-        to the space named by its key. Values are affine for now: `(4, 4)` or full
-        geometry-shaped stacks.
-
+    da : xarray.DataArray
+        Input scan with voxel-to-world geometry (a `VoxelToWorldIndex`).
+    affine : (4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray
+        Homogeneous world-space affine to apply, or a stack of them.
+    inplace : bool, default: False
+        Whether to modify the DataArray in-place, requiring all native voxel dims.
     geometry_dims : tuple[str, ...], optional
-        Ordered nonspatial affine batch dimensions, validated against `data`.
-        A single affine uses `()`. Stacks always require explicit names.
+        Named batch axes of a stacked affine. Omitted stacked affines use the
+        existing geometry dimensions; shared affines use `()`. Explicit axes may
+        select any nonspatial dimensions and are aligned by name.
 
     Returns
     -------
     xarray.DataArray
-        A new DataArray with derived world coordinates attached. Axis-aligned
-        affines produce ordinary 1D coordinates; oblique affines produce lazily
-        generated coordinates attached via a `CoordinateTransformIndex`.
+        `da` with updated world coordinates and space transforms. Scalar-selected
+        voxel dimensions are restored unless modifying in place.
 
     Raises
     ------
-    ValueError
-        If `data` does not have all three native voxel dims `k`/`j`/`i`, if their
-        coordinates are not 1D dimension coordinates, or the affine shape does
-        not match the explicitly named geometry dimensions.
     TypeError
-        If a voxel dimension's coordinate does not have integer dtype.
+        If `affine` is a string; use
+        [set_world_space][voxeldata.geometry.set_world_space] to switch to a stored
+        space.
+    ValueError
+        If `da` lacks voxel-to-world geometry, if `affine` is invalid or has an
+        incompatible shape, or if in-place mutation would restore voxel dimensions.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from voxeldata import create_voxeldata
+    >>> data = create_voxeldata(
+    ...     np.zeros((3, 4, 5)), dims=("k", "j", "i"), voxel_to_world=np.eye(4)
+    ... )
+    >>> shift = np.eye(4)
+    >>> shift[:3, 3] = [10.0, 5.0, 0.0]
+    >>> result = apply_affine(data, shift)
+    >>> float(result.coords["x"].isel(k=0, j=0, i=0))
+    10.0
     """
-    if not all(dim in data.dims for dim in VOXEL_DIMS):
-        raise ValueError(
-            f"data must have all native voxel dims {VOXEL_DIMS!r}, got dims "
-            f"{data.dims!r}."
+    if isinstance(affine, str):
+        raise TypeError(
+            f"apply_affine takes a matrix; use set_world_space({affine!r}) to make "
+            "a stored space the world space."
         )
-    active_voxel_coords: dict[str, npt.NDArray[np.int64]] = {}
-    for dim in VOXEL_DIMS:
-        if dim not in data.coords:
-            raise ValueError(
-                f"Voxel dimension {dim!r} must have a matching 1D coordinate."
-            )
-        coord = data.coords[dim]
-        if coord.dims != (dim,):
-            raise ValueError(
-                f"Voxel coordinate {dim!r} must be a 1D dimension coordinate; got "
-                f"dims {coord.dims!r}."
-            )
-        if not np.issubdtype(coord.dtype, np.integer):
-            raise TypeError(
-                f"Voxel coordinate {dim!r} must have integer dtype (native voxel "
-                f"indices), got {coord.dtype}."
-            )
-        active_voxel_coords[dim] = np.asarray(coord.values, dtype=np.int64)
-
-    voxel_to_world_array = np.asarray(voxel_to_world, dtype=np.float64)
-
-    if geometry_dims is None:
-        if voxel_to_world_array.ndim != 2:
-            raise ValueError(
-                "A stacked voxel_to_world requires explicit geometry_dims."
-            )
-        geometry_dims = ()
-    geometry_dims = tuple(geometry_dims)
-    if len(set(geometry_dims)) != len(geometry_dims):
-        raise ValueError("Geometry dimensions must not contain duplicates.")
-    coords = {}
-    for dim in geometry_dims:
-        if dim not in data.dims or dim in (*VOXEL_DIMS, *WORLD_DIMS):
-            raise ValueError(
-                f"Geometry dimension {dim!r} must exist as a nonspatial data dimension."
-            )
-        if dim in data.coords and data.coords[dim].dims != (dim,):
-            # Acquisition timestamps may themselves be multidimensional; positions
-            # still select geometry independently of timestamp values.
-            coords[dim] = np.arange(data.sizes[dim])
-        else:
-            coords[dim] = (
-                data.coords[dim].values
-                if dim in data.coords
-                else np.arange(data.sizes[dim])
-            )
-    _validate_voxel_to_world_affine(
-        voxel_to_world_array,
-        3,
-        geometry_shape=tuple(data.sizes[d] for d in geometry_dims),
-    )
-
-    base = data.drop_vars(
-        [name for name in WORLD_DIMS if name in data.coords], errors="ignore"
-    )
-    index = VoxelToWorldIndex.from_affine(
-        active_voxel_coords,
-        voxel_to_world_array,
-        units=units,
-        geometry_coords=coords,
-        transforms=transforms,
-    )
-    return base.assign_coords(xr.Coordinates.from_xindex(index))
+    return _apply_world_affine(da, affine, inplace, geometry_dims=geometry_dims)
 
 
-def _fold_fixed_dims_into_affine(
-    full_affine: npt.NDArray[np.float64],
-    all_dims: tuple[str, ...],
-    active_dims: tuple[str, ...],
-    fixed_voxel_coords: Mapping[str, float],
-) -> npt.NDArray[np.float64]:
-    """Reduce a voxel-to-world affine to its active dimensions.
+def set_world_space(da: xr.DataArray, name: str, inplace: bool = False) -> xr.DataArray:
+    """Make a stored reference space the world space, without resampling.
+
+    The world coordinates are re-expressed in the space the transform `name` leads
+    to. That transform becomes the identity, and every other space transform is
+    re-expressed from the new world space.
 
     Parameters
     ----------
-    full_affine : (N+1, N+1) numpy.ndarray or (*geometry_shape, N+1, N+1) numpy.ndarray
-        Homogeneous affine covering all of `all_dims`, or a stack of one such affine
-        per geometry.
-    all_dims : tuple[str, ...]
-        Voxel dimensions matching `full_affine`'s column order.
-    active_dims : tuple[str, ...]
-        Subset of `all_dims` to keep as columns in the reduced affine, in the desired
-        output column order.
-    fixed_voxel_coords : mapping[str, float]
-        Voxel-space coordinate value pinned for each dimension in `all_dims` that is
-        not in `active_dims`.
+    da : xarray.DataArray
+        Input scan with voxel-to-world geometry (a `VoxelToWorldIndex`).
+    name : str
+        Name of a stored space transform, such as `"lab"`.
+    inplace : bool, default: False
+        Whether to modify the DataArray in-place, requiring all native voxel dims.
 
     Returns
     -------
-    (W+1, M+1) numpy.ndarray or (*geometry_shape, W+1, M+1) numpy.ndarray
-        Homogeneous affine (or geometry-stacked affines) covering only `active_dims` as
-        its input (columns), with each fixed dimension's contribution folded into
-        the translation. `W` is the number of world coordinates, `M` the number of
-        `active_dims`. This is square (`W == M`) only when there are no fixed
-        dimensions; with fixed dimensions present the affine is genuinely
-        rectangular, since a world coordinate can depend on both active and fixed
+    xarray.DataArray
+        `da` with world coordinates in `name` space. Scalar-selected voxel
+        dimensions are restored unless modifying in place.
+
+    Raises
+    ------
+    KeyError
+        If no transform to `name` space is stored.
+    ValueError
+        If `da` lacks voxel-to-world geometry, or if in-place mutation would restore
         voxel dimensions.
     """
-    if not fixed_voxel_coords:
-        return full_affine.copy()
-    linear = full_affine[..., :-1, :-1]
-    translation = full_affine[..., :-1, -1].copy()
-    for dim, value in fixed_voxel_coords.items():
-        translation = translation + linear[..., :, all_dims.index(dim)] * value
-    active_columns = [all_dims.index(dim) for dim in active_dims]
-    num_world = full_affine.shape[-2] - 1
-    output_shape = (*full_affine.shape[:-2], num_world + 1, len(active_dims) + 1)
-    reduced = np.zeros(output_shape, dtype=np.float64)
-    reduced[..., :num_world, :-1] = linear[..., :, active_columns]
-    reduced[..., :num_world, -1] = translation
-    reduced[..., -1, -1] = 1.0
-    return reduced
+    return _apply_world_affine(da, name, inplace)
 
 
-def get_voxel_to_world_index(data: xr.DataArray) -> VoxelToWorldIndex | None:
-    """Return the `VoxelToWorldIndex` attached to `data`, if any.
+def _apply_world_affine(
+    da: xr.DataArray,
+    affine: "npt.ArrayLike | str",
+    inplace: bool = False,
+    *,
+    geometry_dims: tuple[str, ...] | None = None,
+) -> xr.DataArray:
+    """Compose a world-space affine, or a stored space transform, into the index.
 
     Parameters
     ----------
-    data : xarray.DataArray
-        DataArray to inspect.
+    da : xarray.DataArray
+        Input scan with voxel-to-world geometry (a `VoxelToWorldIndex`).
+    affine : numpy.typing.ArrayLike or str
+        Homogeneous world-space affine, a stack of them, or the name of a stored
+        space transform, which then becomes the identity.
+    inplace : bool, default: False
+        Whether to modify the DataArray in-place, requiring all native voxel dims.
+    geometry_dims : tuple[str, ...], optional
+        Named batch axes of a stacked matrix `affine`.
 
     Returns
     -------
-    VoxelToWorldIndex or None
-        The index, or `None` if `data` carries no voxel-to-world geometry. `data`
-        carries at most one: xarray only ever registers one index object per
-        coordinate name, and [VoxelToWorldIndex][voxeldata.geometry.VoxelToWorldIndex]
-        always wraps `z`/`y`/`x` jointly, so the same single object is simply
-        registered three times.
+    xarray.DataArray
+        `da` with updated world coordinates and space transforms.
 
     Raises
     ------
+    KeyError
+        If `affine` is a string naming no stored transform.
     ValueError
-        If geometry dimensions or indexed labels no longer match the stored
-        metadata, as can happen after unsupported geometry-axis reindexing.
+        If `affine` is invalid or has an incompatible shape, or if in-place
+        mutation would restore voxel dimensions.
     """
-    for index in data.xindexes.values():
-        if isinstance(index, VoxelToWorldIndex):
-            transform = index._index.transform
-            assert isinstance(transform, VoxelToWorldTransform)
-            for dim, labels in transform.geometry_coords.items():
-                if dim not in data.dims or data.sizes[dim] != len(labels):
-                    raise ValueError(
-                        f"Geometry dimension {dim!r} no longer matches the affine index."
-                    )
-                if dim in data.xindexes and not np.array_equal(
-                    data.coords[dim].values, labels
-                ):
-                    raise ValueError(
-                        f"Geometry coordinate {dim!r} no longer matches the "
-                        "affine index. Relabel geometry dimensions with "
-                        ".vd.assign_geometry_coords() rather than .assign_coords(), "
-                        "and select or reorder them with .isel()/.sel() rather "
-                        "than .reindex() or alignment."
-                    )
-            return index
-    return None
+    require_voxel_to_world_index(da)
+    # Restore scalar-selected axes before composing square homogeneous matrices.
+    da = restore_scalar_voxel_dims(da, inplace=inplace)
+    index = require_voxel_to_world_index(da)
+    applied_key = affine if isinstance(affine, str) else None
+    if applied_key is not None:
+        if applied_key not in index.named_transforms:
+            raise KeyError(f"'{applied_key}' not found among space transforms.")
+        affine = index.named_transforms[applied_key]
+    affine_array = np.asarray(affine, dtype=np.float64)
 
-
-def get_voxel_to_world_affine(data: xr.DataArray) -> npt.NDArray[np.float64]:
-    """Return the voxel-to-world affine owned by the DataArray's index(es).
-
-    Parameters
-    ----------
-    data : xarray.DataArray
-        VoxelData array.
-
-    Returns
-    -------
-    (W+1, M+1) numpy.ndarray or (*geometry_shape, W+1, M+1) numpy.ndarray
-        Homogeneous affine mapping the DataArray's `M` active voxel dimensions to its
-        `W` world coordinates, or a stack in the order recorded by
-        [VoxelToWorldIndex.geometry_dims][voxeldata.geometry.VoxelToWorldIndex.geometry_dims].
-        Square (`W == M`, the common case) unless a dimension was previously fixed by
-        a scalar `isel` selection on oblique geometry (see
-        [VoxelToWorldIndex.fixed_voxel_coords][voxeldata.geometry.VoxelToWorldIndex.fixed_voxel_coords]):
-        its contribution is folded into the translation rather than dropped, which
-        can leave a world coordinate depending on both active and fixed dimensions,
-        making the affine genuinely rectangular.
-
-    Raises
-    ------
-    ValueError
-        If `data` does not carry voxel-to-world geometry.
-    """
-    index = get_voxel_to_world_index(data)
-    if index is None:
-        raise ValueError("DataArray must have a voxel-to-world index.")
-    return _fold_fixed_dims_into_affine(
-        index.voxel_to_world,
-        VOXEL_DIMS,
-        index.voxel_dims,
-        index.fixed_voxel_coords,
+    voxel_to_world = index.voxel_to_world
+    action_dims = (
+        (() if affine_array.ndim == 2 else index.geometry_dims)
+        if geometry_dims is None
+        else tuple(geometry_dims)
     )
+    if len(set(action_dims)) != len(action_dims) or any(
+        d not in da.dims or d in VOXEL_DIMS for d in action_dims
+    ):
+        raise ValueError(
+            "Affine geometry_dims must be unique nonspatial data dimensions."
+        )
+    expected = tuple(da.sizes[d] for d in action_dims) + (4, 4)
+    if affine_array.shape != expected:
+        raise ValueError(
+            f"World affine requires shape matching geometry dimensions {expected}, got {affine_array.shape}."
+        )
+    if not np.all(np.isfinite(affine_array)) or not np.allclose(
+        affine_array[..., -1, :], [0.0, 0.0, 0.0, 1.0]
+    ):
+        raise ValueError("World affine must be finite and homogeneous.")
+    dims = tuple(dict.fromkeys((*index.geometry_dims, *action_dims)))
+    affine_array = _align_affine(affine_array, action_dims, dims)
+    voxel_to_world = _align_affine(voxel_to_world, index.geometry_dims, dims)
+
+    inv_affine = np.linalg.inv(affine_array)
+    new_transforms: dict[str, npt.NDArray[np.float64]] = {}
+    for stored_key, val in index.named_transforms.items():
+        if stored_key == applied_key:
+            # World space now is this space. Store an exact identity instead of
+            # `arr @ inv(arr)`, which carries floating-point error.
+            new_transforms[stored_key] = np.eye(affine_array.shape[-1])
+            continue
+        stored_dims = index.geometry_dims if val.ndim > 2 else ()
+        updated = _align_affine(val, stored_dims, dims) @ inv_affine
+        new_transforms[stored_key] = (
+            updated.reshape(4, 4)
+            if not stored_dims and not action_dims
+            else np.broadcast_to(
+                updated, tuple(da.sizes[d] for d in dims) + (4, 4)
+            ).copy()
+        )
+
+    result = assign_index(
+        da,
+        np.broadcast_to(
+            affine_array @ voxel_to_world, tuple(da.sizes[d] for d in dims) + (4, 4)
+        ),
+        geometry_dims=dims,
+        units=get_voxel_to_world_units(da),
+        transforms=new_transforms,
+    )
+    if inplace:
+        da.coords.update(result.coords)
+        da.attrs.clear()
+        da.attrs.update(result.attrs)
+        return da
+    return result
 
 
-def get_voxel_to_world_units(data: xr.DataArray) -> str:
-    """Return the physical unit shared by the DataArray's world coordinates.
+def _as_finite_array(
+    value: "npt.ArrayLike", name: str, shape: tuple[int, ...]
+) -> "npt.NDArray[np.float64]":
+    """Validate a real numeric array without accepting strings or booleans.
 
     Parameters
     ----------
-    data : xarray.DataArray
-        VoxelData array.
-
-    Returns
-    -------
-    str
-        Physical unit (e.g. `"mm"`) shared by every world coordinate (`z`/`y`/`x` are
-        always expressed in the same unit, since they're derived jointly from one
-        affine).
-
-    Raises
-    ------
-    ValueError
-        If `data` does not carry voxel-to-world geometry.
-    """
-    index = get_voxel_to_world_index(data)
-    if index is None:
-        raise ValueError("DataArray must have a voxel-to-world index.")
-    return index.units
-
-
-_LENGTH_UNIT_TO_MM: dict[str, float] = {
-    "mm": 1.0,
-    "cm": 10.0,
-    "m": 1000.0,
-    "um": 1e-3,
-    "µm": 1e-3,
-    "nm": 1e-6,
-}
-"""Mapping from common length-unit strings to millimeters."""
-
-
-def convert_length_units(
-    values: npt.ArrayLike, from_unit: str, to_unit: str = "mm"
-) -> npt.NDArray[np.float64]:
-    """Convert length values between units.
-
-    Parameters
-    ----------
-    values : array_like
-        Length values to convert.
-    from_unit : str
-        Current unit of the values, e.g. the return of
-        [get_voxel_to_world_units][voxeldata.geometry.get_voxel_to_world_units].
-    to_unit : str, default: "mm"
-        Target unit of the values.
+    value : numpy.typing.ArrayLike
+        Candidate values.
+    name : str
+        Argument name for errors.
+    shape : tuple[int, ...]
+        Required shape.
 
     Returns
     -------
     numpy.ndarray
-        Length values converted to `to_unit`.
+        Finite float64 values.
 
     Raises
     ------
     ValueError
-        If `from_unit` or `to_unit` is not one of `"mm"`, `"cm"`, `"m"`, `"um"`/`"µm"`,
-        `"nm"`.
+        If values are not finite real numbers of the required shape.
     """
-    for unit in (from_unit, to_unit):
-        if unit not in _LENGTH_UNIT_TO_MM:
-            raise ValueError(
-                f"Unrecognized length unit {unit!r}; expected one of "
-                f"{sorted(_LENGTH_UNIT_TO_MM)}."
-            )
-    values_array = np.asarray(values, dtype=np.float64)
-    return values_array * (_LENGTH_UNIT_TO_MM[from_unit] / _LENGTH_UNIT_TO_MM[to_unit])
+    message = f"{name} must be finite real numbers with shape {shape}."
+    try:
+        array = np.asarray(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError(message) from error
+    if (
+        array.dtype.kind not in "iuf"
+        or array.shape != shape
+        or not np.all(np.isfinite(array))
+    ):
+        raise ValueError(message)
+    return array.astype(np.float64)
 
 
-def restore_voxel_to_world_index(data: xr.DataArray) -> xr.DataArray:
-    """Rebuild voxel-to-world geometry for a dimension restored after being fixed.
+def apply_translation(
+    data: xr.DataArray, translation: "npt.ArrayLike", *, inplace: bool = False
+) -> xr.DataArray:
+    """Translate world geometry without resampling or changing voxel labels.
 
     Parameters
     ----------
     data : xarray.DataArray
-        DataArray that may carry voxel-to-world geometry with a dimension fixed by a
-        prior scalar `isel` selection, since restored as an array dimension (e.g. via
-        `DataArray.expand_dims`).
+        VoxelData array to transform.
+    translation : (3,) array-like
+        Translation in world `(z, y, x)` order, in `data.vd.world_units`.
+    inplace : bool, default: False
+        Whether to modify the original array, requiring all native voxel dims.
 
     Returns
     -------
     xarray.DataArray
-        `data` unchanged when there is nothing to restore. Otherwise a DataArray with
-        geometry rebuilt for the restored dimension(s), exactly, from the untouched
-        original affine (see
-        [VoxelToWorldIndex.fixed_voxel_coords][voxeldata.geometry.VoxelToWorldIndex.fixed_voxel_coords]).
+        Translated array, with space transforms re-expressed in the new world space.
+        Scalar-selected voxel dims are restored unless modifying in place.
+
+    Raises
+    ------
+    ValueError
+        If translation is not a finite real vector or geometry is invalid.
     """
-    index = get_voxel_to_world_index(data)
-    if index is None or not index.fixed_voxel_coords:
-        return data
-    if any(
-        dim not in data.dims or data.coords[dim].dims != (dim,) for dim in VOXEL_DIMS
+    matrix = np.eye(4)
+    matrix[:3, 3] = _as_finite_array(translation, "translation", (3,))
+    return apply_affine(data, matrix, inplace=inplace)
+
+
+def _resolve_center(data: xr.DataArray, center: TransformCenter) -> np.ndarray:
+    """Resolve a shared world-space transform pivot.
+
+    Parameters
+    ----------
+    data : xarray.DataArray
+        VoxelData array to transform.
+    center : TransformCenter
+        Named pivot, world vector, or mapping containing `z`, `y`, `x`.
+
+    Returns
+    -------
+    numpy.ndarray
+        World point of shape `(3,)`.
+
+    Raises
+    ------
+    ValueError
+        If the center is invalid, the requested geometry is undefined, or an
+        origin is requested before selecting all geometry dependencies.
+    """
+    if isinstance(center, Mapping):
+        missing = set(WORLD_DIMS) - center.keys()
+        if missing:
+            raise ValueError(
+                f"center mapping is missing world coordinates: {sorted(missing)}."
+            )
+        center = [center[dim] for dim in WORLD_DIMS]
+    if not isinstance(center, str):
+        return _as_finite_array(center, "center", (3,))
+    if center == "geometry":
+        point = get_geometry_center(data)
+        return np.array([point[dim] for dim in WORLD_DIMS])
+    if center == "origin":
+        from voxeldata.validation import canonicalize_voxeldata
+
+        point = get_array_origin(canonicalize_voxeldata(data))
+        return np.array([point[dim] for dim in WORLD_DIMS])
+    raise ValueError("center must be 'origin', 'geometry' or a (3,) world point.")
+
+
+def _apply_linear_transform(
+    data: xr.DataArray, linear: np.ndarray, center: TransformCenter, inplace: bool
+) -> xr.DataArray:
+    """Apply a world linear transform about a shared pivot.
+
+    Parameters
+    ----------
+    data : xarray.DataArray
+        VoxelData array to transform.
+    linear : (3, 3) numpy.ndarray
+        World-space linear action.
+    center : TransformCenter
+        Pivot specification.
+    inplace : bool
+        Whether to modify the original array.
+
+    Returns
+    -------
+    xarray.DataArray
+        Transformed array with preserved samples and re-expressed space transforms.
+
+    Raises
+    ------
+    ValueError
+        If the pivot or geometry is invalid.
+    """
+    pivot = _resolve_center(data, center)
+    matrix = np.eye(4)
+    matrix[:3, :3] = linear
+    matrix[:3, 3] = pivot - linear @ pivot
+    return apply_affine(data, matrix, inplace=inplace)
+
+
+def apply_rotation(
+    data: xr.DataArray,
+    angle: "npt.ArrayLike",
+    axis: "str | npt.ArrayLike",
+    *,
+    center: TransformCenter = "geometry",
+    degrees: bool = True,
+    inplace: bool = False,
+) -> xr.DataArray:
+    """Rotate world geometry without resampling.
+
+    Rotations follow the right-hand rule in ordered world `(z, y, x)` coordinates:
+    +90 degrees about `x` maps `+z` onto `+y`.
+
+    Parameters
+    ----------
+    data : xarray.DataArray
+        VoxelData array to transform.
+    angle : float or (N,) array-like
+        Angle, or one angle per axis name.
+    axis : str or (3,) array-like
+        World axis names, such as `"x"` or `"zyx"`, or a nonzero world vector.
+        Names rotate left to right about fixed world axes and may repeat.
+    center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
+        Shared pivot in world units. `"geometry"` is the midpoint of the box
+        enclosing all grids. `"origin"` is the first sampled voxel and requires
+        selecting all geometry dependencies first. An explicit `(z, y, x)` point
+        or mapping with `z`, `y`, `x` keys also gives a shared pivot. Extra mapping
+        keys are ignored.
+    degrees : bool, default: True
+        Whether to interpret angles in degrees rather than radians.
+    inplace : bool, default: False
+        Whether to modify the original array, requiring all native voxel dims.
+
+    Returns
+    -------
+    xarray.DataArray
+        Rotated array with unchanged samples and labels, and re-expressed space
+        transforms.
+        Scalar-selected voxel dims are restored unless modifying in place.
+
+    Raises
+    ------
+    ValueError
+        If angles, axes, center, or geometry are invalid. A geometry center
+        requires regular voxel coordinates.
+    """
+    unit_axes: np.ndarray
+    if isinstance(axis, str):
+        if not axis or not set(axis) <= set(WORLD_DIMS):
+            raise ValueError("axis must be one or more of 'z', 'y', 'x' or a vector.")
+        unit_axes = np.eye(3)[[WORLD_DIMS.index(name) for name in axis]]
+    else:
+        vector = _as_finite_array(axis, "axis", (3,))
+        norm = math.hypot(*vector)
+        if not 0 < norm < math.inf:
+            raise ValueError("axis must have a non-zero, finite length.")
+        unit_axes = vector[np.newaxis] / norm
+    angles = _as_finite_array(np.atleast_1d(angle), "angle", (len(unit_axes),))
+    if degrees:
+        angles = np.deg2rad(angles)
+    rotation = np.eye(3)
+    for index, theta in enumerate(angles):
+        a, b, c = unit_axes[index, 0], unit_axes[index, 1], unit_axes[index, 2]
+        # Rodrigues' formula keeps the runtime API independent of SciPy.
+        cross = np.array([[0, -c, b], [c, 0, -a], [-b, a, 0]])
+        step = np.eye(3) + np.sin(theta) * cross + (1 - np.cos(theta)) * (cross @ cross)
+        rotation = step @ rotation
+    return _apply_linear_transform(data, rotation, center, inplace)
+
+
+def apply_zoom(
+    data: xr.DataArray,
+    zoom: "npt.ArrayLike",
+    *,
+    center: TransformCenter = "geometry",
+    inplace: bool = False,
+) -> xr.DataArray:
+    """Rescale world geometry without resampling.
+
+    Parameters
+    ----------
+    data : xarray.DataArray
+        VoxelData array to transform.
+    zoom : float or (3,) array-like
+        Nonzero finite scale factors in world `(z, y, x)` order. A scalar scales
+        every axis. Negative factors reflect; unequal factors can shear an oblique
+        voxel grid. Rotation and anisotropic zoom do not generally commute.
+    center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
+        Shared pivot: the center of the box enclosing all grids, the first sampled
+        voxel (`"origin"`, requiring selection of all geometry dependencies), or
+        an explicit world point in `(z, y, x)` order. Mappings require `z`, `y`, `x`
+        keys; extra keys are ignored. Coordinates use `data.vd.world_units`.
+    inplace : bool, default: False
+        Whether to modify the original array, requiring all native voxel dims.
+
+    Returns
+    -------
+    xarray.DataArray
+        Rescaled array with unchanged samples and labels, and re-expressed space
+        transforms.
+        Scalar-selected voxel dims are restored unless modifying in place.
+
+    Raises
+    ------
+    ValueError
+        If factors are zero or invalid, or center or geometry is invalid.
+        A geometry center requires regular voxel coordinates.
+    """
+    if np.ndim(zoom) == 0:
+        zoom = np.full(3, zoom)
+    factors = _as_finite_array(zoom, "zoom", (3,))
+    if np.any(factors == 0):
+        raise ValueError("zoom factors must be non-zero.")
+    return _apply_linear_transform(data, np.diag(factors), center, inplace)
+
+
+def apply_flip(
+    data: xr.DataArray,
+    axis: str,
+    *,
+    center: TransformCenter = "geometry",
+    inplace: bool = False,
+) -> xr.DataArray:
+    """Reflect world geometry without reversing or resampling the voxel array.
+
+    Parameters
+    ----------
+    data : xarray.DataArray
+        VoxelData array to transform.
+    axis : str
+        Distinct world axis names, such as `"x"` or `"yx"`. Order is irrelevant.
+    center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
+        Shared pivot: the center of the box enclosing all grids, the first sampled
+        voxel (`"origin"`, requiring selection of all geometry dependencies), or
+        an explicit world point in `(z, y, x)` order. Mappings require `z`, `y`, `x`
+        keys; extra keys are ignored. Coordinates use `data.vd.world_units`.
+    inplace : bool, default: False
+        Whether to modify the original array, requiring all native voxel dims.
+
+    Returns
+    -------
+    xarray.DataArray
+        Reflected array with unchanged samples and labels, and re-expressed space
+        transforms.
+        Scalar-selected voxel dims are restored unless modifying in place.
+
+    Raises
+    ------
+    ValueError
+        If axes are empty, repeated, or invalid, or center or geometry is invalid.
+        A geometry center requires regular voxel coordinates.
+    """
+    if (
+        not isinstance(axis, str)
+        or not axis
+        or not set(axis) <= set(WORLD_DIMS)
+        or len(set(axis)) != len(axis)
     ):
-        return data
-    return attach_voxel_to_world_index(
+        raise ValueError("axis must contain distinct names among 'z', 'y', 'x'.")
+    return apply_zoom(
         data,
-        index.voxel_to_world,
-        units=index.units,
+        [-1.0 if name in axis else 1.0 for name in WORLD_DIMS],
+        center=center,
+        inplace=inplace,
+    )
+
+
+def reindex_voxels(da: xr.DataArray) -> xr.DataArray:
+    """Rebase voxel coordinates to dense positions without moving world coordinates.
+
+    A VoxelData array's stored `voxel_to_world` affine is defined in
+    terms of voxel *coordinate values*, which stay unchanged across cropping or
+    striding by design (see
+    `VoxelToWorldIndex`).
+    Because of this, the affine generally does not describe where voxel *position*
+    `(0, ..., 0)` sits in world space, or the world distance between
+    consecutive positions, once `da` has been cropped or strided from a larger
+    array. This replaces each voxel dimension's coordinate with `0, 1, ..., dim - 1`
+    and rebuilds `voxel_to_world` so the resulting affine directly maps those dense
+    positions to `da`'s existing world coordinates, producing a DataArray whose
+    affine is directly usable by software that assumes dense, zero-based voxel
+    indices (e.g. ITK, nilearn).
+
+    Parameters
+    ----------
+    da : xarray.DataArray
+        Input scan with voxel-to-world geometry.
+
+    Returns
+    -------
+    xarray.DataArray
+        `da` with voxel coordinates rebased to `0, 1, ..., dim - 1` and an updated
+        `voxel_to_world` affine. World coordinates are unchanged. Each geometry
+        retains its origin, direction, and spatial scalings. Rebasing is performed
+        for every geometry without evaluating world coordinates. Scalar-selected
+        voxel dims are restored first.
+
+    Raises
+    ------
+    ValueError
+        If `da` lacks voxel-to-world geometry, or if world spacing is undefined for
+        any voxel dimension.
+    """
+    require_voxel_to_world_index(da)
+    da = restore_scalar_voxel_dims(da)
+    index = require_voxel_to_world_index(da)
+    label_from_position = np.eye(4)
+    for axis, dim in enumerate(VOXEL_DIMS):
+        labels = np.asarray(da.coords[dim].values)
+        step, approximate = get_representative_step(labels)
+        if approximate:
+            raise ValueError(
+                f"Cannot reindex voxels because spacing is undefined for {dim!r}."
+            )
+        label_from_position[axis, axis] = step if step is not None else 1.0
+        label_from_position[axis, -1] = labels[0]
+    reindexed = da.assign_coords({dim: np.arange(da.sizes[dim]) for dim in VOXEL_DIMS})
+    return assign_index(
+        reindexed,
+        index.voxel_to_world @ label_from_position,
         geometry_dims=index.geometry_dims,
+        units=index.units,
         transforms=index.named_transforms,
     )
 
 
-def has_axis_aligned_voxel_to_world_index(data: xr.DataArray) -> bool:
-    """Return whether `k`, `j`, and `i` of `data` map to `z`, `y`, and `x` respectively.
+def reindex_voxels_like(
+    data: xr.DataArray, reference: xr.DataArray, *, atol: float = 1e-6
+) -> xr.DataArray:
+    """Rebase voxel coordinates onto `reference`'s voxel labels.
 
-    Each voxel dimension may have its own scale, negative for flips. A rotation that
-    permutes the axes makes this `False`.
-
-    Parameters
-    ----------
-    data : xarray.DataArray
-        DataArray to inspect.
-
-    Returns
-    -------
-    bool
-        Whether `data` carries voxel-to-world geometry and the linear part of every
-        voxel-to-world affine is diagonal. Selecting a voxel dimension with a scalar index does
-        not change the answer.
-    """
-    index = get_voxel_to_world_index(data)
-    if index is None:
-        return False
-    # Test the index's full affine. The affine of the remaining dimensions loses
-    # the column of a scalar-selected one, and comparing it with its positional
-    # diagonal only paired columns with the right world axes when `i` was dropped.
-    return _is_axis_aligned_affine(index.voxel_to_world)
-
-
-def has_voxel_to_world_index(data: xr.DataArray) -> bool:
-    """Return whether a DataArray is a VoxelData array.
+    `data` and `reference`'s `voxel_to_world` affines can differ even when they describe
+    the exact same world grid: the affine is defined in terms of voxel *coordinate
+    values*, so two arrays occupying identical world positions can still carry
+    different affines if their voxel dimensions happen to be labeled differently (e.g.
+    `reference` was cropped or strided from a larger array, while `data` was freshly
+    built with dense labels). This verifies the two occupy the same world grid, then
+    relabels `data`'s voxel coordinates and affine to match `reference`'s exactly, so
+    the two become directly alignable (`.sel()`, arithmetic, `xarray.align`, ...) by
+    voxel label as well as by world position. Inputs with geometry dependencies must have
+    matching geometry labels in the same order. Space transforms remain those of `data`,
+    since relabeling voxel coordinates does not change its world space.
 
     Parameters
     ----------
     data : xarray.DataArray
-        DataArray to inspect.
+        Input scan with voxel-to-world geometry, physically aligned with `reference`.
+    reference : xarray.DataArray
+        DataArray whose voxel labels and affine `data` should adopt.
+    atol : float, default: 1e-6
+        Absolute tolerance, in `reference`'s physical units, for the world-coordinate
+        alignment check between `data` and `reference`.
 
     Returns
     -------
-    bool
-        Whether `data` has a `VoxelToWorldIndex` attached. Every `VoxelToWorldIndex`
-        always covers all of `voxeldata._dims.WORLD_DIMS`
-        (`z`/`y`/`x`) jointly, and a fully-fixed one (every voxel dim scalar-`isel`'d
-        away) is never attached in the first place -- xarray drops it, since
-        `VoxelToWorldTransform.isel` returns `None` once no active dim remains -- so
-        presence alone is the only real question.
-    """
-    return get_voxel_to_world_index(data) is not None
-
-
-def get_voxel_to_world_spatial_dims(data: xr.DataArray) -> tuple[str, ...]:
-    """Return voxel-space dimensions present on a VoxelData array.
-
-    Parameters
-    ----------
-    data : xarray.DataArray
-        DataArray to inspect.
-
-    Returns
-    -------
-    tuple[str, ...]
-        Present voxel-space dimensions in canonical affine column order.
-    """
-    index = get_voxel_to_world_index(data)
-    if index is not None:
-        return index.voxel_dims
-    return tuple(dim for dim in VOXEL_DIMS if dim in data.dims)
-
-
-def require_single_geometry_affine(
-    data: xr.DataArray, context: str
-) -> npt.NDArray[np.float64]:
-    """Return `data`'s voxel-to-world affine, requiring a single geometry.
-
-    Operations requiring one geometry, such as origin/direction accessors,
-    registration, or resampling, reject affine stacks here with a specific error.
-
-    Parameters
-    ----------
-    data : xarray.DataArray
-        VoxelData array.
-    context : str
-        Short description of the calling operation, used in the error message
-        (e.g. `"Computing the voxel-to-world origin"`).
-
-    Returns
-    -------
-    (W+1, M+1) numpy.ndarray
-        Voxel-to-world affine.
+    xarray.DataArray
+        `data` with voxel coordinates and `voxel_to_world` replaced by `reference`'s.
+        World coordinates are unchanged, since `data` and `reference` are verified to
+        already occupy the same world grid. Scalar-selected voxel dims of either
+        array are restored first.
 
     Raises
     ------
     ValueError
-        If `data` does not carry voxel-to-world geometry, or if it carries
-        geometry with named dependencies (a stacked affine).
+        If `data` or `reference` lacks voxel-to-world geometry, if their voxel
+        dimensions or shapes differ, or if their world coordinates do not match
+        within `atol`.
     """
-    affine = get_voxel_to_world_affine(data)
-    if affine.ndim > 2:
-        index = get_voxel_to_world_index(data)
-        assert index is not None
+    if not has_voxel_to_world_index(data):
+        raise ValueError("data must have a voxel-to-world index.")
+    if not has_voxel_to_world_index(reference):
+        raise ValueError("reference must have a voxel-to-world index.")
+    data = restore_scalar_voxel_dims(data)
+    reference = restore_scalar_voxel_dims(reference)
+    source_index = require_voxel_to_world_index(data)
+    reference_index = require_voxel_to_world_index(reference)
+    if source_index.voxel_dims != reference_index.voxel_dims or any(
+        data.sizes[d] != reference.sizes[d] for d in source_index.voxel_dims
+    ):
         raise ValueError(
-            f"{context} requires a single geometry; select scalar values "
-            f"for geometry dimensions {index.geometry_dims!r} first."
+            "data and reference must have the same voxel grid shape and dimensions."
         )
-    return affine
+    if set(source_index.geometry_dims) != set(reference_index.geometry_dims):
+        raise ValueError(
+            "data and reference must have the same geometry coordinates and geometry dimensions."
+        )
+    _check_geometry_labels(data, reference, set(source_index.geometry_dims))
+    if source_index.units != reference_index.units:
+        raise ValueError("data and reference must have matching spatial units.")
+    dims = reference_index.geometry_dims
+    source_affine = _align_affine(
+        reindex_voxels(data).vd.index.voxel_to_world, source_index.geometry_dims, dims
+    )
+    reference_affine = reindex_voxels(reference).vd.index.voxel_to_world
+    if not np.allclose(source_affine, reference_affine, atol=atol, rtol=0):
+        raise ValueError(
+            "data and reference are not aligned in world space; reindex_voxels_like requires the exact same world grid."
+        )
+    transforms = {
+        name: _align_affine(value, source_index.geometry_dims, dims)
+        if value.ndim > 2
+        else value
+        for name, value in source_index.named_transforms.items()
+    }
+    # Assign bare variables: a coordinate taken as a DataArray carries the
+    # reference's scalar coordinates (a selected time, for instance) along with it.
+    relabeled = data.assign_coords(
+        {d: reference.coords[d].variable for d in source_index.voxel_dims}
+    )
+    return assign_index(
+        relabeled,
+        reference_index.voxel_to_world,
+        geometry_dims=dims,
+        units=reference_index.units,
+        transforms=transforms,
+    )
 
 
-def get_array_origin(data: xr.DataArray) -> dict[str, float]:
-    """Return the world location of the first sampled voxel.
+def _align_affine(
+    affine: np.ndarray, source_dims: tuple[str, ...], target_dims: tuple[str, ...]
+) -> np.ndarray:
+    """Align affine batch axes by name, inserting singleton axes for broadcasting.
+
+    Parameters
+    ----------
+    affine : numpy.ndarray
+        Affine array with batch axes in `source_dims` order.
+    source_dims : tuple[str, ...]
+        Existing batch dimensions.
+    target_dims : tuple[str, ...]
+        Desired batch dimension order containing all source dimensions.
+
+    Returns
+    -------
+    numpy.ndarray
+        Transposed and reshaped affine view, without evaluating world coordinates.
+    """
+    present = [d for d in target_dims if d in source_dims]
+    order = [source_dims.index(d) for d in present]
+    values = affine.transpose(*order, len(source_dims), len(source_dims) + 1)
+    shape = tuple(
+        affine.shape[source_dims.index(d)] if d in source_dims else 1
+        for d in target_dims
+    )
+    return values.reshape(*shape, *affine.shape[-2:])
+
+
+def _geometry_labels(data: xr.DataArray, dim: str) -> np.ndarray:
+    """Return dimension labels, or positions when timestamps are auxiliary arrays.
 
     Parameters
     ----------
     data : xarray.DataArray
-        VoxelData array.
+        Array carrying the dimension.
+    dim : str
+        Geometry dimension name.
 
     Returns
     -------
-    dict[str, float]
-        World origin keyed by world coordinate name.
+    numpy.ndarray
+        One-dimensional labels or positions.
+    """
+    if dim in data.coords and data.coords[dim].dims == (dim,):
+        return data.coords[dim].values
+    return np.arange(data.sizes[dim])
+
+
+def _check_geometry_labels(
+    source: xr.DataArray, other: xr.DataArray, dims: set[str]
+) -> None:
+    """Reject implicit alignment of incompatible affine batch coordinates.
+
+    Parameters
+    ----------
+    source : xarray.DataArray
+        Source array.
+    other : xarray.DataArray
+        Other array being composed or compared.
+    dims : set[str]
+        Common batch dimensions to compare.
 
     Raises
     ------
     ValueError
-        If `data` carries geometry with named dependencies (a stacked affine); select a
-        scalar values on all geometry dimensions first.
-
-    Notes
-    -----
-    This returns the world location of array index `(0, ..., 0)`, i.e. the first
-    sampled voxel, not necessarily the affine translation at voxel-space `(0, ..., 0)`.
-    The two coincide only when the voxel coordinates themselves start at zero.
+        If common geometry dimensions have different labels or ordering.
     """
-    voxel_dims = get_voxel_to_world_spatial_dims(data)
-    first_voxel = np.array(
-        [
-            np.float64(np.asarray(data.coords[dim].values)[0]).item()
-            for dim in voxel_dims
-        ]
-        + [1.0],
-        dtype=np.float64,
-    )
-    affine = require_single_geometry_affine(data, "Computing the voxel-to-world origin")
-    origin = affine @ first_voxel
-    return {name: np.float64(origin[i]).item() for i, name in enumerate(WORLD_DIMS)}
-
-
-def get_array_spacing(data: xr.DataArray) -> dict[str, float | None]:
-    """Return physical spacing between adjacent array positions along voxel axes.
-
-    Parameters
-    ----------
-    data : xarray.DataArray
-        VoxelData array.
-
-    Returns
-    -------
-    dict[str, float | None]
-        World-space step lengths keyed by native voxel dimension. Retained voxel
-        labels account for striding; irregular labels have undefined spacing.
-    """
-    voxel_dims = get_voxel_to_world_spatial_dims(data)
-    active_voxel_coords = {dim: data.coords[dim].values for dim in voxel_dims}
-    return get_voxel_to_world_spacings_from_coords(
-        active_voxel_coords, get_voxel_to_world_affine(data)
-    )
-
-
-def get_voxel_to_world_direction_matrix(
-    data: xr.DataArray,
-) -> npt.NDArray[np.float64]:
-    """Return the world-space direction matrix of a VoxelData array.
-
-    The voxel-to-world affine maps voxel-space *coordinate values* to world space, so
-    its own orientation says nothing about whether `data`'s voxel coordinate for a
-    given dimension happens to run ascending or descending (e.g. after
-    `da.isel(dim=slice(None, None, -1))`) -- dense array position always counts up
-    from 0 regardless of the coordinate's own direction. This folds that sign in, so
-    the returned direction matrix is expressed in dense-position terms: paired with
-    [get_array_spacing][voxeldata.geometry.get_array_spacing]
-    (a magnitude) and origin, it reconstructs a position-space affine that correctly
-    represents a flipped voxel dimension, as SimpleITK's own `(origin, spacing,
-    direction)` grid convention expects.
-
-    Parameters
-    ----------
-    data : xarray.DataArray
-        VoxelData array.
-
-    Returns
-    -------
-    (N, N) numpy.ndarray
-        Unit direction vectors in world-space row order and voxel-space column
-        order.
-
-    Raises
-    ------
-    ValueError
-        If `data` carries geometry with named dependencies (a stacked affine); select a
-        scalar values on all geometry dimensions first.
-    """
-    affine = require_single_geometry_affine(
-        data, "Computing the voxel-to-world direction matrix"
-    )
-    direction = get_affine_direction_matrix(affine)
-    voxel_dims = get_voxel_to_world_spatial_dims(data)
-    label_signs = [
-        -1.0
-        if data.sizes[dim] > 1
-        and data.coords[dim].values[1] < data.coords[dim].values[0]
-        else 1.0
-        for dim in voxel_dims
-    ]
-    return direction * np.asarray(label_signs)
-
-
-def get_affine_axis_scalings(
-    voxel_to_world: npt.ArrayLike,
-    voxel_dims: tuple[str, ...],
-) -> dict[str, float]:
-    """Return world distance per one voxel-space unit along each axis.
-
-    Parameters
-    ----------
-    voxel_to_world : (N+1, N+1) numpy.ndarray or (*geometry_shape, N+1, N+1) numpy.ndarray
-        Homogeneous affine mapping voxel space to world space, or a stack of one
-        such affine per geometry. For a stack, scalings must agree across
-        geometries; otherwise select a geometry before using this scalar helper.
-    voxel_dims : tuple[str, ...]
-        Voxel-space dimension names in affine column order.
-
-    Returns
-    -------
-    dict[str, float]
-        Euclidean norms of the affine column vectors, keyed by voxel-space dimension.
-    """
-    affine = np.asarray(voxel_to_world, dtype=np.float64)
-    if affine.ndim > 2:
-        scales = np.linalg.norm(affine[..., :-1, :-1], axis=-2)
-        if not np.allclose(scales, scales.reshape(-1, scales.shape[-1])[0]):
+    for dim in dims:
+        if not np.array_equal(
+            _geometry_labels(source, dim), _geometry_labels(other, dim)
+        ):
             raise ValueError(
-                "Spatial scalings vary across geometry dimensions; select a single geometry first."
+                f"Arrays must have the same geometry coordinates for geometry dimension {dim!r}."
             )
-        affine = affine.reshape(-1, *affine.shape[-2:])[0]
-    linear = affine[:-1, :-1]
-    return {
-        dim: np.float64(np.linalg.norm(linear[:, i])).item()
-        for i, dim in enumerate(voxel_dims)
-    }
-
-
-def get_affine_direction_matrix(
-    voxel_to_world: npt.ArrayLike,
-) -> npt.NDArray[np.float64]:
-    """Return unit world-space axis directions from a voxel-to-world affine.
-
-    Parameters
-    ----------
-    voxel_to_world : (N+1, N+1) numpy.ndarray
-        Homogeneous affine mapping voxel space to world space.
-
-    Returns
-    -------
-    (N, N) numpy.ndarray
-        Matrix whose columns are unit world-space vectors for each voxel-space axis.
-        Zero-length columns are preserved as zeros.
-    """
-    affine = np.asarray(voxel_to_world, dtype=np.float64)
-    linear = affine[:-1, :-1].copy()
-    norms = np.linalg.norm(linear, axis=0)
-    nonzero = norms > 0
-    linear[:, nonzero] /= norms[nonzero]
-    linear[:, ~nonzero] = 0.0
-    return linear
-
-
-def get_voxel_to_world_spacings_from_coords(
-    active_voxel_coords: Mapping[str, npt.ArrayLike],
-    voxel_to_world: npt.ArrayLike,
-) -> dict[str, float | None]:
-    """Return world spacing for regularly sampled voxel axes.
-
-    Parameters
-    ----------
-    active_voxel_coords : mapping[str, array-like]
-        Ordered mapping from voxel-space dimension name to its 1D coordinates.
-    voxel_to_world : (N+1, N+1) numpy.ndarray
-        Homogeneous affine mapping voxel space to world space.
-
-    Returns
-    -------
-    dict[str, float | None]
-        World spacing keyed by voxel-space dimension. Returns `None` only when the
-        voxel-space coordinate is irregular. For singleton voxel axes, the spacing is
-        inferred from one voxel-space unit along that affine column.
-    """
-    scalings = get_affine_axis_scalings(voxel_to_world, tuple(active_voxel_coords))
-    spacings: dict[str, float | None] = {}
-    for dim, values in active_voxel_coords.items():
-        values_array = np.asarray(values, dtype=np.float64)
-        step, approximate = get_representative_step(values_array)
-        if approximate:
-            spacings[dim] = None
-        elif step is None:
-            spacings[dim] = scalings[dim]
-        else:
-            spacings[dim] = abs(step) * scalings[dim]
-    return spacings
-
-
-def _index_geometry(
-    affine: np.ndarray,
-    geometry_coords: Mapping[str, np.ndarray],
-    indexers: Mapping[str, Any],
-) -> tuple[np.ndarray, dict[str, np.ndarray]]:
-    """Index an affine stack by named dimensions using Xarray's own semantics.
-
-    Parameters
-    ----------
-    affine : numpy.ndarray
-        Affine stack to index.
-    geometry_coords : mapping[str, numpy.ndarray]
-        Ordered coordinate labels for its batch axes.
-    indexers : mapping[str, Any]
-        Scalar, slice, outer, or vectorized dimension indexers.
-
-    Returns
-    -------
-    affine : numpy.ndarray
-        Selected affine stack.
-    geometry_coords : dict[str, numpy.ndarray]
-        Remaining batch dimensions and coordinate labels.
-    """
-    row, column = object(), object()
-    values = xr.DataArray(
-        affine, dims=(*geometry_coords, row, column), coords=geometry_coords
-    )
-    selected = values.isel({d: v for d, v in indexers.items() if d in geometry_coords})
-    coords = {
-        str(d): selected.coords[d].values
-        if d in selected.coords and selected.coords[d].dims == (d,)
-        else np.arange(selected.sizes[d])
-        for d in selected.dims[:-2]
-    }
-    return selected.values, coords

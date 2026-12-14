@@ -3,11 +3,8 @@
 import numpy as np
 import xarray as xr
 
-from voxeldata.geometry import (
-    attach_voxel_to_world_index,
-    get_voxel_to_world_affine,
-    get_voxel_to_world_units,
-)
+from voxeldata._lookup import get_voxel_to_world_affine, get_voxel_to_world_units
+from voxeldata.index import assign_index
 from voxeldata.masks import check_mask_dtype
 from voxeldata.validation import canonicalize_voxeldata
 
@@ -185,7 +182,7 @@ def unmask(
         name=signals.name,
         attrs=dict(signals.attrs) if attrs is None else attrs,
     )
-    return attach_voxel_to_world_index(
+    return assign_index(
         result,
         get_voxel_to_world_affine(mask),
         units=get_voxel_to_world_units(mask),

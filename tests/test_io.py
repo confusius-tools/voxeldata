@@ -82,7 +82,7 @@ def test_ordered_dependencies_native_labels_and_world_coordinates(
         for name, transform in source.vd.transforms.items()
     }
     affine = source.vd.voxel_to_world.swapaxes(0, 1)
-    source = vd.attach_voxel_to_world_index(
+    source = vd.assign_index(
         source,
         affine,
         units="um",

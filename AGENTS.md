@@ -117,22 +117,39 @@ optional backends, so also verify base-only installs when changing dependencies.
 
 ## Code Architecture
 
-- `src/voxeldata/geometry.py`: index/transform machinery, units, space transforms.
-- `affine.py`, `accessors.py`: geometry operations and the flat `.vd` interface.
+- `src/voxeldata/index.py`: the `VoxelToWorldIndex`/`VoxelToWorldTransform`
+  machinery, `assign_index`, and `convert_length_units`.
+- `geometry.py`, `accessors.py`: geometry operations (moves, world-space switches,
+  voxel relabeling, bounding boxes) and the flat `.vd` interface.
 - `create.py`, `validation.py`, `masks.py`: construction and model/grid validation.
 - `extract/`: binary extraction, label reductions, and reconstruction.
-- `coordinates.py`: public coordinate spacing helpers; `_dims.py`, `_geometry.py`:
-  shared internal dimension names and geometry comparisons.
+- `coordinates.py`: public coordinate spacing helpers; `_dims.py`: dimension names;
+  `_affine.py`: math on plain affine matrices; `_lookup.py`: reading geometry from a
+  DataArray (the functions behind the accessor properties).
 - `__init__.py`: public exports and accessor registration; `tests/conftest.py`:
   shared function-scoped fixtures; `docs/api/`: API documentation.
+
+### Public API
+
+- **Operations are functions and accessor methods; property reads are accessor-only.**
+  A function that returns a new array or a result (create, save/load, validate,
+  extract, apply, reindex, ...) is public at the top level and mirrored on `.vd`.
+  Reading geometry (`.vd.voxel_to_world`, `.vd.world_units`, `.vd.origin`, ...)
+  goes through the accessor only; its helpers live in `_lookup.py`. This follows
+  rioxarray, cf-xarray, rasterix, and xvec.
+- To test whether an array is VoxelData, check its index:
+  `isinstance(data.xindexes.get("z"), VoxelToWorldIndex)`. There is no public
+  `has_*` predicate.
 
 ### Module organization
 
 - **Cross-module shared utilities** live in `voxeldata/_<topic>.py` with public
-  function names (e.g. `voxeldata/_geometry.py` exports
+  function names (e.g. `voxeldata/_affine.py` exports
   `voxel_affines_match`, not `_voxel_affines_match`) — the leading
   `_` on the module conveys "internal API", names inside it are not prefixed.
-  Group by topic; don't pile everything into one file.
+  Group by topic; don't pile everything into one file. Name an internal module after
+  its contents, never after a public module (no `geometry.py` next to
+  `_geometry.py`).
 - **Module-private shared helpers** live in `<module>/_utils.py` (e.g.
   `extract/_utils.py`) — for a helper shared by 2+ files inside one module but not
   used outside it.
