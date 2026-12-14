@@ -37,7 +37,16 @@
         <loc>https://confusius.tools/voxeldata/dev/api/voxel-to-world-index/</loc>
       </url>
       <url>
+        <loc>https://confusius.tools/voxeldata/dev/user-guide/extraction/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/user-guide/geometry/</loc>
+      </url>
+      <url>
         <loc>https://confusius.tools/voxeldata/dev/user-guide/installation/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/user-guide/saving/</loc>
       </url>
       <url>
         <loc>https://confusius.tools/voxeldata/dev/user-guide/voxeldata/</loc>
