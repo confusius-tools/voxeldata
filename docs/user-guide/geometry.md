@@ -4,10 +4,10 @@ icon: lucide/move-3d
 
 # Geometry
 
-This page shows how to read a VoxelData array's spacing, extent, and time step, and how
-to move the array in world space, for example to line it up with another recording.
-Moving an array only changes its voxel-to-world affine: the samples are never
-resampled. Each operation is a [`.vd`][voxeldata.accessors.VoxelDataAccessor] method and
+This page shows how to read a VoxelData array's spacing and extent, and how to move
+the array in world space, for example to line it up with another recording. Moving an
+array only changes its voxel-to-world affine: the samples are never resampled. Each
+operation is a [`.vd`][voxeldata.accessors.VoxelDataAccessor] method and
 a function in [`voxeldata.geometry`](../api/geometry.md). [The VoxelData
 Model](voxeldata.md) explains the spaces involved.
 
@@ -50,18 +50,6 @@ grid. Select one grid first for its own box.
 [`.vd.is_axis_aligned`][voxeldata.accessors.VoxelDataAccessor.is_axis_aligned] tells
 whether `k`, `j`, and `i` map to `z`, `y`, and `x` respectively, with no rotation or
 permutation.
-
-[`.vd.dt`][voxeldata.accessors.VoxelDataAccessor.dt] gives the time step, in the units
-of the `time` coordinate:
-
-```pycon
->>> data.vd.dt
-0.6
-```
-
-It returns `None` when there are fewer than two timestamps or when a step differs from
-the median step by more than 1%. When `time` also depends on another dimension, select
-along that dimension first. An array without a `time` coordinate raises `ValueError`.
 
 ## Moving a Grid
 

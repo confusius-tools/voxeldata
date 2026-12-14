@@ -82,6 +82,38 @@ grid, so
 [`views.sel(view=1).vd.geometry_dims`][voxeldata.accessors.VoxelDataAccessor.geometry_dims]
 is `()`.
 
+!!! warning "Selecting and relabeling geometry dimensions"
+    For the dimensions listed in [`.vd.geometry_dims`][voxeldata.accessors.VoxelDataAccessor.geometry_dims]:
+
+    - Select or reorder with [`.isel()`][xarray.DataArray.isel] or [`.sel()`][xarray.DataArray.sel].
+    - Relabel with [`.vd.assign_geometry_coords(view=[...])`][voxeldata.accessors.VoxelDataAccessor.assign_geometry_coords].
+    - Do not use [`.reindex()`][xarray.DataArray.reindex], alignment that changes their labels, or
+      [`.assign_coords()`][xarray.DataArray.assign_coords]. Xarray cannot update the world index in these cases, and
+      the next [`.vd`][voxeldata.accessors.VoxelDataAccessor] access raises.
+
+    Renaming a geometry dimension with [`.rename()`][xarray.DataArray.rename] and concatenating along one with
+    [`xarray.concat`][xarray.concat] keep the index valid. [`.vd.reindex_voxels()`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels] and
+    [`.vd.reindex_voxels_like()`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels_like] act on voxel labels and are unaffected.
+
+### Time
+
+A `time` dimension is optional.
+[`create_voxeldata`][voxeldata.create.create_voxeldata] builds its coordinate from
+[`dt`][voxeldata.create.create_voxeldata(dt)] and
+[`t0`][voxeldata.create.create_voxeldata(t0)], or takes the timestamps directly
+through [`time`][voxeldata.create.create_voxeldata(time)].
+[`.vd.dt`][voxeldata.accessors.VoxelDataAccessor.dt] gives the time step, in the units
+of the `time` coordinate:
+
+```pycon
+>>> data.vd.dt
+0.6
+```
+
+It returns `None` when there are fewer than two timestamps or when a step differs from
+the median step by more than 1%, and raises `ValueError` when the array has no `time`
+coordinate.
+
 Timestamps don't follow geometry dimensions. To make `time` vary along another
 dimension, pass a named DataArray as the [`time`][voxeldata.create.create_voxeldata(time)] argument of
 [`create_voxeldata`][voxeldata.create.create_voxeldata]. Here, each view is acquired 0.2 s after the previous one:
@@ -105,21 +137,8 @@ dimension, pass a named DataArray as the [`time`][voxeldata.create.create_voxeld
 array([0.2, 0.8, 1.4, 2. , 2.6])
 ```
 
-Select a view before selecting by `time` label, as with
+Select a view before selecting by `time` label or reading `.vd.dt`, as with
 `staggered.sel(view=1).sel(time=0.8)`.
-
-!!! warning "Selecting and relabeling geometry dimensions"
-    For the dimensions listed in [`.vd.geometry_dims`][voxeldata.accessors.VoxelDataAccessor.geometry_dims]:
-
-    - Select or reorder with [`.isel()`][xarray.DataArray.isel] or [`.sel()`][xarray.DataArray.sel].
-    - Relabel with [`.vd.assign_geometry_coords(view=[...])`][voxeldata.accessors.VoxelDataAccessor.assign_geometry_coords].
-    - Do not use [`.reindex()`][xarray.DataArray.reindex], alignment that changes their labels, or
-      [`.assign_coords()`][xarray.DataArray.assign_coords]. Xarray cannot update the world index in these cases, and
-      the next [`.vd`][voxeldata.accessors.VoxelDataAccessor] access raises.
-
-    Renaming a geometry dimension with [`.rename()`][xarray.DataArray.rename] and concatenating along one with
-    [`xarray.concat`][xarray.concat] keep the index valid. [`.vd.reindex_voxels()`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels] and
-    [`.vd.reindex_voxels_like()`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels_like] act on voxel labels and are unaffected.
 
 ### Dimension Ordering
 
@@ -156,7 +175,7 @@ To only test whether an array is a VoxelData array, check its index with
 `isinstance(data.xindexes.get("z"), vd.VoxelToWorldIndex)`: unlike validation, this
 never raises.
 
-## Datasets and Trees
+## VoxelData Datasets and Trees
 
 Arrays that belong together can be grouped with Xarray's containers:
 

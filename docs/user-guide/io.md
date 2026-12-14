@@ -34,7 +34,8 @@ NetCDF overwrites existing files.
 
 ## Datasets and Trees
 
-To save [VoxelData datasets and trees](voxeldata.md#datasets-and-trees), pass them to
+To save [VoxelData datasets and
+trees](voxeldata.md#voxeldata-datasets-and-trees), pass them to
 [`vd.save`][voxeldata.io.save] too, and open them with
 [`vd.load_dataset`][voxeldata.io.load_dataset] or
 [`vd.load_tree`][voxeldata.io.load_tree]. Each spatial variable you select from the
