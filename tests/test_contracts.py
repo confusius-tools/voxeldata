@@ -66,18 +66,14 @@ def test_created_geometry_does_not_alias_caller_matrices(
 def test_returned_transforms_do_not_alias_the_index(
     sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
-    """Editing matrices or the transform mapping read from an array changes neither."""
-    data = sample_voxeldata_3d.vd.set_transform("lab", transforms["lab"])
+    """Editing matrices read from an array does not change it."""
+    data = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
     expected = transforms["lab"].copy()
 
     data.isel(i=slice(0, 2)).vd.transforms["lab"][0, 3] = 99.0
     data.vd.transforms["lab"][1, 3] = 99.0
     data.vd.voxel_to_world[2, 3] = 99.0
-    returned = data.vd.transforms
-    returned["other"] = np.eye(4)
-    del returned["lab"]
 
-    assert set(data.vd.transforms) == {"lab"}
     np.testing.assert_array_equal(data.vd.transforms["lab"], expected)
     assert data.vd.origin == {"z": 10.0, "y": 20.0, "x": 30.0}
 
@@ -89,9 +85,9 @@ def test_metadata_setters_restore_scalar_selected_voxel_dims(
     plane = sample_voxeldata_3d.isel(k=1)
     expected_origin = {"z": 11.0, "y": 20.0, "x": 30.0}
 
-    with_transform = plane.vd.set_transform("lab", transforms["lab"])
+    with_transform = plane.vd.assign_transforms(lab=transforms["lab"])
     with_units = plane.vd.set_world_units("um")
-    without_transform = with_transform.isel(k=0).vd.remove_transform("lab")
+    without_transform = with_transform.isel(k=0).vd.drop_transforms("lab")
     replaced = plane.vd.set_voxel_to_world(np.eye(4))
     rebased = plane.vd.reindex_voxels()
 
@@ -139,7 +135,7 @@ def test_reindex_voxels_like_takes_only_voxel_labels_from_the_reference(
 @pytest.mark.parametrize(
     "mutate",
     [
-        lambda plane: plane.vd.set_transform("lab", np.eye(4), inplace=True),
+        lambda plane: plane.vd.assign_transforms(lab=np.eye(4), inplace=True),
         lambda plane: plane.vd.set_world_units("um", inplace=True),
         lambda plane: plane.vd.set_voxel_to_world(np.eye(4), inplace=True),
         lambda plane: plane.vd.reindex_voxels(inplace=True),
@@ -160,7 +156,7 @@ def test_missing_transform_raises_key_error(
     with pytest.raises(KeyError, match="lab"):
         sample_voxeldata_3d.vd.apply("lab")
     with pytest.raises(KeyError, match="lab"):
-        sample_voxeldata_3d.vd.remove_transform("lab")
+        sample_voxeldata_3d.vd.drop_transforms("lab")
 
 
 def test_set_voxel_to_world_keeps_existing_units(
@@ -529,7 +525,7 @@ def test_assign_geometry_coords_relabels_without_moving_grids(
 ) -> None:
     """Relabelling keeps data, affines, and transforms at their positions."""
     lab_transforms = np.stack([np.eye(4), np.diag([2.0, 2.0, 2.0, 1.0])])
-    data = sample_voxeldata_views.vd.set_transform("lab", lab_transforms)
+    data = sample_voxeldata_views.vd.assign_transforms(lab=lab_transforms)
     data.coords["view"].attrs["units"] = "deg"
 
     result = data.vd.assign_geometry_coords(view=[-5.0, 5.0])
@@ -607,7 +603,7 @@ def test_convert_world_units_keeps_physical_positions(
     sample_voxeldata_3d_oblique: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
     """Converting rescales the affine and transforms; relabelling the unit does not."""
-    data = sample_voxeldata_3d_oblique.vd.set_transform("lab", transforms["lab"])
+    data = sample_voxeldata_3d_oblique.vd.assign_transforms(lab=transforms["lab"])
 
     result = data.vd.convert_world_units("um")
 
@@ -646,7 +642,7 @@ def test_relative_transform_rejects_mixed_units(
     sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
     """Transforms follow their array's unit, so they cannot be composed across units."""
-    data = sample_voxeldata_3d.vd.set_transform("lab", transforms["lab"])
+    data = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
     converted = data.vd.convert_world_units("um")
 
     with pytest.raises(ValueError, match="convert_world_units"):

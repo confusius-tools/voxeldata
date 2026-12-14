@@ -57,11 +57,10 @@ API details belong in `docs/api/` and the README, not session logs.
   `(min, max)` tuples and scalar centers, respectively. Select geometry
   dependencies first for grid-specific summaries.
 - Space transforms live on `VoxelToWorldIndex.named_transforms`, keyed by target
-  space: each maps world space to the space its key names, so by documented
-  (unvalidated) convention keys carry no `world_to_` prefix. For now, values must be
-  finite, homogeneous `(4, 4)` affines or full geometry-shaped stacks; non-affine
-  values raise `TypeError`. Transforms need not share scales; index equality compares
-  geometry and units, never transforms.
+  space: each maps world space to the space its key names. For now, values must be
+  finite, homogeneous `(4, 4)` affines or full geometry-shaped stacks; non-affine values
+  raise `TypeError`. Transforms need not share scales; index equality compares geometry
+  and units, never transforms.
 - Applying a transform re-expresses the others as `transform @ inv(action)`,
   aligned by dependency names, and stores an exact shared identity for the applied
   name. `set_voxel_to_world` drops transforms with a warning unless explicitly

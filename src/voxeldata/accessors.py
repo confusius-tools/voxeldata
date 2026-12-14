@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import warnings
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -350,91 +351,104 @@ class VoxelDataAccessor:
         return get_geometry_center(self._obj)
 
     @property
-    def transforms(self) -> dict[str, np.ndarray]:
+    def transforms(self) -> Mapping[str, np.ndarray]:
         """Space transforms stored on the index, keyed by target space name.
 
-        Each entry maps world space to the space named by its key: `"brain"` maps
-        world coordinates to brain space. Keys therefore carry no `world_to_`
-        prefix. Transforms are affine for now.
+        Each entry maps world space to the space named by its key, such as `"lab"`
+        or `"scanner"`. Transforms are affine for now.
 
         Returns
         -------
-        dict[str, numpy.ndarray]
-            Copy of the transforms: shared `(4, 4)` matrices or stacks in
+        collections.abc.Mapping[str, numpy.ndarray]
+            Read-only copy of the transforms: shared `(4, 4)` matrices or stacks in
             `geometry_dims` order, with both sides expressed in `world_units`. Use
-            `set_transform` and `remove_transform` to update the index; changing
-            the returned dictionary or its matrices has no effect on it.
+            [`assign_transforms`][voxeldata.accessors.VoxelDataAccessor.assign_transforms]
+            and [`drop_transforms`][voxeldata.accessors.VoxelDataAccessor.drop_transforms]
+            to change them.
         """
-        return {
-            name: transform.copy()
-            for name, transform in _require_index(self._obj).named_transforms.items()
-        }
+        return MappingProxyType(
+            {
+                name: transform.copy()
+                for name, transform in _require_index(
+                    self._obj
+                ).named_transforms.items()
+            }
+        )
 
-    def set_transform(
+    def assign_transforms(
         self,
-        name: str,
-        transform: Any,
+        transforms: Mapping[str, Any] | None = None,
         *,
         inplace: bool = False,
+        **transforms_kwargs: Any,
     ) -> xr.DataArray:
-        """Store the transform from world space to the space called `name`.
+        """Store transforms from world space to the spaces they are keyed by.
+
+        A transform to a space that already has one replaces it.
 
         Parameters
         ----------
-        name : str
-            Target space name, such as `"brain"`; not `"world_to_brain"`.
-        transform : numpy.typing.ArrayLike
-            Homogeneous `(4, 4)` affine, or a full stack in `geometry_dims` order,
-            mapping world coordinates to `name` space. Both sides use
-            `world_units`: a transform has no unit of its own. Only affine
-            transforms are supported for now.
+        transforms : mapping[str, numpy.typing.ArrayLike], optional
+            Transforms keyed by target space name, such as `"lab"`. Each is a
+            homogeneous `(4, 4)` affine, or a full stack in `geometry_dims` order,
+            mapping world coordinates to that space. Both sides use `world_units`:
+            a transform has no unit of its own. Only affine transforms are supported
+            for now.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
+        **transforms_kwargs : numpy.typing.ArrayLike
+            Keyword form of `transforms`.
 
         Returns
         -------
         xarray.DataArray
-            DataArray with the new transform.
+            DataArray with the new transforms.
 
         Raises
         ------
         TypeError
-            If `transform` is not an affine matrix or stack.
+            If a transform is not an affine matrix or stack.
         ValueError
-            If the affine has an incompatible shape, non-finite values, or an
+            If an affine has an incompatible shape, non-finite values, or an
             invalid homogeneous last row.
         """
         index = _require_index(self._obj)
-        transforms = dict(index.named_transforms)
-        transforms[name] = transform
-        return self._replace_index(index=index, transforms=transforms, inplace=inplace)
+        updated = {**index.named_transforms, **(transforms or {}), **transforms_kwargs}
+        return self._replace_index(index=index, transforms=updated, inplace=inplace)
 
-    def remove_transform(self, name: str, *, inplace: bool = False) -> xr.DataArray:
-        """Remove the transform to the space called `name`.
+    def drop_transforms(
+        self, names: str | Iterable[str], *, inplace: bool = False
+    ) -> xr.DataArray:
+        """Remove the transforms to the given spaces.
 
         Parameters
         ----------
-        name : str
-            Target space name of the transform to remove.
+        names : str or iterable of str
+            Target space name, or names, of the transforms to remove.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 
         Returns
         -------
         xarray.DataArray
-            DataArray without the transform.
+            DataArray without the transforms.
 
         Raises
         ------
         KeyError
-            If no transform to `name` space is stored.
+            If no transform to one of `names` is stored.
         """
         index = _require_index(self._obj)
-        if name not in index.named_transforms:
-            raise KeyError(f"'{name}' not found among space transforms.")
-        transforms = dict(index.named_transforms)
-        del transforms[name]
-        return self._replace_index(index=index, transforms=transforms, inplace=inplace)
+        names = [names] if isinstance(names, str) else list(names)
+        missing = [name for name in names if name not in index.named_transforms]
+        if missing:
+            raise KeyError(f"{missing!r} not found among space transforms.")
+        remaining = {
+            name: transform
+            for name, transform in index.named_transforms.items()
+            if name not in names
+        }
+        return self._replace_index(index=index, transforms=remaining, inplace=inplace)
 
     def set_voxel_to_world(
         self,

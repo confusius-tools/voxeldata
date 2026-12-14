@@ -122,16 +122,15 @@ Select any additional timestamp dependencies first, even when their intervals
 agree. Missing time coordinates raise `ValueError`. For other dimensions, access
 their coordinates directly rather than treating them as spatial metadata.
 
-Canonicalization and validation use one entry point:
-`canonicalize_voxeldata(data, **validation_options)` or
-`data.vd.canonicalize(**validation_options)`. This replaces the former ensure
-entry points; canonicalization no longer returns unchecked arrays.
-`.vd.get_relative_transform(other, via=...)` returns a matrix, not a transformed
-array. Read the transform to a space with `.vd.transforms[name]`: every entry maps
-world space to the space named by its key, so keys name target spaces (`"brain"`,
-not `"world_to_brain"`). Use `set_transform` and `remove_transform` for validated
-updates. Transforms are expressed in `.vd.world_units`. Advanced index state is available
-through `.vd.index`, rather than redundant geometry properties on the accessor.
+Canonicalization and validation use one entry point: `canonicalize_voxeldata(data,
+**validation_options)` or `data.vd.canonicalize(**validation_options)`. This replaces
+the former ensure entry points; canonicalization no longer returns unchecked arrays.
+`.vd.get_relative_transform(other, via=...)` returns a matrix, not a transformed array.
+Read the transform to a space with `.vd.transforms[name]`: every entry maps world space
+to the space named by its key, so keys name target spaces (`"lab"`, `"allen"`). Use
+`assign_transforms` and `drop_transforms` for validated updates. Transforms are expressed
+in `.vd.world_units`. Advanced index state is available through `.vd.index`, rather than
+redundant geometry properties on the accessor.
 
 ## World-space transforms
 
@@ -186,7 +185,7 @@ center. Scalar-selected voxel dimensions are restored in non-inplace results.
 | Coordinate spacing | `get_representative_step`, `get_coordinate_spacing_info`, `CoordinateSpacingInfo` |
 | Validation | `validate_voxeldata`, `canonicalize_voxeldata`, `require_dataarray`, `require_positive_finite` |
 | Affine operations | `apply_affine`, `apply_translation`, `apply_rotation`, `apply_zoom`, `apply_flip`, `TransformCenter`, `get_geometry_center`, `reindex_voxels`, `reindex_voxels_like`, `get_bounding_box`, `get_relative_transform` |
-| Space transforms | `data.vd.transforms[name]`, `set_transform`, `remove_transform`, `apply`, `get_relative_transform` |
+| Space transforms | `data.vd.transforms[name]`, `assign_transforms`, `drop_transforms`, `apply`, `get_relative_transform` |
 | Extraction | `.vd.extract_with_mask`, `.vd.extract_with_labels`, `.vd.unmask`; functions `extract_with_mask`, `extract_with_labels`, `unmask` |
 | Persistence | `save`, `load_array`, `load_dataset`, `load_tree` |
 | Masks and labels | `ensure_mask`, `validate_mask`, `ensure_labels`, `validate_labels`, `check_mask_dtype`, `check_spatial_alignment` |

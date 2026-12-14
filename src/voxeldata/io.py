@@ -395,7 +395,7 @@ def _serialize_array(
     metadata = {
         "voxel_to_world": data.vd.voxel_to_world,
         "voxel_to_world_units": data.vd.world_units,
-        "voxel_to_world_named_transforms": data.vd.transforms,
+        "voxel_to_world_named_transforms": dict(data.vd.transforms),
         "voxel_to_world_geometry_dims": data.vd.geometry_dims,
     }
     data = data.drop_vars(WORLD_DIMS).copy(deep=False)

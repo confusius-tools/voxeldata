@@ -346,15 +346,15 @@ A few rules apply:
 
 An array can carry any number of space transforms, affines mapping its world space to
 other named spaces: a lab or scanner space, an atlas space, another recording's world
-space, or a space the data has moved away from. Read them with [`.vd.transforms`][voxeldata.accessors.VoxelDataAccessor.transforms], and
-add or remove them with
-[`.vd.set_transform`][voxeldata.accessors.VoxelDataAccessor.set_transform] and
-[`.vd.remove_transform`][voxeldata.accessors.VoxelDataAccessor.remove_transform].
+space, or a space the data has moved away from. Read them with
+[`.vd.transforms`][voxeldata.accessors.VoxelDataAccessor.transforms], and add or remove them with
+[`.vd.assign_transforms`][voxeldata.accessors.VoxelDataAccessor.assign_transforms] and
+[`.vd.drop_transforms`][voxeldata.accessors.VoxelDataAccessor.drop_transforms].
 
 Each transform maps a world-space point to the space named by its key, so keys name
-target spaces: `"lab"`, not `"world_to_lab"`. A transform is a `(4, 4)` homogeneous
-matrix in `(z, y, x)` order, or a stack with the array's geometry dimensions. It has no
-unit of its own: its translations are in the array's world units.
+target spaces like `"lab"` or `"scanner"`. A transform is a `(4, 4)` homogeneous matrix
+in `(z, y, x)` order, or a stack with the array's geometry dimensions. It has no unit of
+its own: its translations are in the array's world units.
 
 !!! question "Why store world → reference rather than voxel → reference?"
     A voxel → reference affine breaks as soon as the voxel labels change, for example
@@ -386,7 +386,7 @@ Take a small array whose lab space is rotated by 90° in the `(z, y)` plane:
 ...     dims=("k", "j", "i"),
 ...     spacing=(1.0, 1.0, 1.0),
 ...     origin=(-1.0, 0.5, 0.0),
-... ).vd.set_transform("lab", rotation)
+... ).vd.assign_transforms(lab=rotation)
 >>> small.coords["z"].values.ravel()
 array([-1., -1., -1., -1.,  0.,  0.,  0.,  0.,  1.,  1.,  1.,  1.])
 >>> small.coords["y"].values.ravel()

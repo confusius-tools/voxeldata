@@ -334,7 +334,7 @@ def test_geometry_labels_changed_behind_the_index_are_rejected(
         ("partial_shape", "must have shape"),
     ],
 )
-def test_set_transform_validates_every_matrix_of_a_stack(
+def test_assign_transforms_validates_every_matrix_of_a_stack(
     multigeometry_data, failure, message
 ):
     """A transform stack is rejected for one bad matrix or a partial batch shape."""
@@ -346,7 +346,7 @@ def test_set_transform_validates_every_matrix_of_a_stack(
     else:
         transform = transform[0]
     with pytest.raises(ValueError, match=message):
-        multigeometry_data.vd.set_transform("invalid", transform)
+        multigeometry_data.vd.assign_transforms(invalid=transform)
 
 
 def test_relative_transform_rejects_mismatched_geometry_labels(multigeometry_data):

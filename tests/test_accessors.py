@@ -49,7 +49,7 @@ def test_set_voxel_to_world_drops_transforms_with_warning(
     sample_voxeldata_3d: xr.DataArray,
 ) -> None:
     """Replacing the affine discards space transforms, with a warning, on the result only."""
-    data = sample_voxeldata_3d.vd.set_transform("lab", np.eye(4))
+    data = sample_voxeldata_3d.vd.assign_transforms(lab=np.eye(4))
     with pytest.warns(UserWarning, match="space transforms"):
         result = data.vd.set_voxel_to_world(np.eye(4))
     assert result.vd.transforms == {}
@@ -63,9 +63,9 @@ def test_apply_space_transform_composition(
     inplace: bool,
 ) -> None:
     """Applying a transform moves world coordinates and re-expresses the other one."""
-    data = sample_voxeldata_3d.vd.set_transform(
-        "lab", transforms["lab"]
-    ).vd.set_transform("atlas", transforms["atlas"])
+    data = sample_voxeldata_3d.vd.assign_transforms(
+        lab=transforms["lab"], atlas=transforms["atlas"]
+    )
     before = data.copy(deep=True)
     result = data.vd.apply("lab", inplace=inplace)
     assert (result is data) is inplace
@@ -91,9 +91,9 @@ def test_apply_per_view_transform_broadcasts_shared_transforms(
     """A per-view transform turns a shared one into one re-expressed copy per view."""
     lab_transforms = np.stack([transforms["lab"], transforms["lab"].copy()])
     lab_transforms[1, :3, 3] += [10, 20, 30]
-    data = sample_voxeldata_views.vd.set_transform(
-        "lab", lab_transforms
-    ).vd.set_transform("atlas", transforms["atlas"])
+    data = sample_voxeldata_views.vd.assign_transforms(
+        lab=lab_transforms, atlas=transforms["atlas"]
+    )
     result = data.vd.apply("lab")
     np.testing.assert_array_equal(result.vd.transforms["lab"], np.eye(4))
     np.testing.assert_allclose(
@@ -114,8 +114,8 @@ def test_get_relative_transform_uses_both_nonidentity_transforms(
     sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
     """The relative affine is `inv(target transform) @ source transform`."""
-    source = sample_voxeldata_3d.vd.set_transform("common", transforms["lab"])
-    target = sample_voxeldata_3d.vd.set_transform("common", transforms["atlas"])
+    source = sample_voxeldata_3d.vd.assign_transforms(common=transforms["lab"])
+    target = sample_voxeldata_3d.vd.assign_transforms(common=transforms["atlas"])
     expected = [
         [0, -0.5, 0, -4],
         [1 / 3, 0, 0, -10 / 3],
@@ -135,7 +135,7 @@ def test_get_relative_transform_requires_transform_on_both_sides(
     sample_voxeldata_3d: xr.DataArray, missing_side: str
 ) -> None:
     """A transform missing from either array raises a `KeyError` naming it."""
-    with_transform = sample_voxeldata_3d.vd.set_transform("lab", np.eye(4))
+    with_transform = sample_voxeldata_3d.vd.assign_transforms(lab=np.eye(4))
     source, target = (
         (sample_voxeldata_3d, with_transform)
         if missing_side == "source"
@@ -156,9 +156,9 @@ def test_view_selection_slices_space_transforms(
     positions: list[int],
 ) -> None:
     """Selecting views slices stacked transforms and leaves shared ones whole."""
-    data = sample_voxeldata_views.vd.set_transform(
-        "lab", view_affines
-    ).vd.set_transform("shared", np.eye(4))
+    data = sample_voxeldata_views.vd.assign_transforms(
+        lab=view_affines, shared=np.eye(4)
+    )
     selected = data.isel(view=indexer)
     expected = (
         view_affines[positions[0]]
@@ -175,7 +175,7 @@ def test_spatial_selection_preserves_space_transforms(
     sample_voxeldata_views: xr.DataArray, view_affines: np.ndarray
 ) -> None:
     """Selecting voxels does not slice transforms stacked along a geometry dim."""
-    data = sample_voxeldata_views.vd.set_transform("lab", view_affines)
+    data = sample_voxeldata_views.vd.assign_transforms(lab=view_affines)
     np.testing.assert_array_equal(data.isel(j=1).vd.transforms["lab"], view_affines)
 
 
@@ -183,9 +183,9 @@ def test_concat_merges_space_transforms(
     sample_voxeldata_views: xr.DataArray, view_affines: np.ndarray
 ) -> None:
     """Concatenating views stacks per-view transforms in order and keeps shared ones."""
-    data = sample_voxeldata_views.vd.set_transform(
-        "lab", view_affines
-    ).vd.set_transform("shared", np.eye(4))
+    data = sample_voxeldata_views.vd.assign_transforms(
+        lab=view_affines, shared=np.eye(4)
+    )
     combined = xr.concat(
         [data.isel(view=slice(1, 2)), data.isel(view=slice(0, 1))], dim="view"
     )
@@ -207,14 +207,14 @@ def test_concat_rejects_incompatible_transforms(
     sample_voxeldata_views: xr.DataArray, case: str, message: str
 ) -> None:
     """Concatenation needs equal transform names, equal shared ones, and one form."""
-    left = sample_voxeldata_views.isel(view=slice(0, 1)).vd.set_transform(
-        "lab", np.eye(4)
+    left = sample_voxeldata_views.isel(view=slice(0, 1)).vd.assign_transforms(
+        lab=np.eye(4)
     )
     right = sample_voxeldata_views.isel(view=slice(1, 2))
     if case == "shared":
-        right = right.vd.set_transform("lab", np.diag([2.0, 2.0, 2.0, 1.0]))
+        right = right.vd.assign_transforms(lab=np.diag([2.0, 2.0, 2.0, 1.0]))
     elif case == "mixed":
-        right = right.vd.set_transform("lab", np.eye(4)[None])
+        right = right.vd.assign_transforms(lab=np.eye(4)[None])
     with pytest.raises(ValueError, match=message):
         xr.concat([left, right], dim="view")
 
@@ -233,17 +233,17 @@ def test_transform_validation(
 ) -> None:
     """A transform must be a finite homogeneous `(4, 4)` matrix or a full stack."""
     with pytest.raises(ValueError, match=message):
-        sample_voxeldata_3d.vd.set_transform("bad", affine)
+        sample_voxeldata_3d.vd.assign_transforms(bad=affine)
     assert sample_voxeldata_3d.vd.transforms == {}
 
 
 @pytest.mark.parametrize("value", [lambda p: p, "identity", object()])
-def test_set_transform_rejects_non_affine_kinds(
+def test_assign_transforms_rejects_non_affine_kinds(
     sample_voxeldata_3d: xr.DataArray, value: object
 ) -> None:
     """Only affine matrices are supported, so other transform kinds raise."""
     with pytest.raises(TypeError, match="only affine transforms are supported"):
-        sample_voxeldata_3d.vd.set_transform("bad", value)
+        sample_voxeldata_3d.vd.assign_transforms(bad=value)
     assert sample_voxeldata_3d.vd.transforms == {}
 
 
@@ -252,9 +252,27 @@ def test_transforms_may_have_different_scales_per_grid(
 ) -> None:
     """Transforms may scale each grid differently and do not affect index equality."""
     lab_transforms = np.stack([np.eye(4), np.diag([2.0, 3.0, 4.0, 1.0])])
-    data = sample_voxeldata_views.vd.set_transform("lab", lab_transforms)
+    data = sample_voxeldata_views.vd.assign_transforms(lab=lab_transforms)
     np.testing.assert_array_equal(data.vd.transforms["lab"], lab_transforms)
     assert data.vd.index.equals(sample_voxeldata_views.vd.index)
+
+
+def test_transforms_are_assigned_and_dropped_by_name(
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
+) -> None:
+    """Several transforms are set or removed at once; the mapping itself is read-only."""
+    data = sample_voxeldata_3d.vd.assign_transforms(
+        {"lab": transforms["lab"]}, atlas=transforms["atlas"]
+    )
+    assert set(data.vd.transforms) == {"lab", "atlas"}
+    replaced = data.vd.assign_transforms(lab=np.eye(4))
+    np.testing.assert_array_equal(replaced.vd.transforms["lab"], np.eye(4))
+    np.testing.assert_array_equal(replaced.vd.transforms["atlas"], transforms["atlas"])
+    assert data.vd.drop_transforms(["lab", "atlas"]).vd.transforms == {}
+    with pytest.raises(KeyError, match="scanner"):
+        data.vd.drop_transforms(["lab", "scanner"])
+    with pytest.raises(TypeError):
+        data.vd.transforms["scanner"] = np.eye(4)  # type: ignore[index]
 
 
 @pytest.mark.parametrize("inplace", [False, True])
@@ -266,7 +284,7 @@ def test_transform_mutators_and_world_units_preserve_geometry(
     """Transform and unit setters return copies by default and the input in place."""
     data = sample_voxeldata_3d
     before = data.copy(deep=True)
-    with_transform = data.vd.set_transform("lab", transforms["lab"], inplace=inplace)
+    with_transform = data.vd.assign_transforms(lab=transforms["lab"], inplace=inplace)
     assert (with_transform is data) is inplace
     changed = with_transform.vd.set_world_units("um", inplace=inplace)
     assert (changed is with_transform) is inplace
@@ -274,7 +292,7 @@ def test_transform_mutators_and_world_units_preserve_geometry(
     assert changed.attrs["units"] == "a.u."
     np.testing.assert_array_equal(changed.vd.transforms["lab"], transforms["lab"])
     np.testing.assert_array_equal(changed.vd.voxel_to_world, before.vd.voxel_to_world)
-    removed = changed.vd.remove_transform("lab", inplace=inplace)
+    removed = changed.vd.drop_transforms("lab", inplace=inplace)
     assert (removed is changed) is inplace
     assert removed.vd.transforms == {}
     if not inplace:

@@ -100,7 +100,7 @@ def test_reindex_preserves_samples_world_and_transforms(
     request: pytest.FixtureRequest, fixture: str, inplace: bool
 ) -> None:
     """Rebasing labels to zero folds crop, stride, and flips into the affine."""
-    data = request.getfixturevalue(fixture).vd.set_transform("lab", np.eye(4))
+    data = request.getfixturevalue(fixture).vd.assign_transforms(lab=np.eye(4))
     cropped = data.isel(k=slice(1, 2), j=slice(None, None, 2), i=slice(None, None, -2))
     before = cropped.copy(deep=True)
     result = cropped.vd.reindex_voxels(inplace=inplace)
@@ -136,8 +136,8 @@ def test_reindex_like_matches_reference_labels_without_replacing_transforms(
     sample_voxeldata_3d: xr.DataArray, plain_volume: xr.DataArray, inplace: bool
 ) -> None:
     """Adopting reference labels needs the same world grid and keeps source transforms."""
-    reference = sample_voxeldata_3d.isel(i=slice(None, None, 2)).vd.set_transform(
-        "reference_only", np.eye(4)
+    reference = sample_voxeldata_3d.isel(i=slice(None, None, 2)).vd.assign_transforms(
+        reference_only=np.eye(4)
     )
     values = np.arange(12).reshape(2, 3, 2)
     source = vd.create_voxeldata(
@@ -171,7 +171,7 @@ def test_view_reindex_like_preserves_per_view_world_coordinates(
 ) -> None:
     """Per-view grids adopt reference labels without moving in world space."""
     reference = sample_voxeldata_views.isel(i=slice(None, None, 2))
-    source = reference.vd.reindex_voxels().vd.set_transform("source_only", np.eye(4))
+    source = reference.vd.reindex_voxels().vd.assign_transforms(source_only=np.eye(4))
     result = source.vd.reindex_voxels_like(reference)
     assert set(result.vd.transforms) == {"source_only"}
     np.testing.assert_array_equal(result.coords["i"], [0, 2])
@@ -214,7 +214,7 @@ def test_apply_rejects_invalid_actions(
     message: str,
 ) -> None:
     """An action is a finite homogeneous matrix stacked along unique nonspatial dims."""
-    data = sample_voxeldata_views.vd.set_transform("lab", np.eye(4))
+    data = sample_voxeldata_views.vd.assign_transforms(lab=np.eye(4))
     with pytest.raises(ValueError, match=message):
         data.vd.apply(affine, **kwargs)
 
@@ -287,7 +287,7 @@ def test_world_operations_preserve_samples_labels_and_reexpress_transforms(
     data = sample_voxeldata_views.isel(i=slice(None, None, -2))
     stored = {**transforms, "stacked": np.stack(list(transforms.values()))}
     for name, transform in stored.items():
-        data = data.vd.set_transform(name, transform)
+        data = data.vd.assign_transforms({name: transform})
     before = data.copy(deep=True)
     # Midpoint of the enclosing bounds, not the first grid's center.
     pivot = np.array([60.5, 12, 38.5])

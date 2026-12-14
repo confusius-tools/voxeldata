@@ -14,7 +14,7 @@ def test_mask_accessor_selects_samples_and_reconstructs_full_grid(
     data = sample_voxeldata_3dt
     mask = make_sample_voxeldata_mask()
     mask.data.flat[[0, 5, 23]] = True
-    mask = mask.vd.set_transform("lab", np.diag([2.0, 3.0, 4.0, 1.0]))
+    mask = mask.vd.assign_transforms(lab=np.diag([2.0, 3.0, 4.0, 1.0]))
     signals = data.vd.extract_with_mask(mask)
     assert signals.dims == ("time", "space")
     np.testing.assert_array_equal(signals, data.values.reshape(4, -1)[:, [0, 5, 23]])
