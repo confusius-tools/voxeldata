@@ -83,9 +83,9 @@ They follow these conventions:
   needs a single grid. You can also pass a world point, as a `(z, y, x)` sequence or a
   mapping like `.vd.origin`.
 
-These operations re-express [space transforms](voxeldata.md#reference-spaces) in the new
-world space, so they still reach the same spaces. They return a new array, unless you
-pass `inplace=True`, which needs all three voxel dimensions.
+These operations re-express [space transforms](voxeldata.md#reference-spaces) in the
+new world space, so they still reach the same spaces. They return a new array, unless
+you pass `inplace=True`.
 
 To move the grid by any `(4, 4)` world-space affine, use
 [`.vd.apply_affine`][voxeldata.accessors.VoxelDataAccessor.apply_affine]; to make a

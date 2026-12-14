@@ -11,7 +11,7 @@ VoxelData array with a mask or a label map, and rebuilds the volume afterwards. 
 operation is a [`.vd`][voxeldata.accessors.VoxelDataAccessor] method and a function in
 [`voxeldata.extract`](../api/extract.md).
 
-The examples use this small time series:
+The examples use this small VoxelData array with five time points:
 
 ```pycon
 >>> import numpy as np
@@ -24,10 +24,10 @@ The examples use this small time series:
 ... )
 ```
 
-## Masks
+## Binary Masks
 
 [`.vd.extract_with_mask`][voxeldata.accessors.VoxelDataAccessor.extract_with_mask]
-keeps the voxels selected by a mask and flattens them into a `space` dimension. The
+keeps the voxels selected by a binary mask and flattens them into a `space` dimension. The
 mask is a VoxelData array on the same grid, either boolean or numeric with zero as
 background and a single nonzero value:
 
