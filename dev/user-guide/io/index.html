@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -1236,9 +1236,7 @@ array again:</p>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">with</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_array</span><span class="p">(</span><span class="s2">"recording.zarr"</span><span class="p">)</span> <span class="k">as</span> <span class="n">restored</span><span class="p">:</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">volume</span> <span class="o">=</span> <span class="n">restored</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
 </span></code></pre></div>
-<p>Use NetCDF when another tool needs it, and Zarr otherwise, since it handles large
-chunked arrays better. As in Xarray, saving to
-an existing Zarr store raises unless you pass a
+<p>As in Xarray, saving to an existing Zarr store raises unless you pass a
 <a href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.to_zarr.html"><code>mode</code></a>, while
 NetCDF overwrites existing files.</p>
 <h2 id="datasets-and-trees">Datasets and Trees<a class="headerlink" href="#datasets-and-trees" title="Permanent link">&para;</a></h2>
@@ -1262,8 +1260,19 @@ result is a VoxelData array:</p>
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;load_array&lt;/span&gt;" href="../../api/io/#voxeldata.io.load_array"><code>vd.load_array</code></a>:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">registered</span> <span class="o">=</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_array</span><span class="p">(</span><span class="s2">"registration.zarr"</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="s2">"images"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"registered"</span><span class="p">)</span>
 </span></code></pre></div>
-<p>Save related arrays in one call rather than several. A single save computes the Dask
-tasks they share once.</p>
+<p>When several lazy arrays come from the same computation, save them together. Each
+save computes its arrays from scratch, so saving them one by one repeats the work they
+share:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">processed</span> <span class="o">=</span> <span class="n">expensive_step</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1"># Lazy: nothing is computed yet.</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">valid</span> <span class="o">=</span> <span class="n">processed</span> <span class="o">&gt;</span> <span class="mi">0</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># Runs expensive_step twice, once per save.</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">vd</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">processed</span><span class="p">,</span> <span class="s2">"processed.zarr"</span><span class="p">)</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="n">vd</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">valid</span><span class="p">,</span> <span class="s2">"valid.zarr"</span><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="c1"># Runs expensive_step once.</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">vd</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">({</span><span class="s2">"processed"</span><span class="p">:</span> <span class="n">processed</span><span class="p">,</span> <span class="s2">"valid"</span><span class="p">:</span> <span class="n">valid</span><span class="p">}),</span> <span class="s2">"results.zarr"</span><span class="p">)</span>
+</span></code></pre></div>
 <h2 id="lazy-loading">Lazy Loading<a class="headerlink" href="#lazy-loading" title="Permanent link">&para;</a></h2>
 <p>When Dask is installed, for example with the <code>lazy</code> extra, the loaders return Dask
 arrays chunked like the store, so nothing is read until you compute. Pass a <code>chunks</code>
