@@ -3,7 +3,7 @@
 import itertools
 import math
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Literal, TypeAlias
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 import xarray as xr
@@ -112,7 +112,7 @@ def get_bounding_box(data: xr.DataArray) -> dict[str, tuple[float, float]]:
     }
 
 
-TransformCenter: TypeAlias = (
+type TransformCenter = (
     Literal["origin", "geometry"] | Sequence[float] | Mapping[str, float] | np.ndarray
 )
 """Transform pivot: a named point or an explicit world `(z, y, x)` point."""

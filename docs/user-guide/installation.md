@@ -4,7 +4,7 @@ icon: lucide/download
 
 # Installation
 
-VoxelData supports Python 3.11 to 3.14. We recommend [uv](https://docs.astral.sh/uv/),
+VoxelData supports Python 3.12 to 3.14. We recommend [uv](https://docs.astral.sh/uv/),
 but any Python package manager works.
 
 ## Install with uv (recommended)
