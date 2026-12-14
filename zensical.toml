@@ -1,6 +1,7 @@
 [project]
 site_name = "VoxelData"
 site_description = "Spatially referenced voxel arrays built on xarray."
+site_url = "https://confusius.tools/voxeldata/"
 site_author = "The VoxelData developers"
 copyright = "Copyright © 2026 The VoxelData developers"
 docs_dir = "docs"
