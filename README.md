@@ -4,7 +4,7 @@
 [![ConfUSIus preprint DOI](https://img.shields.io/badge/DOI-10.64898%2F2026.10.27.762250-8b7ff7?style=flat-square)](https://doi.org/10.64898/2026.10.27.762250)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/mZd87tgmy2)
 
-# VoxelData
+# VoxelData <img src="docs/images/voxeldata-logo.svg" width="200" title="VoxelData" alt="VoxelData" align="right">
 
 VoxelData is a small data model for spatially referenced voxel arrays, built on
 [Xarray](https://docs.xarray.dev). It works for any imaging modality.

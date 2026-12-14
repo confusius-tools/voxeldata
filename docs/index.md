@@ -10,6 +10,8 @@ hide:
 
 <div class="hero-banner" markdown>
 
+<img src="images/voxeldata-logo.svg" alt="VoxelData" class="hero-logo">
+
 <p class="hero-title">Voxel<span class="hero-accent">Data</span></p>
 
 <p class="hero-tagline">A small, modality-independent data model for spatially referenced voxel arrays, built on xarray.</p>
