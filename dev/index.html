@@ -17,13 +17,13 @@
       
       
       
-        <link rel="next" href="./api/geometry/">
+        <link rel="next" href="./api/">
       
       
         
       
       
-      <link rel="icon" href="../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="./assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -218,6 +218,10 @@
       
       
         
+          
+        
+      
+        
       
         
       
@@ -242,7 +246,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="./api/geometry/" class="md-tabs__link">
+        <a href="./api/" class="md-tabs__link">
           
   
   API Reference
@@ -422,6 +426,10 @@
     
       
         
+          
+        
+      
+        
       
         
       
@@ -459,8 +467,9 @@
         <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="./api/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -473,8 +482,14 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         
           <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
@@ -488,31 +503,6 @@
             <ul class="md-nav__list" data-md-scrollfix>
               
                 
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./api/geometry/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Geometry
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
               
                 
                   
@@ -524,6 +514,8 @@
       <a href="./api/create/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></svg>
   
   <span class="md-ellipsis">
     
@@ -552,10 +544,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-input" viewBox="0 0 24 24"><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M14 2v5a1 1 0 0 0 1 1h5M2 15h10M9 18l3-3-3-3"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Persistence
+  Input/Output
 
     
   </span>
@@ -578,6 +572,8 @@
       <a href="./api/validation/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
   
   <span class="md-ellipsis">
     
@@ -602,14 +598,45 @@
   
   
     <li class="md-nav__item">
-      <a href="./api/affine/" class="md-nav__link">
+      <a href="./api/geometry/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-move-3d" viewBox="0 0 24 24"><path d="M5 3v16h16M5 19l6-6"/><path d="m2 6 3-3 3 3M18 16l3 3-3 3"/></svg>
   
   <span class="md-ellipsis">
     
   
-  Affine operations
+  Geometry
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./api/affine/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rotate-3d" viewBox="0 0 24 24"><path d="m15.194 13.707 3.814 1.86-1.86 3.814M16.472 7.528A5 10 0 1 0 13 21.798"/><path d="M21.798 11A10 5 0 1 0 19 15.57"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Affine Operations
 
     
   </span>
@@ -638,7 +665,7 @@
   <span class="md-ellipsis">
     
   
-  Coordinate spacing
+  Coordinate Spacing
 
     
   </span>
@@ -696,7 +723,7 @@
   <span class="md-ellipsis">
     
   
-  Masks and labels
+  Masks and Labels
 
     
   </span>
@@ -720,10 +747,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-brackets" viewBox="0 0 24 24"><path d="M16 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3M8 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Accessors
+  Xarray Accessor
 
     
   </span>
@@ -747,10 +776,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1zM2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Dimensions
+  Dimension Names
 
     
   </span>

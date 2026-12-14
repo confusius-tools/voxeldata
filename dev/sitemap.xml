@@ -4,6 +4,9 @@
         <loc>https://confusius.tools/voxeldata/dev/</loc>
       </url>
       <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/</loc>
+      </url>
+      <url>
         <loc>https://confusius.tools/voxeldata/dev/api/accessors/</loc>
       </url>
       <url>

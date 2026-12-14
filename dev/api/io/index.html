@@ -25,12 +25,12 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
       
-        <title>Persistence - VoxelData</title>
+        <title>Input/Output - VoxelData</title>
       
     
     
@@ -124,7 +124,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Persistence
+              Input/Output
             
           </span>
         </div>
@@ -220,6 +220,10 @@
       
       
         
+          
+        
+      
+        
       
         
       
@@ -244,7 +248,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../geometry/" class="md-tabs__link">
+        <a href="../" class="md-tabs__link">
           
   
   API Reference
@@ -326,6 +330,10 @@
     
       
         
+          
+        
+      
+        
       
         
       
@@ -364,8 +372,9 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -378,8 +387,14 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         
           <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
@@ -393,31 +408,6 @@
             <ul class="md-nav__list" data-md-scrollfix>
               
                 
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../geometry/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Geometry
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
               
                 
                   
@@ -429,6 +419,8 @@
       <a href="../create/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></svg>
   
   <span class="md-ellipsis">
     
@@ -466,10 +458,12 @@
           
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-input" viewBox="0 0 24 24"><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M14 2v5a1 1 0 0 0 1 1h5M2 15h10M9 18l3-3-3-3"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Persistence
+  Input/Output
 
     
   </span>
@@ -483,10 +477,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-input" viewBox="0 0 24 24"><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M14 2v5a1 1 0 0 0 1 1h5M2 15h10M9 18l3-3-3-3"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Persistence
+  Input/Output
 
     
   </span>
@@ -510,50 +506,6 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#dataset-and-tree-conventions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Dataset and tree conventions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-representation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Storage representation
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#loading-chunking-and-writing-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Loading, chunking, and writing options
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#shared-execution-and-limits" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Shared execution and limits
-      </span>
-    </span>
-  </a>
-  
-</li>
       
         <li class="md-nav__item">
   <a href="#voxeldata.io" class="md-nav__link">
@@ -636,6 +588,8 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+  
   <span class="md-ellipsis">
     
   
@@ -659,14 +613,45 @@
   
   
     <li class="md-nav__item">
-      <a href="../affine/" class="md-nav__link">
+      <a href="../geometry/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-move-3d" viewBox="0 0 24 24"><path d="M5 3v16h16M5 19l6-6"/><path d="m2 6 3-3 3 3M18 16l3 3-3 3"/></svg>
   
   <span class="md-ellipsis">
     
   
-  Affine operations
+  Geometry
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../affine/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rotate-3d" viewBox="0 0 24 24"><path d="m15.194 13.707 3.814 1.86-1.86 3.814M16.472 7.528A5 10 0 1 0 13 21.798"/><path d="M21.798 11A10 5 0 1 0 19 15.57"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Affine Operations
 
     
   </span>
@@ -695,7 +680,7 @@
   <span class="md-ellipsis">
     
   
-  Coordinate spacing
+  Coordinate Spacing
 
     
   </span>
@@ -753,7 +738,7 @@
   <span class="md-ellipsis">
     
   
-  Masks and labels
+  Masks and Labels
 
     
   </span>
@@ -777,10 +762,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-brackets" viewBox="0 0 24 24"><path d="M16 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3M8 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Accessors
+  Xarray Accessor
 
     
   </span>
@@ -804,10 +791,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1zM2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Dimensions
+  Dimension Names
 
     
   </span>
@@ -867,50 +856,6 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#dataset-and-tree-conventions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Dataset and tree conventions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#storage-representation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Storage representation
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#loading-chunking-and-writing-options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Loading, chunking, and writing options
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#shared-execution-and-limits" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Shared execution and limits
-      </span>
-    </span>
-  </a>
-  
-</li>
       
         <li class="md-nav__item">
   <a href="#voxeldata.io" class="md-nav__link">
@@ -1018,6 +963,10 @@
     
       
         
+          
+        
+      
+        
       
         
       
@@ -1042,7 +991,7 @@
     
     
       <li class="md-path__item">
-        <a href="../geometry/" class="md-path__link">
+        <a href="../" class="md-path__link">
           
   
   <span class="md-ellipsis">
@@ -1065,183 +1014,7 @@
                   
 
 
-<h1 id="persistence">Persistence<a class="headerlink" href="#persistence" title="Permanent link">&para;</a></h1>
-<p>Install the optional storage backends:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s1">'voxeldata[io]'</span>
-</span></code></pre></div>
-<p>Use <code>save</code> and the explicit loaders rather than raw Xarray writers/readers to restore the
-<code>VoxelToWorldIndex</code> automatically:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">voxeldata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vd</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">vd</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"volume.zarr"</span><span class="p">)</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">with</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_array</span><span class="p">(</span><span class="s2">"volume.zarr"</span><span class="p">)</span> <span class="k">as</span> <span class="n">restored</span><span class="p">:</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">volume</span> <span class="o">=</span> <span class="n">restored</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">k</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">vd</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="s2">"volume.nc"</span><span class="p">)</span>  <span class="c1"># .netcdf is also supported.</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">with</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_array</span><span class="p">(</span><span class="s2">"volume.nc"</span><span class="p">,</span> <span class="n">chunks</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="k">as</span> <span class="n">restored</span><span class="p">:</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">volume</span> <span class="o">=</span> <span class="n">restored</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
-</span></code></pre></div>
-<p>Both formats preserve signal values, ordinary coordinates (including native voxel
-labels, auxiliary coordinates, and multidimensional timestamps), spatial units,
-ordered geometry dependencies, and shared or stacked space transforms. Saving restores
-scalar-selected voxel dimensions and places <code>(k, j, i)</code> last without mutating the
-input; other dimensions keep their order on disk and on reload. Loading returns
-validated VoxelData. Shared geometry stays shared regardless of timestamp or other
-nonspatial dimensions.</p>
-<h2 id="dataset-and-tree-conventions">Dataset and tree conventions<a class="headerlink" href="#dataset-and-tree-conventions" title="Permanent link">&para;</a></h2>
-<p>These are conventions for ordinary Xarray containers, not wrapper classes:</p>
-<ul>
-<li>A <strong>VoxelData dataset</strong> contains zero or more spatial VoxelData variables sharing
-  one grid, units, ordered geometry dependencies, and space transforms. It may also
-  contain arbitrary nonspatial variables, coordinates, and attributes.</li>
-<li>A <strong>VoxelData tree</strong> contains these datasets at spatial leaf nodes. Grouping
-  ancestors must not carry native <code>k/j/i</code> or derived <code>z/y/x</code> coordinates or
-  dimensions. Spatial coordinates and geometry dependencies belong locally to
-  each spatial leaf, preventing inherited-grid alignment. Different leaves can
-  have different grids. Nonspatial nodes and empty grouping nodes are preserved.</li>
-<li>Variables using any spatial dimension must satisfy the array contract; partial
-  spatial variables and missing <code>VoxelToWorldIndex</code> objects are rejected, not
-  treated as diagnostics. Scalar-selected voxel dimensions are restored during
-  saving, promoting their shared scalar coordinates to dimension coordinates.</li>
-<li>Selecting any restored spatial variable returns a valid VoxelData DataArray
-  directly. No additional index attachment or canonicalization is needed.</li>
-</ul>
-<p>Container I/O is <strong>Zarr-only</strong>. Array NetCDF behavior is unchanged. Choose the
-return type explicitly; loaders do not guess based on store contents:</p>
-<table>
-<thead>
-<tr>
-<th>Loader</th>
-<th>Return type</th>
-<th>Selection</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>load_array</code></td>
-<td>DataArray</td>
-<td>Optional <code>group</code> and <code>variable</code></td>
-</tr>
-<tr>
-<td><code>load_dataset</code></td>
-<td>Dataset</td>
-<td>Optional <code>group</code>; defaults to root</td>
-</tr>
-<tr>
-<td><code>load_tree</code></td>
-<td>DataTree</td>
-<td>Complete hierarchy</td>
-</tr>
-</tbody>
-</table>
-<p>The former <code>load</code> entry point is replaced by <code>load_array</code>. A root-only Dataset
-store can also be opened with <code>load_tree</code>. Variable names, diagnostics, and group
-names are consumer-defined; no acquisition or registration conventions are inferred.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">images</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">({</span><span class="s2">"image"</span><span class="p">:</span> <span class="n">image</span><span class="p">,</span> <span class="s2">"valid"</span><span class="p">:</span> <span class="n">validity_mask</span><span class="p">,</span> <span class="s2">"score"</span><span class="p">:</span> <span class="n">score</span><span class="p">})</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">results</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataTree</span><span class="o">.</span><span class="n">from_dict</span><span class="p">({</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="s2">"/registered"</span><span class="p">:</span> <span class="n">images</span><span class="p">,</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="s2">"/fields/forward"</span><span class="p">:</span> <span class="n">forward_field</span><span class="o">.</span><span class="n">to_dataset</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"displacement"</span><span class="p">),</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="s2">"/empty"</span><span class="p">:</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(),</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">})</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">write</span> <span class="o">=</span> <span class="n">vd</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="s2">"results.zarr"</span><span class="p">,</span> <span class="n">compute</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="n">write</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>  <span class="c1"># All leaves share one writer and one Dask write graph.</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">with</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_tree</span><span class="p">(</span><span class="s2">"results.zarr"</span><span class="p">)</span> <span class="k">as</span> <span class="n">restored</span><span class="p">:</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">vd</span><span class="o">.</span><span class="n">validate_voxeldata</span><span class="p">(</span><span class="n">restored</span><span class="p">[</span><span class="s2">"registered"</span><span class="p">][</span><span class="s2">"image"</span><span class="p">])</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="k">with</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s2">"results.zarr"</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="s2">"registered"</span><span class="p">)</span> <span class="k">as</span> <span class="n">restored</span><span class="p">:</span>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>    <span class="n">vd</span><span class="o">.</span><span class="n">validate_voxeldata</span><span class="p">(</span><span class="n">restored</span><span class="p">[</span><span class="s2">"valid"</span><span class="p">])</span>
-</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>
-</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">with</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_array</span><span class="p">(</span><span class="s2">"results.zarr"</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="s2">"registered"</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s2">"image"</span><span class="p">)</span> <span class="k">as</span> <span class="n">restored</span><span class="p">:</span>
-</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">volume</span> <span class="o">=</span> <span class="n">restored</span><span class="o">.</span><span class="n">isel</span><span class="p">(</span><span class="n">time</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">compute</span><span class="p">()</span>
-</span></code></pre></div>
-<p>For a single grid, save <code>images</code> directly and use <code>load_dataset</code> without <code>group</code>.
-Tree encoding follows Xarray's nested mapping: absolute group path, then variable
-name. Writing a tree underneath a <code>group</code> prefix is not supported by Xarray.
-Xarray 2026.9.0 or newer is required for the shared writer and correct transposition
-of lazy world coordinates with multiple geometry dependencies.</p>
-<h2 id="storage-representation">Storage representation<a class="headerlink" href="#storage-representation" title="Permanent link">&para;</a></h2>
-<p>Derived <code>z/y/x</code> coordinates are not written: even oblique world coordinates are
-rebuilt lazily from the affine and the stored native voxel labels. These reserved
-attributes on the signal variable describe the index:</p>
-<table>
-<thead>
-<tr>
-<th>Attribute</th>
-<th>Content</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>voxel_to_world</code></td>
-<td>Shared <code>(4, 4)</code> matrix or geometry-shaped stack</td>
-</tr>
-<tr>
-<td><code>voxel_to_world_units</code></td>
-<td>Spatial unit string</td>
-</tr>
-<tr>
-<td><code>voxel_to_world_geometry_dims</code></td>
-<td>Ordered geometry dimension names; empty for shared geometry</td>
-</tr>
-<tr>
-<td><code>voxel_to_world_named_transforms</code></td>
-<td>Target space name to shared matrix or full geometry-shaped stack</td>
-</tr>
-</tbody>
-</table>
-<p>Zarr uses JSON-native lists and dictionaries. NetCDF stores the matrix, dimension names,
-and transform mapping as JSON strings because its attributes cannot represent these nested
-structures. The units remain a plain string in both formats. Loading consumes the
-reserved attributes and reconstructs the index, including its space transforms.
-Containers reuse the same per-spatial-variable metadata,
-with no dense world coordinates. The reserved root attribute <code>__voxeldata_tree_name__</code>
-preserves a tree's root name and is consumed by <code>load_tree</code>; ordinary node names are
-Zarr group names.</p>
-<p>User attributes follow backend restrictions. For Zarr, NumPy values are converted
-to Python containers, and unsupported objects are dropped with a warning (also for
-coordinate attributes). For NetCDF, unsupported user attributes raise a backend
-error; encode nested dictionaries yourself or use Zarr. No atlas colormaps or other
-modality-specific objects are reconstructed.</p>
-<h2 id="loading-chunking-and-writing-options">Loading, chunking, and writing options<a class="headerlink" href="#loading-chunking-and-writing-options" title="Permanent link">&para;</a></h2>
-<p>All loaders use storage-aligned Dask chunks (<code>chunks={}</code>) by default when Dask is
-installed, for example through <code>voxeldata[lazy]</code>. Without Dask, it uses backend lazy
-indexing, so <code>voxeldata[io]</code> still works on its own. Pass <code>chunks=None</code> to disable
-Dask explicitly, or a chunk mapping to override storage chunking. Backend lazy
-indexing defers reads until values are needed, but does not defer arithmetic as
-Dask does. Geometry/coordinate validation may read coordinates, but does not
-compute signal data. Close loaded arrays when done, or use a context manager as
-above.</p>
-<p>Additional options pass through to Xarray, including <code>engine</code>, <code>group</code>, encoding,
-and chunking options where supported. <code>save(..., compute=False)</code> returns Xarray's
-delayed write; compute it to write the signal. Dask is required for deferred writes.</p>
-<p>Existing-file behavior follows Xarray: Zarr creates without overwriting by default,
-while NetCDF overwrites by default. Set <code>mode</code> explicitly as needed. Incremental
-Zarr writes (<code>append_dim</code>, <code>region</code>, or modes <code>a</code>, <code>a-</code>, <code>r+</code>) are rejected because
-they would not merge affine stacks and space transforms correctly. Save the complete
-array instead.</p>
-<p>Loading an array from a dataset with multiple variables requires <code>load_array(...,
-variable="name")</code>. Files without voxel-to-world metadata are rejected; open foreign data
-with Xarray and construct VoxelData explicitly.</p>
-<h2 id="shared-execution-and-limits">Shared execution and limits<a class="headerlink" href="#shared-execution-and-limits" title="Permanent link">&para;</a></h2>
-<p>Save related outputs in <strong>one</strong> Dataset or DataTree. The container-wide writer
-submits all chunk sources and targets together, allowing expensive shared Dask
-source tasks to execute once per chunk. Separate deferred saves followed by a
-joint <code>dask.compute</code> do not provide the same guarantee. Saving does not call
-<code>.persist()</code> or materialize the complete signal. Both immediate and deferred
-container saves use the same shared writer.</p>
-<p><code>compute=False</code> leaves signal computation deferred but creates metadata eagerly.
-Write failures propagate during computation and may leave a partial store; writes
-are not transactional. Default existing-store protection still applies. Append,
-region, and update modes remain unsupported; chunked execution of a complete save
-is not append support.</p>
-<p>Tiny instrumented tests check source execution counts and release of source chunks
-under synchronous and two-worker threaded scheduling. They are not full
-larger-than-RAM qualification. Actual peak memory depends on chunk sizes, upstream
-task working sets, graph dependencies, and scheduler concurrency. Coordinates and
-geometry metadata may be read eagerly for validation.</p>
+<h1 id="voxeldataio"><code>voxeldata.io</code><a class="headerlink" href="#voxeldataio" title="Permanent link">&para;</a></h1>
 
 
 <div class="doc doc-object doc-module">
@@ -1256,7 +1029,7 @@ geometry metadata may be read eagerly for validation.</p>
 
     <div class="doc doc-contents first">
 
-        <p>Persistence for VoxelData arrays, datasets, and trees.</p>
+        <p>Saving and loading VoxelData arrays, datasets, and trees.</p>
 
 
 
@@ -1715,6 +1488,9 @@ store-wide affine stacks and space transforms.</p>
 
 
 
+
+  
+  
 
 
 

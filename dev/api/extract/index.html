@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -220,6 +220,10 @@
       
       
         
+          
+        
+      
+        
       
         
       
@@ -244,7 +248,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../geometry/" class="md-tabs__link">
+        <a href="../" class="md-tabs__link">
           
   
   API Reference
@@ -326,6 +330,10 @@
     
       
         
+          
+        
+      
+        
       
         
       
@@ -364,8 +372,9 @@
         <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
         
           
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
-            
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -378,8 +387,14 @@
   
   
 
-            <span class="md-nav__icon md-icon"></span>
-          </label>
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
         
         
           <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
@@ -393,31 +408,6 @@
             <ul class="md-nav__list" data-md-scrollfix>
               
                 
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../geometry/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Geometry
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
               
                 
                   
@@ -429,6 +419,8 @@
       <a href="../create/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8M12 8v8"/></svg>
   
   <span class="md-ellipsis">
     
@@ -457,10 +449,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-input" viewBox="0 0 24 24"><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1"/><path d="M14 2v5a1 1 0 0 0 1 1h5M2 15h10M9 18l3-3-3-3"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Persistence
+  Input/Output
 
     
   </span>
@@ -483,6 +477,8 @@
       <a href="../validation/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
   
   <span class="md-ellipsis">
     
@@ -507,14 +503,45 @@
   
   
     <li class="md-nav__item">
-      <a href="../affine/" class="md-nav__link">
+      <a href="../geometry/" class="md-nav__link">
         
   
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-move-3d" viewBox="0 0 24 24"><path d="M5 3v16h16M5 19l6-6"/><path d="m2 6 3-3 3 3M18 16l3 3-3 3"/></svg>
   
   <span class="md-ellipsis">
     
   
-  Affine operations
+  Geometry
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../affine/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rotate-3d" viewBox="0 0 24 24"><path d="m15.194 13.707 3.814 1.86-1.86 3.814M16.472 7.528A5 10 0 1 0 13 21.798"/><path d="M21.798 11A10 5 0 1 0 19 15.57"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Affine Operations
 
     
   </span>
@@ -543,7 +570,7 @@
   <span class="md-ellipsis">
     
   
-  Coordinate spacing
+  Coordinate Spacing
 
     
   </span>
@@ -626,89 +653,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
+  <a href="#voxeldata.extract" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Installation
+        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;extract
       </span>
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#example" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Example
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#matching-binary-masks-by-label" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Matching binary masks by label
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;extract_with_mask
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="extract_with_mask">
+    <nav class="md-nav" aria-label="extract">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask(data)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;data
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask(mask)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;mask
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask(join)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;join
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#voxeldata.extract.extract_with_labels" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -717,14 +673,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="extract_with_labels">
-      <ul class="md-nav__list">
+</li>
         
           <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_labels(data)" class="md-nav__link">
+  <a href="#voxeldata.extract.extract_with_mask" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;data
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;extract_with_mask
       </span>
     </span>
   </a>
@@ -732,104 +687,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_labels(labels)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;labels
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_labels(reduction)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;reduction
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#voxeldata.extract.unmask" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;unmask
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="unmask">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(signals)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;signals
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(mask)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;mask
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(new_dims)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;new_dims
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(new_dims_coords)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;new_dims_coords
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(attrs)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;attrs
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(fill_value)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;fill_value
       </span>
     </span>
   </a>
@@ -866,7 +727,7 @@
   <span class="md-ellipsis">
     
   
-  Masks and labels
+  Masks and Labels
 
     
   </span>
@@ -890,10 +751,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-brackets" viewBox="0 0 24 24"><path d="M16 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-3M8 21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h3"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Accessors
+  Xarray Accessor
 
     
   </span>
@@ -917,10 +780,12 @@
         
   
   
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1zM2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193"/><circle cx="10.5" cy="6.5" r=".5" fill="currentColor"/></svg>
+  
   <span class="md-ellipsis">
     
   
-  Dimensions
+  Dimension Names
 
     
   </span>
@@ -982,89 +847,18 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
+  <a href="#voxeldata.extract" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Installation
+        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;extract
       </span>
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#example" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Example
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#matching-binary-masks-by-label" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Matching binary masks by label
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;extract_with_mask
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="extract_with_mask">
+    <nav class="md-nav" aria-label="extract">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask(data)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;data
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask(mask)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;mask
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_mask(join)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;join
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#voxeldata.extract.extract_with_labels" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1073,14 +867,13 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="extract_with_labels">
-      <ul class="md-nav__list">
+</li>
         
           <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_labels(data)" class="md-nav__link">
+  <a href="#voxeldata.extract.extract_with_mask" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;data
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;extract_with_mask
       </span>
     </span>
   </a>
@@ -1088,104 +881,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_labels(labels)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;labels
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.extract_with_labels(reduction)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;reduction
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#voxeldata.extract.unmask" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;unmask
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="unmask">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(signals)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;signals
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(mask)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;mask
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(new_dims)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;new_dims
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(new_dims_coords)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;new_dims_coords
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(attrs)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;attrs
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.extract.unmask(fill_value)" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-parameter"></code>&nbsp;fill_value
       </span>
     </span>
   </a>
@@ -1242,6 +941,10 @@
     
       
         
+          
+        
+      
+        
       
         
       
@@ -1266,7 +969,7 @@
     
     
       <li class="md-path__item">
-        <a href="../geometry/" class="md-path__link">
+        <a href="../" class="md-path__link">
           
   
   <span class="md-ellipsis">
@@ -1289,225 +992,108 @@
                   
 
 
-<h1 id="extraction-and-reconstruction">Extraction and reconstruction<a class="headerlink" href="#extraction-and-reconstruction" title="Permanent link">&para;</a></h1>
-<p>Extraction is modality-independent: it needs voxel geometry, native labels, and a
-mask or label map—not fUSI acquisition metadata. The functions are available from
-<code>voxeldata.extract</code>, directly from <code>voxeldata</code>, and through the flat <code>.vd</code>
-methods <code>extract_with_mask</code>, <code>extract_with_labels</code>, and <code>unmask</code>.</p>
-<h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
-<p>All extraction functions are included in a normal installation, using Xarray's
-built-in grouped reductions:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>add<span class="w"> </span>voxeldata
-</span></code></pre></div>
-<p>Choose optional backends independently:</p>
-<table>
-<thead>
-<tr>
-<th>Installation</th>
-<th>Additional backend</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>voxeldata</code></td>
-<td>None; all extraction functions work using Xarray/NumPy</td>
-</tr>
-<tr>
-<td><code>voxeldata[accel]</code></td>
-<td>flox for automatic group-reduction acceleration</td>
-</tr>
-<tr>
-<td><code>voxeldata[lazy]</code></td>
-<td>Dask for lazy/chunked signal data</td>
-</tr>
-<tr>
-<td><code>voxeldata[accel,lazy]</code> or <code>voxeldata[all]</code></td>
-<td>Both</td>
-</tr>
-</tbody>
-</table>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s1">'voxeldata[all]'</span>
-</span></code></pre></div>
-<p>The <code>all</code> extra combines optional runtime features; it does not install development
-tools.</p>
-<p>Neither backend is needed for NumPy-backed extraction, including overlapping label
-maps. The <code>lazy</code> extra does not make reconstruction lazy: <code>unmask</code> remains eager.</p>
-<h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">voxeldata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vd</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">48</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">data</span> <span class="o">=</span> <span class="n">vd</span><span class="o">.</span><span class="n">create_voxeldata</span><span class="p">(</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">values</span><span class="p">,</span> <span class="n">dims</span><span class="o">=</span><span class="p">(</span><span class="s2">"time"</span><span class="p">,</span> <span class="s2">"k"</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">,</span> <span class="s2">"i"</span><span class="p">),</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">spacing</span><span class="o">=</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">mask</span> <span class="o">=</span> <span class="n">vd</span><span class="o">.</span><span class="n">create_voxeldata</span><span class="p">(</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">),</span> <span class="n">dims</span><span class="o">=</span><span class="p">(</span><span class="s2">"k"</span><span class="p">,</span> <span class="s2">"j"</span><span class="p">,</span> <span class="s2">"i"</span><span class="p">),</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>    <span class="n">voxel_to_world</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">voxel_to_world</span><span class="p">,</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">)</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">signals</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">extract_with_mask</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>  <span class="c1"># (time, space).</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="n">restored</span> <span class="o">=</span> <span class="n">signals</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">unmask</span><span class="p">(</span><span class="n">mask</span><span class="p">)</span>         <span class="c1"># (time, k, j, i).</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># Label aggregation: data.vd.extract_with_labels(labels, reduction="mean").</span>
-</span></code></pre></div>
-<p>The accessor delegates to the same module-level functions. Reconstruction is
-available on geometry-free signals through <code>signals.vd.unmask(mask)</code>;
-the mask supplies the output geometry. Extraction still requires VoxelData inputs
-and matching physical grids.</p>
-<ul>
-<li>Mask extraction retains selected native voxel labels in a <code>space</code> MultiIndex.
-  A partial <code>.unstack("space")</code> reconstructs their bounding grid; <code>unmask</code> restores
-  the original mask's complete shape and fills unselected voxels.</li>
-<li>Label aggregation excludes zero/background. Flat maps identify regions by their
-  integer ids. Stacked masks use their <code>mask</code> coordinate to identify regions;
-  overlapping layers and repeated or negative nonzero ids are supported.</li>
-<li>Binary masks flatten all their dimensions into <code>space</code>, including any extra
-  feature/geometry axes such as channel or view. Other signal dimensions are
-  retained. Label maps likewise reduce all their dimensions, pooling each region
-  across extra axes such as per-view grids; a <code>mask</code> axis stacks layers instead.
-  The model's existing canonical leading-axis ordering is applied first.</li>
-<li>A shared spatial mask/map may span geometry dependencies only when the affine
-  matrices agree. Grid origins may differ by at most <code>1e-5</code> times the shortest
-  voxel-axis length in the two affines. Select a geometry first when its physical
-  grid differs. Geometry axes retain their ordinary indexes when not included in
-  the flattened mask.</li>
-<li>Signal data remain lazy for Dask-backed extraction and aggregation; mask/label
-  values are evaluated eagerly. With flox acceleration, median requires each region to fit
-  within an individual Dask chunk. Explicitly rechunk spatial axes when necessary;
-  VoxelData does not silently gather an entire volume into one chunk.</li>
-<li>Reconstruction is eager and positional in the <code>space</code> samples. It preserves the
-  mask's native labels, units, affine, and space transforms, and the signal table's
-  name, attributes, and every coordinate that does not depend on <code>space</code>. It does
-  not realign samples using a <code>space</code> MultiIndex. A fill value that the signal
-  dtype cannot represent, such as NaN for integers, raises.</li>
-<li>No acquisition units/reference/duration defaults are added. Existing timestamp
-  attributes are retained where timestamp coordinates are preserved.</li>
-</ul>
-<h2 id="matching-binary-masks-by-label">Matching binary masks by label<a class="headerlink" href="#matching-binary-masks-by-label" title="Permanent link">&para;</a></h2>
-<p>By default, <code>extract_with_mask</code> requires the same set of labels on each mask
-dimension. It reads the signal in mask-label order, including when native voxel
-labels run in the opposite direction. For a cropped mask or partially overlapping
-recordings, request an inner join:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># recording.pose contains [10, 20, 30] and mask.pose contains [20, 40].</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">signals</span> <span class="o">=</span> <span class="n">recording</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">extract_with_mask</span><span class="p">(</span><span class="n">mask</span><span class="p">,</span> <span class="n">join</span><span class="o">=</span><span class="s2">"inner"</span><span class="p">)</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Only pose 20 contributes samples; the spatial labels match in this example.</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">restored</span> <span class="o">=</span> <span class="n">signals</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">unmask</span><span class="p">(</span><span class="n">mask</span><span class="o">.</span><span class="n">sel</span><span class="p">(</span><span class="n">pose</span><span class="o">=</span><span class="p">[</span><span class="mi">20</span><span class="p">]))</span>
-</span></code></pre></div>
-<p>The intersection is taken separately along each named mask axis. An empty
-intersection raises an error. Reordering or intersecting unequal indexes needs
-unique labels. Keep singleton axes with list selection, such as <code>sel(pose=[20])</code>,
-to restrict extraction to a particular pose. A spatial mask with no <code>pose</code>
-dimension applies across all poses only if they share a physical grid. Affines
-and units must agree on the matched grids.</p>
-<p>For positional reconstruction, pass the mask restricted to the same overlap,
-retaining its label order. When every mask label was found, pass the original mask.</p>
+<h1 id="voxeldataextract"><code>voxeldata.extract</code><a class="headerlink" href="#voxeldataextract" title="Permanent link">&para;</a></h1>
 
 
-<div class="doc doc-object doc-function">
+<div class="doc doc-object doc-module">
 
 
-<h2 id="voxeldata.extract.extract_with_mask" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">extract_with_mask</span>
+
+<h2 id="voxeldata.extract" class="doc doc-heading">
+            <span class="doc doc-object-name doc-module-name">extract</span>
 
 
-<a href="#voxeldata.extract.extract_with_mask" class="headerlink" title="Permanent link">&para;</a></h2>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">extract_with_mask</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_mask(data)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_mask(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_mask(mask)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_mask(mask)">mask</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">*</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;join&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_mask(join)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_mask(join)">join</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Literal&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a></span><span class="p">[</span><span class="s2">"exact"</span><span class="p">,</span> <span class="s2">"inner"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"exact"</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
-</span></code></pre></div>
+<a href="#voxeldata.extract" class="headerlink" title="Permanent link">&para;</a></h2>
 
     <div class="doc doc-contents first">
 
-        <p>Extract samples over the dimensions of a binary VoxelData mask.</p>
-<p>Mask dimensions are flattened into <code>space</code>, retaining other data dimensions
-and their coordinates. Selected mask-axis labels form a MultiIndex, suitable
-for <code>.unstack("space")</code> or <code>unmask</code> reconstruction.</p>
+        <p>Generic voxel extraction and reconstruction.</p>
 
 
-<p><span class="doc-section-title">Parameters:</span></p>
+
+
+
+
+<p><span class="doc-section-title">Modules:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.extract_with_mask(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
-<a href="#voxeldata.extract.extract_with_mask(data)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          <b><code><span title="voxeldata.extract.labels">labels</span></code></b>
           –
           <div class="doc-md-description">
-            <p>VoxelData array, optionally with nonspatial dimensions.</p>
+            <p>Region aggregation.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.extract_with_mask(mask)" class="doc doc-heading doc-heading-parameter">              <b><code>mask</code></b>
-<a href="#voxeldata.extract.extract_with_mask(mask)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          <b><code><span title="voxeldata.extract.mask">mask</span></code></b>
           –
           <div class="doc-md-description">
-            <p>VoxelData mask on the same physical grid. Must be boolean or binary
-numeric: zero is background and one distinct nonzero value selects samples.
-Extra mask axes, such as view or channel, are flattened along with native
-voxel axes. A shared mask can span geometry dependencies only if their
-affine matrices agree; otherwise include or select those dependencies.</p>
+            <p>Extraction using binary masks.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.extract_with_mask(join)" class="doc doc-heading doc-heading-parameter">              <b><code>join</code></b>
-<a href="#voxeldata.extract.extract_with_mask(join)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code>(<span title="exact">exact</span>, <span title="inner">inner</span>)</code>, default:
-                  <code>&#34;exact&#34;</code>
-)
+          <b><code><span title="voxeldata.extract.reconstruction">reconstruction</span></code></b>
           –
           <div class="doc-md-description">
-            <p>How to match shared dimension labels in mask order. <code>"exact"</code> requires
-equal label sets. <code>"inner"</code> keeps their intersection on each indexed
-dimension. Reordering or subsetting by label requires unique labels.
-Dimensions unlabeled on both arrays use equal-size positional correspondence.</p>
+            <p>Masked voxel reconstruction.</p>
           </div>
         </li>
     </ul>
 
 
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
-          –
-          <div class="doc-md-description">
-            <p>Samples with mask dimensions replaced by <code>space</code>. Signal data
-remain lazy when Dask-backed; mask values are evaluated for selection.</p>
-          </div>
-        </li>
-    </ul>
 
 
-<p><span class="doc-section-title">Raises:</span></p>
+
+
+
+
+<p><span class="doc-section-title">Functions:</span></p>
     <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;extract_with_labels&lt;/span&gt; (&lt;code&gt;voxeldata.extract.extract_with_labels&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_labels">extract_with_labels</a></code></b>
             –
-          <div class="doc-md-description">
-            <p>If geometry, dimension labels, or units do not match.
-Scalar-selected voxel axes are restored first.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
+            <div class="doc-md-description">
+              <p>Aggregate voxel samples by integer regions or overlapping mask layers.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;extract_with_mask&lt;/span&gt; (&lt;code&gt;voxeldata.extract.extract_with_mask&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_mask">extract_with_mask</a></code></b>
             –
-          <div class="doc-md-description">
-            <p>If the mask is not a boolean or binary numeric VoxelData array.</p>
-          </div>
-        </li>
+            <div class="doc-md-description">
+              <p>Extract samples over the dimensions of a binary VoxelData mask.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;unmask&lt;/span&gt; (&lt;code&gt;voxeldata.extract.unmask&lt;/code&gt;)" href="./#voxeldata.extract.unmask">unmask</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Reconstruct a voxel grid from samples and their original spatial mask.</p>
+            </div>
+          </li>
     </ul>
 
 
-    </div>
 
-</div>
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
 
 <div class="doc doc-object doc-function">
 
 
-<h2 id="voxeldata.extract.extract_with_labels" class="doc doc-heading">
+<h3 id="voxeldata.extract.extract_with_labels" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">extract_with_labels</span>
 
 
-<a href="#voxeldata.extract.extract_with_labels" class="headerlink" title="Permanent link">&para;</a></h2>
+<a href="#voxeldata.extract.extract_with_labels" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">extract_with_labels</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_labels(data)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_labels(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;labels&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_labels(labels)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_labels(labels)">labels</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
@@ -1517,7 +1103,7 @@ Scalar-selected voxel axes are restored first.</p>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents first">
+    <div class="doc doc-contents ">
 
         <p>Aggregate voxel samples by integer regions or overlapping mask layers.</p>
 <p>Background label zero is excluded. A flat map identifies regions by its
@@ -1528,16 +1114,16 @@ coordinate, even when layers reuse the same integer id or overlap.</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.extract_with_labels(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
-<a href="#voxeldata.extract.extract_with_labels(data)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+<h4 id="voxeldata.extract.extract_with_labels(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
+<a href="#voxeldata.extract.extract_with_labels(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
           –
           <div class="doc-md-description">
             <p>VoxelData array with arbitrary nonspatial dimensions.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.extract_with_labels(labels)" class="doc doc-heading doc-heading-parameter">              <b><code>labels</code></b>
-<a href="#voxeldata.extract.extract_with_labels(labels)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+<h4 id="voxeldata.extract.extract_with_labels(labels)" class="doc doc-heading doc-heading-parameter">              <b><code>labels</code></b>
+<a href="#voxeldata.extract.extract_with_labels(labels)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
           –
           <div class="doc-md-description">
             <p>VoxelData label map with dimensions <code>(k, j, i)</code>, optionally preceded by
@@ -1552,8 +1138,8 @@ in the map or select a geometry first.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.extract_with_labels(reduction)" class="doc doc-heading doc-heading-parameter">              <b><code>reduction</code></b>
-<a href="#voxeldata.extract.extract_with_labels(reduction)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code>(<span title="mean">mean</span>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#sum">sum</a>, <span title="median">median</span>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#min">min</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#max">max</a>, <span title="var">var</span>, <span title="std">std</span>)</code>, default:
+<h4 id="voxeldata.extract.extract_with_labels(reduction)" class="doc doc-heading doc-heading-parameter">              <b><code>reduction</code></b>
+<a href="#voxeldata.extract.extract_with_labels(reduction)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code>(<span title="mean">mean</span>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#sum">sum</a>, <span title="median">median</span>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#min">min</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#max">max</a>, <span title="var">var</span>, <span title="std">std</span>)</code>, default:
                   <code>&#34;mean&#34;</code>
 )
           –
@@ -1615,11 +1201,110 @@ determine groups. No modality-specific acquisition metadata are required.</p>
 <div class="doc doc-object doc-function">
 
 
-<h2 id="voxeldata.extract.unmask" class="doc doc-heading">
+<h3 id="voxeldata.extract.extract_with_mask" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">extract_with_mask</span>
+
+
+<a href="#voxeldata.extract.extract_with_mask" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">extract_with_mask</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_mask(data)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_mask(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_mask(mask)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_mask(mask)">mask</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;join&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.extract_with_mask(join)&lt;/code&gt;)" href="./#voxeldata.extract.extract_with_mask(join)">join</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Literal&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a></span><span class="p">[</span><span class="s2">"exact"</span><span class="p">,</span> <span class="s2">"inner"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"exact"</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Extract samples over the dimensions of a binary VoxelData mask.</p>
+<p>Mask dimensions are flattened into <code>space</code>, retaining other data dimensions
+and their coordinates. Selected mask-axis labels form a MultiIndex, suitable
+for <code>.unstack("space")</code> or <code>unmask</code> reconstruction.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.extract.extract_with_mask(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
+<a href="#voxeldata.extract.extract_with_mask(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>VoxelData array, optionally with nonspatial dimensions.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.extract.extract_with_mask(mask)" class="doc doc-heading doc-heading-parameter">              <b><code>mask</code></b>
+<a href="#voxeldata.extract.extract_with_mask(mask)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>VoxelData mask on the same physical grid. Must be boolean or binary
+numeric: zero is background and one distinct nonzero value selects samples.
+Extra mask axes, such as view or channel, are flattened along with native
+voxel axes. A shared mask can span geometry dependencies only if their
+affine matrices agree; otherwise include or select those dependencies.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.extract.extract_with_mask(join)" class="doc doc-heading doc-heading-parameter">              <b><code>join</code></b>
+<a href="#voxeldata.extract.extract_with_mask(join)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code>(<span title="exact">exact</span>, <span title="inner">inner</span>)</code>, default:
+                  <code>&#34;exact&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>How to match shared dimension labels in mask order. <code>"exact"</code> requires
+equal label sets. <code>"inner"</code> keeps their intersection on each indexed
+dimension. Reordering or subsetting by label requires unique labels.
+Dimensions unlabeled on both arrays use equal-size positional correspondence.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Samples with mask dimensions replaced by <code>space</code>. Signal data
+remain lazy when Dask-backed; mask values are evaluated for selection.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If geometry, dimension labels, or units do not match.
+Scalar-selected voxel axes are restored first.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If the mask is not a boolean or binary numeric VoxelData array.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="voxeldata.extract.unmask" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">unmask</span>
 
 
-<a href="#voxeldata.extract.unmask" class="headerlink" title="Permanent link">&para;</a></h2>
+<a href="#voxeldata.extract.unmask" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">unmask</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;signals&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.unmask(signals)&lt;/code&gt;)" href="./#voxeldata.extract.unmask(signals)">signals</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.unmask(mask)&lt;/code&gt;)" href="./#voxeldata.extract.unmask(mask)">mask</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
@@ -1630,7 +1315,7 @@ determine groups. No modality-specific acquisition metadata are required.</p>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
 </span></code></pre></div>
 
-    <div class="doc doc-contents first">
+    <div class="doc doc-contents ">
 
         <p>Reconstruct a voxel grid from samples and their original spatial mask.</p>
 
@@ -1638,8 +1323,8 @@ determine groups. No modality-specific acquisition metadata are required.</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.unmask(signals)" class="doc doc-heading doc-heading-parameter">              <b><code>signals</code></b>
-<a href="#voxeldata.extract.unmask(signals)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+<h4 id="voxeldata.extract.unmask(signals)" class="doc doc-heading doc-heading-parameter">              <b><code>signals</code></b>
+<a href="#voxeldata.extract.unmask(signals)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
           –
           <div class="doc-md-description">
             <p>Samples shaped <code>(..., space)</code>, one value per selected mask voxel. A
@@ -1648,8 +1333,8 @@ coordinate that does not depend on <code>space</code> are preserved.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.unmask(mask)" class="doc doc-heading doc-heading-parameter">              <b><code>mask</code></b>
-<a href="#voxeldata.extract.unmask(mask)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+<h4 id="voxeldata.extract.unmask(mask)" class="doc doc-heading doc-heading-parameter">              <b><code>mask</code></b>
+<a href="#voxeldata.extract.unmask(mask)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
           –
           <div class="doc-md-description">
             <p>Boolean or binary numeric VoxelData mask. Supplies native voxel labels,
@@ -1657,8 +1342,8 @@ any extra feature axes, units, geometry dependencies, and space transforms.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.unmask(new_dims)" class="doc doc-heading doc-heading-parameter">              <b><code>new_dims</code></b>
-<a href="#voxeldata.extract.unmask(new_dims)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</code>, default:
+<h4 id="voxeldata.extract.unmask(new_dims)" class="doc doc-heading doc-heading-parameter">              <b><code>new_dims</code></b>
+<a href="#voxeldata.extract.unmask(new_dims)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>]</code>, default:
                   <code>None</code>
 )
           –
@@ -1668,8 +1353,8 @@ any extra feature axes, units, geometry dependencies, and space transforms.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.unmask(new_dims_coords)" class="doc doc-heading doc-heading-parameter">              <b><code>new_dims_coords</code></b>
-<a href="#voxeldata.extract.unmask(new_dims_coords)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>, default:
+<h4 id="voxeldata.extract.unmask(new_dims_coords)" class="doc doc-heading doc-heading-parameter">              <b><code>new_dims_coords</code></b>
+<a href="#voxeldata.extract.unmask(new_dims_coords)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>, default:
                   <code>None</code>
 )
           –
@@ -1679,8 +1364,8 @@ zero-based positions. Ignored for DataArray input.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.unmask(attrs)" class="doc doc-heading doc-heading-parameter">              <b><code>attrs</code></b>
-<a href="#voxeldata.extract.unmask(attrs)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></code>, default:
+<h4 id="voxeldata.extract.unmask(attrs)" class="doc doc-heading doc-heading-parameter">              <b><code>attrs</code></b>
+<a href="#voxeldata.extract.unmask(attrs)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></code>, default:
                   <code>None</code>
 )
           –
@@ -1690,8 +1375,8 @@ DataArray's own attributes are kept and NumPy input gets none.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-<h3 id="voxeldata.extract.unmask(fill_value)" class="doc doc-heading doc-heading-parameter">              <b><code>fill_value</code></b>
-<a href="#voxeldata.extract.unmask(fill_value)" class="headerlink" title="Permanent link">&para;</a></h3>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></code>, default:
+<h4 id="voxeldata.extract.unmask(fill_value)" class="doc doc-heading doc-heading-parameter">              <b><code>fill_value</code></b>
+<a href="#voxeldata.extract.unmask(fill_value)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></code>, default:
                   <code>0.0</code>
 )
           –
@@ -1743,6 +1428,14 @@ cannot be represented in the signal dtype.</p>
 Mask and signal sample ordering must correspond; a <code>space</code> MultiIndex is not
 used to realign samples automatically.</p>
 </details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
 
     </div>
 
