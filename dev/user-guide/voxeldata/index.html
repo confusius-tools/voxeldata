@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -1362,8 +1362,9 @@ correct when you slice or crop the array, and take no memory until you read them
 <p>Most arrays have one grid: a single <code>(4, 4)</code> affine places every volume, whatever
 the other dimensions are. Some arrays hold several grids, such as a recording acquired
 from several views. Their affines form a stack, and the <strong>geometry dimensions</strong> are the
-nonspatial dimensions that index it. You always name them yourself: VoxelData doesn't
-guess them from dimension names or sizes.</p>
+nonspatial dimensions that index it. You always name them yourself, with
+<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;geometry_dims&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(geometry_dims)"><code>geometry_dims</code></a>: VoxelData doesn't guess them from dimension
+names or sizes.</p>
 <div class="language-pycon highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">geometry_dims</span>  <span class="c1"># One grid.</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="go">()</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">view_affines</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">])]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span>
@@ -1381,10 +1382,15 @@ guess them from dimension names or sizes.</p>
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="go">('view', 'k', 'j', 'i')</span>
 </span></code></pre></div>
 <p>The world coordinates of <code>views</code> depend on <code>view</code>. Selecting one view leaves a single
-grid: <code>views.sel(view=1).vd.geometry_dims</code> is <code>()</code>.</p>
+grid, so <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;geometry_dims&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.geometry_dims"><code>.vd.geometry_dims</code></a> of <code>views.sel(view=1)</code> is <code>()</code>.</p>
 <p>Timestamps don't follow geometry dimensions. To make <code>time</code> vary along another
-dimension, pass it to <code>create_voxeldata</code> as a named DataArray. Here, each view is
-acquired 0.2 s after the previous one:</p>
+dimension, pass a named DataArray as the <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;time&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(time)"><code>time</code></a> argument of
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_voxeldata&lt;/span&gt;" href="../../api/create/#voxeldata.create.create_voxeldata"><code>create_voxeldata</code></a>. Here, each view is acquired 0.2 s after the previous one:</p>
 <div class="language-pycon highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">time</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">DataArray</span><span class="p">(</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="gp">... </span>    <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">5</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.6</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]),</span>
@@ -1406,17 +1412,22 @@ acquired 0.2 s after the previous one:</p>
 <code>staggered.sel(view=1).sel(time=0.8)</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Selecting and relabeling geometry dimensions</p>
-<p>For the dimensions listed in <code>data.vd.geometry_dims</code>:</p>
+<p>For the dimensions listed in <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;geometry_dims&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.geometry_dims"><code>.vd.geometry_dims</code></a>:</p>
 <ul>
-<li>Select or reorder with <code>.isel()</code> or <code>.sel()</code>.</li>
-<li>Relabel with <code>.vd.assign_geometry_coords(view=[...])</code>.</li>
-<li>Do not use <code>.reindex()</code>, alignment that changes their labels, or
-  <code>.assign_coords()</code>. Xarray cannot update the world index in these cases, and
-  the next <code>.vd</code> access raises.</li>
+<li>Select or reorder with <a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.isel.html#xarray.DataArray.isel"><code>.isel()</code></a> or <a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.sel.html#xarray.DataArray.sel"><code>.sel()</code></a>.</li>
+<li>Relabel with <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_geometry_coords&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.assign_geometry_coords"><code>.vd.assign_geometry_coords(view=[...])</code></a>.</li>
+<li>Do not use <a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.reindex.html#xarray.DataArray.reindex"><code>.reindex()</code></a>, alignment that changes their labels, or
+  <a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.assign_coords.html#xarray.DataArray.assign_coords"><code>.assign_coords()</code></a>. Xarray cannot update the world index in these cases, and
+  the next <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelDataAccessor&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor"><code>.vd</code></a> access raises.</li>
 </ul>
-<p>Renaming a geometry dimension with <code>.rename()</code> and concatenating along one with
-<code>xarray.concat</code> keep the index valid. <code>.vd.reindex_voxels()</code> and
-<code>.vd.reindex_voxels_like()</code> act on voxel labels and are unaffected.</p>
+<p>Renaming a geometry dimension with <a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.rename.html#xarray.DataArray.rename"><code>.rename()</code></a> and concatenating along one with
+<a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.concat.html#xarray.concat"><code>xarray.concat</code></a> keep the index valid. <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.reindex_voxels"><code>.vd.reindex_voxels()</code></a> and
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels_like&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.reindex_voxels_like"><code>.vd.reindex_voxels_like()</code></a> act on voxel labels and are unaffected.</p>
 </div>
 <h3 id="dimension-ordering">Dimension Ordering<a class="headerlink" href="#dimension-ordering" title="Permanent link">&para;</a></h3>
 <p>Only the trailing <code>(k, j, i)</code> order is required. Other dimensions keep the order you
@@ -1433,8 +1444,9 @@ does this for the voxels of a mask, and
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;unmask&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.unmask"><code>.vd.unmask</code></a> restores the volume.</p>
 <h3 id="creating-and-validating">Creating and Validating<a class="headerlink" href="#creating-and-validating" title="Permanent link">&para;</a></h3>
 <p><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;create_voxeldata&lt;/span&gt;" href="../../api/create/#voxeldata.create.create_voxeldata"><code>create_voxeldata</code></a> builds a VoxelData array from
-any array-like data. Describe the grid with <code>spacing</code>, <code>origin</code>, and <code>direction</code>, or
-pass a full <code>voxel_to_world</code> affine, including oblique ones.
+any array-like data. Describe the grid with <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;spacing&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(spacing)"><code>spacing</code></a>,
+<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;origin&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(origin)"><code>origin</code></a>, and <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;direction&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(direction)"><code>direction</code></a>, or pass a full
+<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;voxel_to_world&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(voxel_to_world)"><code>voxel_to_world</code></a> affine, including oblique ones.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.validate_voxeldata"><code>validate_voxeldata</code></a> checks that an array
 still satisfies the model.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> also restores
@@ -1448,7 +1460,12 @@ voxel dimensions removed by scalar indexing such as <code>data.isel(k=0)</code>,
 <li><strong>World space</strong>: derived from voxel space through the voxel-to-world affine and
   exposed as the coordinates <code>(z, y, x)</code>.</li>
 <li><strong>Reference spaces</strong>: any other coordinate system, such as a lab or atlas space,
-  linked to the world space through a space transform stored in <code>.vd.transforms</code>.</li>
+  linked to the world space through a space transform stored in <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;transforms&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.transforms"><code>.vd.transforms</code></a>.</li>
 </ul>
 <p>An array position has a voxel label, a voxel label has a world coordinate, and a
 world coordinate maps to any number of reference spaces:</p>
@@ -1495,10 +1512,10 @@ coordinates stay the same.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels_like&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.reindex_voxels_like"><code>.vd.reindex_voxels_like</code></a>
 relabels an array to match another that occupies the same world grid.</p>
 <h3 id="world-space">World Space<a class="headerlink" href="#world-space" title="Permanent link">&para;</a></h3>
-<p>World space is defined by the voxel-to-world affine held by the <code>VoxelToWorldIndex</code>
-and exposed as the coordinates <code>(z, y, x)</code>. For one grid, these coordinates have
-shape <code>(k, j, i)</code>; with geometry dimensions, they depend on them too, for example
-<code>(view, k, j, i)</code>.</p>
+<p>World space is defined by the voxel-to-world affine held by the
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt;" href="../../api/geometry/#voxeldata.geometry.VoxelToWorldIndex"><code>VoxelToWorldIndex</code></a> and exposed as the
+coordinates <code>(z, y, x)</code>. For one grid, these coordinates have shape <code>(k, j, i)</code>; with
+geometry dimensions, they depend on them too, for example <code>(view, k, j, i)</code>.</p>
 <p>World space is whatever space the affine currently encodes, so it can change during
 a pipeline. A freshly loaded recording is usually in its scanner's space. After
 resampling or registration, it is in the space that operation targeted, such as an
@@ -1517,7 +1534,7 @@ leading axis per geometry dimension, mapping voxel labels to world coordinates:<
   &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.voxel_to_world"><code>.vd.voxel_to_world</code></a> and
 replace it with
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_voxel_to_world&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.set_voxel_to_world"><code>.vd.set_voxel_to_world</code></a>.
-Because it maps labels, not array positions, call <code>.vd.reindex_voxels()</code> first when you
+Because it maps labels, not array positions, call <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.reindex_voxels"><code>.vd.reindex_voxels()</code></a> first when you
 need the affine of array positions, as NiBabel and NIfTI expect.</p>
 <h4 id="origin-spacing-direction">Origin, Spacing, Direction<a class="headerlink" href="#origin-spacing-direction" title="Permanent link">&para;</a></h4>
 <p><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;origin&lt;/span&gt;
@@ -1565,7 +1582,7 @@ length unit, stored on the index and read with
   &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.world_units"><code>.vd.world_units</code></a>. It defaults to
 millimeters. Units of the signal values and of <code>time</code> are separate metadata.</p>
 <p>Operations that combine arrays, such as arithmetic, alignment, extraction, and
-<code>.vd.get_relative_transform</code>, raise when their world units differ.
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;get_relative_transform&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.get_relative_transform"><code>.vd.get_relative_transform</code></a>, raise when their world units differ.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;convert_world_units&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.convert_world_units"><code>.vd.convert_world_units</code></a>
 converts an array, rescaling its affine and space transforms so every voxel stays in
 place. <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_world_units&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.set_world_units"><code>.vd.set_world_units</code></a>
@@ -1591,8 +1608,13 @@ only relabels the unit: use it to correct a wrong label, not to convert.</p>
 <div class="admonition warning">
 <p class="admonition-title">Don't set attributes on world coordinates directly</p>
 <p>World coordinates <code>(z, y, x)</code> are regenerated from the index whenever it is
-touched, so edits to their <code>.attrs</code> are discarded. Read the unit from
-<code>.vd.world_units</code>, not from <code>.coords["z"].attrs["units"]</code>, which some Xarray
+touched, so edits to their <a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.attrs.html#xarray.DataArray.attrs"><code>.attrs</code></a> are discarded. Read the unit from
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;world_units&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.world_units"><code>.vd.world_units</code></a>, not from <code>.coords["z"].attrs["units"]</code>, which some Xarray
 operations drop.</p>
 </div>
 <h3 id="selecting-by-world-coordinate">Selecting by World Coordinate<a class="headerlink" href="#selecting-by-world-coordinate" title="Permanent link">&para;</a></h3>
@@ -1615,17 +1637,27 @@ world units. The <code>volume</code> above has voxel centers at depths (<code>y<
   given. <code>tolerance</code> then bounds the accepted distance along each world axis.</li>
 <li>Points outside the grid never match, even with <code>method="nearest"</code>.</li>
 <li>Ranges, lists, and single-axis selections need an axis-aligned grid
-  (<code>data.vd.is_axis_aligned</code>). On an oblique grid, a world axis does not follow one
+  (<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;is_axis_aligned&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.is_axis_aligned"><code>.vd.is_axis_aligned</code></a>). On an oblique grid, a world axis does not follow one
   voxel dimension, so a selection must give all three coordinates of a point, with
   <code>method="nearest"</code>.</li>
 <li>Geometry dimensions come first, in a separate call:
   <code>views.sel(view=1).sel(y=slice(0.0, 0.1))</code>. Selecting <code>view</code> and a world coordinate
-  in the same <code>.sel</code> call raises.</li>
+  in the same <a class="autorefs autorefs-external" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.sel.html#xarray.DataArray.sel"><code>.sel</code></a> call raises.</li>
 </ul>
 <h3 id="reference-spaces">Reference Spaces<a class="headerlink" href="#reference-spaces" title="Permanent link">&para;</a></h3>
 <p>An array can carry any number of space transforms, affines mapping its world space to
 other named spaces: a lab or scanner space, an atlas space, another recording's world
-space, or a space the data has moved away from. Read them with <code>data.vd.transforms</code>, and
+space, or a space the data has moved away from. Read them with <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;transforms&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.transforms"><code>.vd.transforms</code></a>, and
 add or remove them with
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_transform&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.set_transform"><code>.vd.set_transform</code></a> and
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;remove_transform&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.remove_transform"><code>.vd.remove_transform</code></a>.</p>
@@ -1636,17 +1668,18 @@ unit of its own: its translations are in the array's world units.</p>
 <div class="admonition question">
 <p class="admonition-title">Why store world → reference rather than voxel → reference?</p>
 <p>A voxel → reference affine breaks as soon as the voxel labels change, for example
-with <code>.vd.reindex_voxels()</code>. A world → reference affine acts on world coordinates,
+with <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.reindex_voxels"><code>.vd.reindex_voxels()</code></a>. A world → reference affine acts on world coordinates,
 which stay physically correct through relabeling. Writers that need a voxel →
 reference affine, such as NIfTI's, compose it with the current voxel-to-world
 affine when saving.</p>
 </div>
 <h2 id="switching-world-spaces">Switching World Spaces<a class="headerlink" href="#switching-world-spaces" title="Permanent link">&para;</a></h2>
-<p>World and reference spaces differ only in which one the voxel-to-world affine
-targets. <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.apply"><code>.vd.apply</code></a> makes a reference
-space the world space: given the name of a space transform, or any <code>(4, 4)</code> affine, it
-re-expresses the world coordinates in that space without resampling. A single affine applies to every
-grid of an array with geometry dimensions; a stack applies grid by grid.</p>
+<p>World and reference spaces differ only in which one the voxel-to-world affine targets.
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.apply"><code>.vd.apply</code></a> makes a reference space the
+world space: given the name of a space transform, or any <code>(4, 4)</code> affine, it
+re-expresses the world coordinates in that space without resampling. A single affine
+applies to every grid of an array with geometry dimensions; a stack applies grid by
+grid.</p>
 <p>Take a small array whose lab space is rotated by 90° in the <code>(z, y)</code> plane:</p>
 <div class="language-pycon highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">rotation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="gp">... </span>    <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
