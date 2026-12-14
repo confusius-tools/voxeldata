@@ -277,6 +277,34 @@ def test_equal_indexes_join_and_reindex_without_indexers(
         index.reindex_like(shifted)
 
 
+@pytest.mark.parametrize(
+    ("make_pair", "hint"),
+    [
+        (lambda d: (d, d.vd.convert_world_units("m")), r"convert_world_units"),
+        (lambda d: (d, d.isel(i=slice(1, None))), r"a\.sel\(k=b\.k"),
+        (
+            lambda d: (
+                d.isel(i=slice(1, None)).vd.reindex_voxels(),
+                d.isel(i=slice(1, None)),
+            ),
+            r"reindex_voxels_like",
+        ),
+        (lambda d: (d, d.vd.translate([1.0, 0.0, 0.0])), r"Resample one onto"),
+    ],
+    ids=["units", "different-voxels", "different-labels", "different-grids"],
+)
+def test_alignment_errors_name_the_fix(
+    sample_voxeldata_3d: xr.DataArray, make_pair, hint: str
+) -> None:
+    """Each kind of grid mismatch suggests the operation that resolves it."""
+    first, second = make_pair(sample_voxeldata_3d)
+
+    with pytest.raises(ValueError, match=hint):
+        first + second
+    with pytest.raises(ValueError, match=hint):
+        first.reindex_like(second)
+
+
 def test_transform_compares_describes_itself_and_reverses_one_geometry(
     sample_voxeldata_3d: xr.DataArray, sample_voxeldata_views: xr.DataArray
 ) -> None:

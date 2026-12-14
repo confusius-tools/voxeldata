@@ -57,9 +57,7 @@ correct when you slice or crop the array, and take no memory until you read them
 Most arrays have one grid: a single `(4, 4)` affine places every volume, whatever
 the other dimensions are. Some arrays hold several grids, such as a recording acquired
 from several views. Their affines form a stack, and the **geometry dimensions** are the
-nonspatial dimensions that index it. You always name them yourself, with
-[`geometry_dims`][voxeldata.create.create_voxeldata(geometry_dims)]: VoxelData doesn't guess them from dimension
-names or sizes.
+nonspatial dimensions that index it.
 
 ```pycon
 >>> data.vd.geometry_dims  # One grid.
@@ -80,7 +78,9 @@ names or sizes.
 ```
 
 The world coordinates of `views` depend on `view`. Selecting one view leaves a single
-grid, so [`.vd.geometry_dims`][voxeldata.accessors.VoxelDataAccessor.geometry_dims] of `views.sel(view=1)` is `()`.
+grid, so
+[`views.sel(view=1).vd.geometry_dims`][voxeldata.accessors.VoxelDataAccessor.geometry_dims]
+is `()`.
 
 Timestamps don't follow geometry dimensions. To make `time` vary along another
 dimension, pass a named DataArray as the [`time`][voxeldata.create.create_voxeldata(time)] argument of
@@ -129,8 +129,8 @@ neither [`create_voxeldata`][voxeldata.create.create_voxeldata] nor
 [`canonicalize_voxeldata`][voxeldata.validation.canonicalize_voxeldata] reorders them.
 Refer to dimensions by name rather than by axis position.
 
-Keeping the voxel dimensions last means that flattening them gives a
-`(samples, features)` matrix without copy, the convention of
+Keeping the voxel dimensions last means that flattening them gives a `(samples,
+features)` matrix without copy, the convention of
 [scikit-learn](https://scikit-learn.org/stable/) and
 [statsmodels](https://www.statsmodels.org/stable/index.html).
 [`.vd.extract_with_mask`][voxeldata.accessors.VoxelDataAccessor.extract_with_mask]
@@ -140,11 +140,13 @@ does this for the voxels of a mask, and
 ### Creating and Validating
 
 [`create_voxeldata`][voxeldata.create.create_voxeldata] builds a VoxelData array from
-any array-like data. Describe the grid with [`spacing`][voxeldata.create.create_voxeldata(spacing)],
-[`origin`][voxeldata.create.create_voxeldata(origin)], and [`direction`][voxeldata.create.create_voxeldata(direction)], or pass a full
+any array-like data. Describe the grid with
+[`spacing`][voxeldata.create.create_voxeldata(spacing)],
+[`origin`][voxeldata.create.create_voxeldata(origin)], and
+[`direction`][voxeldata.create.create_voxeldata(direction)], or pass a full
 [`voxel_to_world`][voxeldata.create.create_voxeldata(voxel_to_world)] affine.
 [`validate_voxeldata`][voxeldata.validation.validate_voxeldata] checks that an array
-still satisfies the model.
+satisfies the model.
 [`canonicalize_voxeldata`][voxeldata.validation.canonicalize_voxeldata] also restores
 voxel dimensions removed by scalar indexing such as `data.isel(k=0)`, then validates.
 
@@ -241,7 +243,7 @@ Read it with
 replace it with
 [`.vd.set_voxel_to_world`][voxeldata.accessors.VoxelDataAccessor.set_voxel_to_world].
 Because it maps labels, not array positions, call [`.vd.reindex_voxels()`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels] first when you
-need the affine of array positions, as NiBabel and NIfTI expect.
+need the affine of array positions, as NiBabel and ITK expect.
 
 #### Origin, Spacing, Direction
 
@@ -299,7 +301,7 @@ only relabels the unit: use it to correct a wrong label, not to convert.
 >>> volume + micro
 Traceback (most recent call last):
     ...
-ValueError: Cannot automatically align VoxelToWorldIndex-backed arrays with different world coordinates or units using join='inner'. Resample one array onto the other's grid, or convert its units with .vd.convert_world_units() first.
+ValueError: Cannot automatically align VoxelData arrays using join='inner': their world units differ ('mm' and 'um'). Convert one with .vd.convert_world_units() first.
 ```
 
 !!! warning "Don't set attributes on world coordinates directly"

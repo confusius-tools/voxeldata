@@ -717,10 +717,8 @@ class VoxelToWorldIndex(Index):
         if self.equals(other):
             return self
         raise ValueError(
-            "Cannot automatically align VoxelToWorldIndex-backed arrays with "
-            f"different world coordinates or units using join={how!r}. Resample "
-            "one array onto the other's grid, or convert its units with "
-            ".vd.convert_world_units() first."
+            f"Cannot automatically align VoxelData arrays using join={how!r}: "
+            f"{self._describe_mismatch(other)}"
         )
 
     def reindex_like(self, other: Index) -> dict[Hashable, Any]:
@@ -745,11 +743,60 @@ class VoxelToWorldIndex(Index):
         if self.equals(other):
             return {}
         raise ValueError(
-            "Cannot automatically reindex VoxelToWorldIndex-backed arrays with "
-            "different world coordinates or units. Resample one array onto the "
-            "other's grid, or convert its units with .vd.convert_world_units() "
-            "first."
+            "Cannot automatically reindex VoxelData arrays: "
+            f"{self._describe_mismatch(other)}"
         )
+
+    def _describe_mismatch(self, other: Index) -> str:
+        """Explain why `other` represents a different world grid, and how to fix it.
+
+        Parameters
+        ----------
+        other : xarray.Index
+            The index that failed to align with this one.
+
+        Returns
+        -------
+        str
+            The cause of the mismatch and the operation that resolves it.
+        """
+        if not isinstance(other, VoxelToWorldIndex):
+            return f"the other array has a {type(other).__name__} instead."
+        if self.units != other.units:
+            return (
+                f"their world units differ ({self.units!r} and {other.units!r}). "
+                "Convert one with .vd.convert_world_units() first."
+            )
+        transform = self._index.transform
+        other_transform = other._index.transform
+        assert isinstance(transform, VoxelToWorldTransform)
+        assert isinstance(other_transform, VoxelToWorldTransform)
+        if self.geometry_dims == other.geometry_dims and all(
+            np.array_equal(
+                transform.geometry_coords[d], other_transform.geometry_coords[d]
+            )
+            for d in self.geometry_dims
+        ):
+            if np.allclose(transform.voxel_to_world, other_transform.voxel_to_world):
+                return (
+                    "they share a world grid but cover different voxels. Select "
+                    "the same voxel labels in both first, for example with "
+                    "a.sel(k=b.k, j=b.j, i=b.i)."
+                )
+            # Error path only, so comparing every world coordinate is affordable.
+            if transform.dim_size == other_transform.dim_size and all(
+                np.allclose(world, other_world)
+                for world, other_world in zip(
+                    transform.generate_coords().values(),
+                    other_transform.generate_coords().values(),
+                    strict=True,
+                )
+            ):
+                return (
+                    "they occupy the same world grid with different voxel labels. "
+                    "Relabel one with .vd.reindex_voxels_like() first."
+                )
+        return "they lie on different world grids. Resample one onto the other first."
 
     def equals(
         self, other: Index, *, exclude: frozenset[Hashable] | None = None
