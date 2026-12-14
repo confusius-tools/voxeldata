@@ -43,9 +43,9 @@ A VoxelData array is an `xarray.DataArray` with:
 
 1. dimensions `(*nonspatial_dims, k, j, i)`, where the voxel dimensions `k`, `j`, and
    `i` are always present and last, and other dimensions keep any order;
-2. a `VoxelToWorldIndex` that derives the world coordinates `z`, `y`, and `x` lazily
-   from a voxel-to-world affine, or from one affine per grid along named geometry
-   dimensions.
+2. a [`VoxelToWorldIndex`][voxeldata.geometry.VoxelToWorldIndex] that derives the world
+   coordinates `z`, `y`, and `x` lazily from a voxel-to-world affine, or from one affine
+   per grid along named geometry dimensions.
 
 See [The VoxelData Model](user-guide/voxeldata.md) for the details.
 

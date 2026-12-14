@@ -14,9 +14,10 @@ requirements:
 1. Dimensions `(*nonspatial_dims, k, j, i)`: the voxel dimensions `k`, `j`, and `i`
    are mandatory and last. Any other dimensions, such as `time`, may precede them in
    any order.
-2. A **`VoxelToWorldIndex`** that derives the world coordinates `(z, y, x)` from the
-   voxel labels, through one `(4, 4)` voxel-to-world affine or through a stack of
-   affines indexed by [geometry dimensions](#geometry-dimensions).
+2. A **[`VoxelToWorldIndex`][voxeldata.geometry.VoxelToWorldIndex]** that derives the world
+   coordinates `(z, y, x)` from the voxel labels, through one `(4, 4)` voxel-to-world
+   affine or through a stack of affines indexed by [geometry
+   dimensions](#geometry-dimensions).
 
 A small array built with [`create_voxeldata`][voxeldata.create.create_voxeldata] shows
 the pieces:
