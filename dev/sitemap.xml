@@ -36,4 +36,10 @@
       <url>
         <loc>https://confusius.tools/voxeldata/dev/api/validation/</loc>
       </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/user-guide/installation/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/user-guide/voxeldata/</loc>
+      </url>
 </urlset>
