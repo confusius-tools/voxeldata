@@ -8,8 +8,7 @@ icon: lucide/box
 
 A **VoxelData array** is an
 [xarray.DataArray](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html#core-data-structures)
-whose voxels are located in physical space by a voxel-to-world index. It satisfies two
-requirements:
+with a voxel-to-world index that places each voxel in physical space. It has:
 
 1. Dimensions `(*nonspatial_dims, k, j, i)`: the voxel dimensions `k`, `j`, and `i`
    are mandatory and last. Any other dimensions, such as `time`, may precede them in
@@ -23,12 +22,11 @@ requirements:
     Formats such as NIfTI order axes `(i, j, k)`, with the first axis varying fastest in
     memory. NumPy's default layout is the opposite: the last axis varies fastest. Naming
     the axes `(k, j, i)` maps such data onto NumPy without copying it, and the world
-    coordinates follow in the same order, with `z`, `y`, and `x` paired with `k`, `j`,
-    and `i`. **Xarray refers to dimensions by name, so the order rarely matters in
-    practice.**
+    coordinates follow in the same order, with `(z, y, x)` paired with `(k, j, i)`.
+    **Xarray refers to dimensions by name, so the order rarely matters in practice.**
 
-A small array built with [`create_voxeldata`][voxeldata.create.create_voxeldata] shows
-the pieces:
+Here is a small array built with
+[`create_voxeldata`][voxeldata.create.create_voxeldata]:
 
 ```pycon
 >>> import numpy as np
@@ -50,17 +48,17 @@ Coordinates:
   * x        (k, j, i) float64 384B 0.0 0.1 0.2 0.3 0.4 ... 0.1 0.2 0.3 0.4 0.5
 ```
 
-`k`, `j`, and `i` hold integer voxel labels. `z`, `y`, and `x` are not stored: the
-index computes them from the labels and the affine when they are read, so they stay
-correct through slicing, cropping, and reordering, and never take memory until then.
+`k`, `j`, and `i` hold integer voxel labels. `z`, `y`, and `x` aren't stored: the
+index computes them from the labels and the affine when you read them. They stay
+correct when you slice or crop the array, and take no memory until you read them.
 
 ### Geometry Dimensions
 
-Most arrays describe one grid: a single `(4, 4)` affine places every volume, whatever
+Most arrays have one grid: a single `(4, 4)` affine places every volume, whatever
 the other dimensions are. Some arrays hold several grids, such as a recording acquired
-from several views. Their affines form a stack, and the **geometry dimensions** name
-the nonspatial dimensions that index it. They are always given explicitly, never
-inferred from dimension names or sizes:
+from several views. Their affines form a stack, and the **geometry dimensions** are the
+nonspatial dimensions that index it. You always name them yourself: VoxelData doesn't
+guess them from dimension names or sizes.
 
 ```pycon
 >>> data.vd.geometry_dims  # One grid.
@@ -81,9 +79,33 @@ inferred from dimension names or sizes:
 ```
 
 The world coordinates of `views` depend on `view`. Selecting one view leaves a single
-grid: `views.sel(view=1).vd.geometry_dims` is `()`. Timestamps are independent of
-geometry: a `time` coordinate may also depend on other nonspatial dimensions, given as
-a named DataArray to `create_voxeldata`.
+grid: `views.sel(view=1).vd.geometry_dims` is `()`.
+
+Timestamps don't follow geometry dimensions. To make `time` vary along another
+dimension, pass it to `create_voxeldata` as a named DataArray. Here, each view is
+acquired 0.2 s after the previous one:
+
+```pycon
+>>> import xarray as xr
+>>> time = xr.DataArray(
+...     np.arange(5)[:, None] * 0.6 + np.array([0.0, 0.2, 0.4]),
+...     dims=("time", "view"),
+... )
+>>> staggered = vd.create_voxeldata(
+...     np.zeros((5, 3, 1, 4, 6)),
+...     dims=("time", "view", "k", "j", "i"),
+...     time=time,
+...     voxel_to_world=view_affines,
+...     geometry_dims=("view",),
+... )
+>>> staggered.coords["time"].dims
+('time', 'view')
+>>> staggered.sel(view=1).coords["time"].values
+array([0.2, 0.8, 1.4, 2. , 2.6])
+```
+
+Select a view before selecting by `time` label, as with
+`staggered.sel(view=1).sel(time=0.8)`.
 
 !!! warning "Selecting and relabeling geometry dimensions"
     For the dimensions listed in `data.vd.geometry_dims`:
@@ -136,8 +158,8 @@ VoxelData locates an array in physical space through four kinds of coordinate sy
 - **Reference spaces**: any other coordinate system, such as a lab or atlas space,
   linked to the world space through a space transform stored in `.vd.transforms`.
 
-Each space feeds the next: an array position has a voxel label, a voxel label has a
-world coordinate, and a world coordinate maps to any number of reference spaces:
+An array position has a voxel label, a voxel label has a world coordinate, and a
+world coordinate maps to any number of reference spaces:
 
 ```mermaid
 ---
@@ -183,8 +205,8 @@ array([3, 4, 5])
 3
 ```
 
-Keeping the labels keeps the world coordinates correct. Tools that assume dense,
-zero-based voxel indices, such as ITK or NIfTI writers, need
+Because cropping keeps the labels, world coordinates stay correct. Tools that assume
+dense, zero-based voxel indices, such as ITK or NIfTI writers, need
 [`.vd.reindex_voxels`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels] first: it
 relabels `k`, `j`, and `i` to `0, 1, ...` and adjusts the affine so the world
 coordinates stay the same.
@@ -198,11 +220,10 @@ and exposed as the coordinates `(z, y, x)`. For one grid, these coordinates have
 shape `(k, j, i)`; with geometry dimensions, they depend on them too, for example
 `(view, k, j, i)`.
 
-World space is not tied to any one physical space: it is whatever space the affine
-currently encodes, and that changes over a pipeline. A freshly loaded recording is
-typically expressed in its scanner's space; after resampling or registration, world
-space becomes the space that operation targeted, such as an atlas template or another
-recording's grid.
+World space is whatever space the affine currently encodes, so it can change during
+a pipeline. A freshly loaded recording is usually in its scanner's space. After
+resampling or registration, it is in the space that operation targeted, such as an
+atlas template or another recording's grid.
 
 #### Voxel-to-World Affine
 
@@ -339,10 +360,10 @@ unit of its own: its translations are in the array's world units.
 
 ## Switching World Spaces
 
-A space counts as a reference space only because reaching it takes an affine.
-[`.vd.apply`][voxeldata.accessors.VoxelDataAccessor.apply] makes one of them the world
-space: given the name of a space transform, or any `(4, 4)` affine, it re-expresses the
-world coordinates in that space without resampling. A single affine applies to every
+World and reference spaces differ only in which one the voxel-to-world affine
+targets. [`.vd.apply`][voxeldata.accessors.VoxelDataAccessor.apply] makes a reference
+space the world space: given the name of a space transform, or any `(4, 4)` affine, it
+re-expresses the world coordinates in that space without resampling. A single affine applies to every
 grid of an array with geometry dimensions; a stack applies grid by grid.
 
 Take a small array whose lab space is rotated by 90° in the `(z, y)` plane:
@@ -367,8 +388,9 @@ array([0.5, 1.5, 2.5, 3.5, 0.5, 1.5, 2.5, 3.5, 0.5, 1.5, 2.5, 3.5])
 ```
 
 Applying `"lab"` absorbs the rotation into the voxel-to-world affine, so the derived
-`z` and `y` coordinates change and the lab transform becomes the identity. Every other
-transform is re-expressed relative to the new world space, so no space is lost:
+`z` and `y` coordinates change and the lab transform becomes the identity. Other
+transforms are re-expressed from the new world space, so they still reach the same
+spaces:
 
 ```pycon
 >>> lab = small.vd.apply("lab")
