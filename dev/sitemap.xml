@@ -10,9 +10,6 @@
         <loc>https://confusius.tools/voxeldata/dev/api/accessors/</loc>
       </url>
       <url>
-        <loc>https://confusius.tools/voxeldata/dev/api/affine/</loc>
-      </url>
-      <url>
         <loc>https://confusius.tools/voxeldata/dev/api/coordinates/</loc>
       </url>
       <url>
@@ -35,6 +32,9 @@
       </url>
       <url>
         <loc>https://confusius.tools/voxeldata/dev/api/validation/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/voxel-to-world-index/</loc>
       </url>
       <url>
         <loc>https://confusius.tools/voxeldata/dev/user-guide/installation/</loc>

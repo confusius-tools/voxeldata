@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -849,16 +849,16 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/geometry/" class="md-nav__link">
+      <a href="../../api/voxel-to-world-index/" class="md-nav__link">
         
   
   
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-move-3d" viewBox="0 0 24 24"><path d="M5 3v16h16M5 19l6-6"/><path d="m2 6 3-3 3 3M18 16l3 3-3 3"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-grid-3x3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
   
   <span class="md-ellipsis">
     
   
-  Geometry
+  Voxel-to-World Index
 
     
   </span>
@@ -878,16 +878,16 @@
   
   
     <li class="md-nav__item">
-      <a href="../../api/affine/" class="md-nav__link">
+      <a href="../../api/geometry/" class="md-nav__link">
         
   
   
-    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-rotate-3d" viewBox="0 0 24 24"><path d="m15.194 13.707 3.814 1.86-1.86 3.814M16.472 7.528A5 10 0 1 0 13 21.798"/><path d="M21.798 11A10 5 0 1 0 19 15.57"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-move-3d" viewBox="0 0 24 24"><path d="M5 3v16h16M5 19l6-6"/><path d="m2 6 3-3 3 3M18 16l3 3-3 3"/></svg>
   
   <span class="md-ellipsis">
     
   
-  Affine Operations
+  Geometry
 
     
   </span>
@@ -1322,7 +1322,7 @@ with a voxel-to-world index that places each voxel in physical space. It has:</p
 <li>Dimensions <code>(*nonspatial_dims, k, j, i)</code>: the voxel dimensions <code>k</code>, <code>j</code>, and <code>i</code>
    are mandatory and last. Any other dimensions, such as <code>time</code>, may precede them in
    any order.</li>
-<li>A <strong><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt;" href="../../api/geometry/#voxeldata.geometry.VoxelToWorldIndex"><code>VoxelToWorldIndex</code></a></strong> that derives the world
+<li>A <strong><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt;" href="../../api/voxel-to-world-index/#voxeldata.index.VoxelToWorldIndex"><code>VoxelToWorldIndex</code></a></strong> that derives the world
    coordinates <code>(z, y, x)</code> from the voxel labels, through one <code>(4, 4)</code> voxel-to-world
    affine or through a stack of affines indexed by <a href="#geometry-dimensions">geometry
    dimensions</a>.</li>
@@ -1448,11 +1448,16 @@ any array-like data. Describe the grid with
 <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;spacing&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(spacing)"><code>spacing</code></a>,
 <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;origin&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(origin)"><code>origin</code></a>, and
 <a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;direction&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(direction)"><code>direction</code></a>, or pass a full
-<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;voxel_to_world&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(voxel_to_world)"><code>voxel_to_world</code></a> affine.
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.validate_voxeldata"><code>validate_voxeldata</code></a> checks that an array
+<a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;voxel_to_world&lt;/code&gt;&lt;/b&gt;" href="../../api/create/#voxeldata.create.create_voxeldata(voxel_to_world)"><code>voxel_to_world</code></a> affine. To
+turn an existing DataArray into a VoxelData array, keeping its coordinates and
+attributes, use <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_index&lt;/span&gt;" href="../../api/voxel-to-world-index/#voxeldata.index.assign_index"><code>assign_index</code></a> instead.</p>
+<p><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.validate_voxeldata"><code>validate_voxeldata</code></a> checks that an array
 satisfies the model.
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../../api/validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> also restores
-voxel dimensions removed by scalar indexing such as <code>data.isel(k=0)</code>, then validates.</p>
+voxel dimensions removed by scalar indexing such as <code>data.isel(k=0)</code>, then validates.
+To only test whether an array is a VoxelData array, check its index with
+<code>isinstance(data.xindexes.get("z"), vd.VoxelToWorldIndex)</code>: unlike validation, this
+never raises.</p>
 <h2 id="spaces">Spaces<a class="headerlink" href="#spaces" title="Permanent link">&para;</a></h2>
 <p>VoxelData locates an array in physical space through four kinds of coordinate systems:</p>
 <ul>
@@ -1515,7 +1520,7 @@ coordinates stay the same.
 relabels an array to match another that occupies the same world grid.</p>
 <h3 id="world-space">World Space<a class="headerlink" href="#world-space" title="Permanent link">&para;</a></h3>
 <p>World space is defined by the voxel-to-world affine held by the
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt;" href="../../api/geometry/#voxeldata.geometry.VoxelToWorldIndex"><code>VoxelToWorldIndex</code></a> and exposed as the
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt;" href="../../api/voxel-to-world-index/#voxeldata.index.VoxelToWorldIndex"><code>VoxelToWorldIndex</code></a> and exposed as the
 coordinates <code>(z, y, x)</code>. For one grid, these coordinates have shape <code>(k, j, i)</code>; with
 geometry dimensions, they depend on them too, for example <code>(view, k, j, i)</code>.</p>
 <p>World space is whatever space the affine currently encodes, so it can change during
@@ -1673,11 +1678,11 @@ affine when saving.</p>
 </div>
 <h2 id="switching-world-spaces">Switching World Spaces<a class="headerlink" href="#switching-world-spaces" title="Permanent link">&para;</a></h2>
 <p>World and reference spaces differ only in which one the voxel-to-world affine targets.
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.apply"><code>.vd.apply</code></a> makes a reference space the
-world space: given the name of a space transform, or any <code>(4, 4)</code> affine, it
-re-expresses the world coordinates in that space without resampling. A single affine
-applies to every grid of an array with geometry dimensions; a stack applies grid by
-grid.</p>
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_world_space&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.set_world_space"><code>.vd.set_world_space</code></a> makes a reference space the
+world space: it re-expresses the world coordinates in the space a stored transform
+leads to, without resampling. To move the grid by any other world-space affine, use
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply_affine&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.apply_affine"><code>.vd.apply_affine</code></a>. A single affine applies to every grid of an
+array with geometry dimensions; a stack applies grid by grid.</p>
 <p>Take a small array whose lab space is rotated by 90° in the <code>(z, y)</code> plane:</p>
 <div class="language-pycon highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">rotation</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="gp">... </span>    <span class="p">[[</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span>
@@ -1700,7 +1705,7 @@ grid.</p>
 <code>z</code> and <code>y</code> coordinates change and the lab transform becomes the identity. Other
 transforms are re-expressed from the new world space, so they still reach the same
 spaces:</p>
-<div class="language-pycon highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">lab</span> <span class="o">=</span> <span class="n">small</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="s2">"lab"</span><span class="p">)</span>
+<div class="language-pycon highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">lab</span> <span class="o">=</span> <span class="n">small</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">set_world_space</span><span class="p">(</span><span class="s2">"lab"</span><span class="p">)</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">lab</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="s2">"z"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="go">array([-0.5, -1.5, -2.5, -3.5, -0.5, -1.5, -2.5, -3.5, -0.5, -1.5, -2.5,</span>
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="go">       -3.5])</span>
