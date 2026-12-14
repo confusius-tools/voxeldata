@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -1212,6 +1212,13 @@
             </div>
           </li>
           <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_transforms&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.assign_transforms&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.assign_transforms">assign_transforms</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Store transforms from world space to the spaces they are keyed by.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.canonicalize&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.canonicalize">canonicalize</a></code></b>
             –
             <div class="doc-md-description">
@@ -1223,6 +1230,13 @@
             –
             <div class="doc-md-description">
               <p>Express the geometry in another length unit, keeping physical positions.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;drop_transforms&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.drop_transforms&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.drop_transforms">drop_transforms</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Remove the transforms to the given spaces.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -1268,24 +1282,10 @@
             </div>
           </li>
           <li class="doc-section-item field-body">
-            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;remove_transform&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.remove_transform&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.remove_transform">remove_transform</a></code></b>
-            –
-            <div class="doc-md-description">
-              <p>Remove the transform to the space called <code>name</code>.</p>
-            </div>
-          </li>
-          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;rotate&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.rotate&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.rotate">rotate</a></code></b>
             –
             <div class="doc-md-description">
               <p>Rotate world geometry without resampling.</p>
-            </div>
-          </li>
-          <li class="doc-section-item field-body">
-            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_transform&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.set_transform&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.set_transform">set_transform</a></code></b>
-            –
-            <div class="doc-md-description">
-              <p>Store the transform from world space to the space called <code>name</code>.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -1461,7 +1461,7 @@
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.transforms&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.transforms">transforms</a></code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>)
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>)
           –
           <div class="doc-md-description">
             <p>Space transforms stored on the index, keyed by target space name.</p>
@@ -1904,27 +1904,27 @@ Time sampling is exposed separately through <code>.vd.dt</code>.</p>
   </span>
 
 <a href="#voxeldata.accessors.VoxelDataAccessor.transforms" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">transforms</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">]</span>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">transforms</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">]</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
 
         <p>Space transforms stored on the index, keyed by target space name.</p>
-<p>Each entry maps world space to the space named by its key: <code>"brain"</code> maps
-world coordinates to brain space. Keys therefore carry no <code>world_to_</code>
-prefix. Transforms are affine for now.</p>
+<p>Each entry maps world space to the space named by its key, such as <code>"lab"</code>
+or <code>"scanner"</code>. Transforms are affine for now.</p>
 
 
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>
           –
           <div class="doc-md-description">
-            <p>Copy of the transforms: shared <code>(4, 4)</code> matrices or stacks in
+            <p>Read-only copy of the transforms: shared <code>(4, 4)</code> matrices or stacks in
 <code>geometry_dims</code> order, with both sides expressed in <code>world_units</code>. Use
-<code>set_transform</code> and <code>remove_transform</code> to update the index; changing
-the returned dictionary or its matrices has no effect on it.</p>
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_transforms&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.assign_transforms"><code>assign_transforms</code></a>
+and <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;drop_transforms&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.drop_transforms"><code>drop_transforms</code></a>
+to change them.</p>
           </div>
         </li>
     </ul>
@@ -2178,6 +2178,103 @@ voxel-to-world index.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="voxeldata.accessors.VoxelDataAccessor.assign_transforms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">assign_transforms</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataAccessor.assign_transforms" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">assign_transforms</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;transforms&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.assign_transforms(transforms)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.assign_transforms(transforms)">transforms</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.assign_transforms(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.assign_transforms(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;**transforms_kwargs&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.assign_transforms(**transforms_kwargs)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.assign_transforms(**transforms_kwargs)">transforms_kwargs</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Store transforms from world space to the spaces they are keyed by.</p>
+<p>A transform to a space that already has one replaces it.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.assign_transforms(transforms)" class="doc doc-heading doc-heading-parameter">              <b><code>transforms</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.assign_transforms(transforms)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><span title="mapping">mapping</span>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a>]</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Transforms keyed by target space name, such as <code>"lab"</code>. Each is a
+homogeneous <code>(4, 4)</code> affine, or a full stack in <code>geometry_dims</code> order,
+mapping world coordinates to that space. Both sides use <code>world_units</code>:
+a transform has no unit of its own. Only affine transforms are supported
+for now.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.assign_transforms(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.assign_transforms(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the DataArray in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.assign_transforms(**transforms_kwargs)" class="doc doc-heading doc-heading-parameter">              <b><code>**transforms_kwargs</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.assign_transforms(**transforms_kwargs)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></code>, default:
+                  <code>{}</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Keyword form of <code>transforms</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>DataArray with the new transforms.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If a transform is not an affine matrix or stack.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If an affine has an incompatible shape, non-finite values, or an
+invalid homogeneous last row.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="voxeldata.accessors.VoxelDataAccessor.canonicalize" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">canonicalize</span>
 
@@ -2288,6 +2385,75 @@ unit without rescaling.</p>
           <div class="doc-md-description">
             <p>If the current or target unit is not a recognized length unit, or the
 DataArray has no voxel-to-world index.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataAccessor.drop_transforms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">drop_transforms</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataAccessor.drop_transforms" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">drop_transforms</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;names&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.drop_transforms(names)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.drop_transforms(names)">names</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Iterable&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable">Iterable</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.drop_transforms(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.drop_transforms(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Remove the transforms to the given spaces.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.drop_transforms(names)" class="doc doc-heading doc-heading-parameter">              <b><code>names</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.drop_transforms(names)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>str or iterable of str</code>)
+          –
+          <div class="doc-md-description">
+            <p>Target space name, or names, of the transforms to remove.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.drop_transforms(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.drop_transforms(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the DataArray in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>DataArray without the transforms.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError">KeyError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If no transform to one of <code>names</code> is stored.</p>
           </div>
         </li>
     </ul>
@@ -2744,75 +2910,6 @@ differ.</p>
 <div class="doc doc-object doc-function">
 
 
-<h4 id="voxeldata.accessors.VoxelDataAccessor.remove_transform" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">remove_transform</span>
-
-
-<a href="#voxeldata.accessors.VoxelDataAccessor.remove_transform" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">remove_transform</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;name&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.remove_transform(name)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.remove_transform(name)">name</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.remove_transform(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.remove_transform(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Remove the transform to the space called <code>name</code>.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<h5 id="voxeldata.accessors.VoxelDataAccessor.remove_transform(name)" class="doc doc-heading doc-heading-parameter">              <b><code>name</code></b>
-<a href="#voxeldata.accessors.VoxelDataAccessor.remove_transform(name)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
-          –
-          <div class="doc-md-description">
-            <p>Target space name of the transform to remove.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h5 id="voxeldata.accessors.VoxelDataAccessor.remove_transform(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
-<a href="#voxeldata.accessors.VoxelDataAccessor.remove_transform(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
-                  <code>False</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Whether to modify the DataArray in-place, requiring all native voxel dims.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
-          –
-          <div class="doc-md-description">
-            <p>DataArray without the transform.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError">KeyError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If no transform to <code>name</code> space is stored.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h4 id="voxeldata.accessors.VoxelDataAccessor.rotate" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">rotate</span>
 
@@ -2899,94 +2996,6 @@ voxel and requires selecting all geometry dependencies first.</p>
           –
           <div class="doc-md-description">
             <p>Rotated array. See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply_rotation&lt;/span&gt;" href="../affine/#voxeldata.affine.apply_rotation">apply_rotation</a>.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h4 id="voxeldata.accessors.VoxelDataAccessor.set_transform" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">set_transform</span>
-
-
-<a href="#voxeldata.accessors.VoxelDataAccessor.set_transform" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">set_transform</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;name&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.set_transform(name)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.set_transform(name)">name</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;transform&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.set_transform(transform)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.set_transform(transform)">transform</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.set_transform(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.set_transform(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Store the transform from world space to the space called <code>name</code>.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<h5 id="voxeldata.accessors.VoxelDataAccessor.set_transform(name)" class="doc doc-heading doc-heading-parameter">              <b><code>name</code></b>
-<a href="#voxeldata.accessors.VoxelDataAccessor.set_transform(name)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
-          –
-          <div class="doc-md-description">
-            <p>Target space name, such as <code>"brain"</code>; not <code>"world_to_brain"</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h5 id="voxeldata.accessors.VoxelDataAccessor.set_transform(transform)" class="doc doc-heading doc-heading-parameter">              <b><code>transform</code></b>
-<a href="#voxeldata.accessors.VoxelDataAccessor.set_transform(transform)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></code>)
-          –
-          <div class="doc-md-description">
-            <p>Homogeneous <code>(4, 4)</code> affine, or a full stack in <code>geometry_dims</code> order,
-mapping world coordinates to <code>name</code> space. Both sides use
-<code>world_units</code>: a transform has no unit of its own. Only affine
-transforms are supported for now.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h5 id="voxeldata.accessors.VoxelDataAccessor.set_transform(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
-<a href="#voxeldata.accessors.VoxelDataAccessor.set_transform(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
-                  <code>False</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Whether to modify the DataArray in-place, requiring all native voxel dims.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
-          –
-          <div class="doc-md-description">
-            <p>DataArray with the new transform.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If <code>transform</code> is not an affine matrix or stack.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If the affine has an incompatible shape, non-finite values, or an
-invalid homogeneous last row.</p>
           </div>
         </li>
     </ul>
