@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, SupportsFloat, SupportsIndex
 
 import numpy as np
 import numpy.typing as npt
@@ -11,10 +11,41 @@ import xarray as xr
 
 from voxeldata._dims import CORE_DIMS, TIME_DIM, VOXEL_DIMS, WORLD_DIMS
 from voxeldata.index import assign_index
-from voxeldata.validation import require_positive_finite, validate_voxeldata
+from voxeldata.validation import validate_voxeldata
 
 _TIME_UNITS = "s"
 """Physical units attached to the `time` coordinate by default."""
+
+
+def _require_positive_finite(
+    value: str | SupportsFloat | SupportsIndex, name: str
+) -> float:
+    """Return a finite positive numeric value.
+
+    Parameters
+    ----------
+    value : str or typing.SupportsFloat or typing.SupportsIndex
+        Candidate value.
+    name : str
+        Name used in the validation error.
+
+    Returns
+    -------
+    float
+        Validated value.
+
+    Raises
+    ------
+    ValueError
+        If `value` is not numeric, finite, and positive.
+    """
+    try:
+        result = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be positive and finite.") from exc
+    if not np.isfinite(result) or result <= 0:
+        raise ValueError(f"{name} must be positive and finite.")
+    return result
 
 
 def _require_spacing(dim: str, spacing: float | None) -> float:
@@ -43,7 +74,7 @@ def _require_spacing(dim: str, spacing: float | None) -> float:
             f"Spacing for dimension {dim!r} is required. Provide {hint} or an "
             f"explicit {dim!r} coordinate with enough information to infer spacing."
         )
-    return require_positive_finite(spacing, f"Spacing for dimension {dim!r}")
+    return _require_positive_finite(spacing, f"Spacing for dimension {dim!r}")
 
 
 def _coordinate_values_and_attrs(
@@ -178,9 +209,9 @@ def _validate_spatial_tuple(
         raise ValueError(f"{name} must have length 3 in z/y/x order.")
     z, y, x = values
     return (
-        require_positive_finite(z, name),
-        require_positive_finite(y, name),
-        require_positive_finite(x, name),
+        _require_positive_finite(z, name),
+        _require_positive_finite(y, name),
+        _require_positive_finite(x, name),
     )
 
 

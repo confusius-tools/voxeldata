@@ -35,11 +35,11 @@ Complete reference documentation for the VoxelData API.
     Querying, moving, and relabeling grids without resampling, and switching world
     space.
 
-- **[:lucide-ruler: Coordinate Spacing](coordinates.md)**
+- **[:lucide-ruler: Coordinates](coordinates.md)**
 
     ---
 
-    Step sizes of uniformly and non-uniformly sampled coordinates.
+    Step sizes of sampled coordinates, and length-unit conversion.
 
 - **[:lucide-filter: Extraction](extract.md)**
 

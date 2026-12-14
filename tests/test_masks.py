@@ -6,17 +6,17 @@ import pytest
 import voxeldata as vd
 
 
-def test_ensure_mask_coercion_is_optional(
+def test_canonicalize_mask_coercion_is_optional(
     sample_voxeldata_3dt, make_sample_voxeldata_mask
 ):
     """A binary numeric mask becomes boolean unless coercion is turned off."""
     mask = make_sample_voxeldata_mask(np.int32)
     mask.data[0, 1, 2] = 256
-    result = vd.ensure_mask(mask, sample_voxeldata_3dt)
+    result = vd.canonicalize_mask(mask, sample_voxeldata_3dt)
     assert result.dtype == bool
     assert result.values.sum() == 1
     assert result.values[0, 1, 2]
-    uncoerced = vd.ensure_mask(mask, sample_voxeldata_3dt, coerce_bool=False)
+    uncoerced = vd.canonicalize_mask(mask, sample_voxeldata_3dt, coerce_bool=False)
     assert uncoerced.dtype == np.int32
     assert uncoerced.values[0, 1, 2] == 256
     assert mask.dtype == np.int32
@@ -40,13 +40,13 @@ def test_exact_dimensions_ignore_only_time(
         vd.validate_mask(mask, expanded, require_exact_dims=True)
 
 
-def test_ensure_labels_restores_voxel_axis(
+def test_canonicalize_labels_restores_voxel_axis(
     sample_voxeldata_3dt, make_sample_voxeldata_mask
 ):
     """Scalar-selected labels come back with their voxel dim and values."""
     labels = make_sample_voxeldata_mask(int)
     labels.data[0, 0, 0] = -5
-    result = vd.ensure_labels(labels.isel(k=0), sample_voxeldata_3dt.isel(k=0))
+    result = vd.canonicalize_labels(labels.isel(k=0), sample_voxeldata_3dt.isel(k=0))
     assert result.dims == vd.VOXEL_DIMS
     assert result.sizes["k"] == 1
     assert result.values[0, 0, 0] == -5

@@ -34,7 +34,7 @@ def test_extract_with_mask_restores_scalar_voxel_dim(
 
     `.isel(k=0)` collapses `k` to a scalar coordinate, dropping the dim itself, which
     only `canonicalize_voxeldata` restores -- exercises that `extract_with_mask`
-    canonicalizes `data` itself rather than relying on `ensure_mask`'s internal
+    canonicalizes `data` itself rather than relying on `canonicalize_mask`'s internal
     (and discarded) canonicalization of it.
     """
     single_k = sample_voxeldata_3dt.isel(k=0)

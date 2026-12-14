@@ -6,7 +6,7 @@ from typing import Literal
 import numpy as np
 import xarray as xr
 
-from voxeldata.masks import ensure_labels
+from voxeldata.masks import canonicalize_labels
 from voxeldata.validation import canonicalize_voxeldata
 
 _VALID_REDUCTIONS = frozenset({"mean", "sum", "median", "min", "max", "var", "std"})
@@ -138,7 +138,7 @@ def extract_with_labels(
     determine groups. No modality-specific acquisition metadata are required.
     """
     data = canonicalize_voxeldata(data, allow_extra_dims=True)
-    labels = ensure_labels(labels, data, "labels")
+    labels = canonicalize_labels(labels, data, "labels")
     missing = [dim for dim in labels.dims if dim != "mask" and dim not in data.dims]
     if missing:
         raise ValueError(

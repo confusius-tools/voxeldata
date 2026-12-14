@@ -178,14 +178,14 @@ center. Scalar-selected voxel dimensions are restored in non-inplace results.
 | Dimensions | `VOXEL_DIMS`, `WORLD_DIMS`, `TIME_DIM`, `CORE_DIMS` |
 | Construction | `create_voxeldata`, `assign_index` |
 | Accessor | `data.vd` ([`VoxelDataAccessor`](src/voxeldata/accessors.py)): geometry properties (`voxel_to_world`, `world_units`, `origin`, `spacing`, `direction`, `is_axis_aligned`, `index`) and `assign_geometry_coords` |
-| Index | `VoxelToWorldIndex`, `VoxelToWorldTransform`, `convert_length_units` |
-| Coordinate spacing | `get_representative_step`, `get_coordinate_spacing_info`, `CoordinateSpacingInfo` |
-| Validation | `validate_voxeldata`, `canonicalize_voxeldata`, `require_dataarray`, `require_positive_finite` |
+| Index | `VoxelToWorldIndex`, `VoxelToWorldTransform` |
+| Coordinates | `get_representative_step`, `get_coordinate_spacing_info`, `CoordinateSpacingInfo`, `convert_length_units` |
+| Validation | `validate_voxeldata`, `canonicalize_voxeldata` |
 | Geometry | `apply_affine`, `apply_translation`, `apply_rotation`, `apply_zoom`, `apply_flip`, `TransformCenter`, `set_world_space`, `get_geometry_center`, `reindex_voxels`, `reindex_voxels_like`, `get_bounding_box`, `get_relative_transform` |
 | Space transforms | `data.vd.transforms[name]`, `assign_transforms`, `drop_transforms`, `set_world_space`, `get_relative_transform` |
 | Extraction | `.vd.extract_with_mask`, `.vd.extract_with_labels`, `.vd.unmask`; functions `extract_with_mask`, `extract_with_labels`, `unmask` |
 | Persistence | `save`, `load_array`, `load_dataset`, `load_tree` |
-| Masks and labels | `ensure_mask`, `validate_mask`, `ensure_labels`, `validate_labels`, `check_mask_dtype`, `check_spatial_alignment` |
+| Masks and labels | `canonicalize_mask`, `validate_mask`, `canonicalize_labels`, `validate_labels`, `check_mask_dtype`, `check_spatial_alignment` |
 
 The `VoxelToWorldIndex` and `VoxelToWorldTransform` classes implement the xarray
 indexing machinery and are exported for advanced use.

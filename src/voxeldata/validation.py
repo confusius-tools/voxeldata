@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Hashable, Sequence
-from typing import Any, Literal, SupportsFloat, SupportsIndex
+from typing import Any, Literal
 
 import numpy as np
 import xarray as xr
@@ -20,7 +20,7 @@ RegularSpacingDims = Literal["space", "core", "all"] | str | Sequence[str]
 """Selector for dimensions that must satisfy regular-spacing checks."""
 
 
-def require_dataarray(data: Any) -> xr.DataArray:
+def _require_dataarray(data: Any) -> xr.DataArray:
     """Validate that `data` is an xarray DataArray.
 
     Parameters
@@ -41,37 +41,6 @@ def require_dataarray(data: Any) -> xr.DataArray:
     if not isinstance(data, xr.DataArray):
         raise TypeError(f"Expected an xarray.DataArray, got {type(data).__name__}.")
     return data
-
-
-def require_positive_finite(
-    value: str | SupportsFloat | SupportsIndex, name: str
-) -> float:
-    """Return a finite positive numeric value.
-
-    Parameters
-    ----------
-    value : str or typing.SupportsFloat or typing.SupportsIndex
-        Candidate value.
-    name : str
-        Name used in the validation error.
-
-    Returns
-    -------
-    float
-        Validated value.
-
-    Raises
-    ------
-    ValueError
-        If `value` is not numeric, finite, and positive.
-    """
-    try:
-        result = float(value)
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"{name} must be positive and finite.") from exc
-    if not np.isfinite(result) or result <= 0:
-        raise ValueError(f"{name} must be positive and finite.")
-    return result
 
 
 def _get_spatial_dims(da: xr.DataArray) -> tuple[str, ...]:
@@ -403,7 +372,7 @@ def canonicalize_voxeldata(data: xr.DataArray, **validate_kwargs: Any) -> xr.Dat
         If a native voxel dimension is absent and has no scalar coordinate from which
         to restore it, its same-named coordinate is not scalar, or validation fails.
     """
-    data = require_dataarray(data)
+    data = _require_dataarray(data)
 
     result = data
     for dim in VOXEL_DIMS:
@@ -494,7 +463,7 @@ def validate_voxeldata(
         If VoxelData geometry, dimensions, coordinates, spacing, or metadata
         validation fails.
     """
-    data = require_dataarray(data)
+    data = _require_dataarray(data)
     _validate_no_zero_length_dims(data)
     _validate_core_dimension_names(data, allow_extra_dims=allow_extra_dims)
 

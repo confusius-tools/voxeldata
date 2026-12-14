@@ -13,6 +13,7 @@ from voxeldata._dims import CORE_DIMS, TIME_DIM, VOXEL_DIMS, WORLD_DIMS
 from voxeldata.accessors import VoxelDataAccessor
 from voxeldata.coordinates import (
     CoordinateSpacingInfo,
+    convert_length_units,
     get_coordinate_spacing_info,
     get_representative_step,
 )
@@ -36,21 +37,18 @@ from voxeldata.index import (
     VoxelToWorldIndex,
     VoxelToWorldTransform,
     assign_index,
-    convert_length_units,
 )
 from voxeldata.io import load_array, load_dataset, load_tree, save
 from voxeldata.masks import (
+    canonicalize_labels,
+    canonicalize_mask,
     check_mask_dtype,
     check_spatial_alignment,
-    ensure_labels,
-    ensure_mask,
     validate_labels,
     validate_mask,
 )
 from voxeldata.validation import (
     canonicalize_voxeldata,
-    require_dataarray,
-    require_positive_finite,
     validate_voxeldata,
 )
 
@@ -73,13 +71,13 @@ __all__ = [
     "apply_translation",
     "apply_zoom",
     "assign_index",
+    "canonicalize_labels",
+    "canonicalize_mask",
     "canonicalize_voxeldata",
     "check_mask_dtype",
     "check_spatial_alignment",
     "convert_length_units",
     "create_voxeldata",
-    "ensure_labels",
-    "ensure_mask",
     "extract_with_labels",
     "extract_with_mask",
     "get_bounding_box",
@@ -92,8 +90,6 @@ __all__ = [
     "load_tree",
     "reindex_voxels",
     "reindex_voxels_like",
-    "require_dataarray",
-    "require_positive_finite",
     "save",
     "set_world_space",
     "unmask",

@@ -143,7 +143,7 @@ def validate_mask(
     [`validate_voxeldata`][voxeldata.validation.validate_voxeldata]) -- this does not
     canonicalize either. For a `mask`/`data` pair that may not already be canonical
     (e.g. a scalar-reduced voxel dim), use
-    [`ensure_mask`][voxeldata.masks.ensure_mask] instead.
+    [`canonicalize_mask`][voxeldata.masks.canonicalize_mask] instead.
 
     Parameters
     ----------
@@ -189,7 +189,7 @@ def validate_mask(
             )
 
 
-def ensure_mask(
+def canonicalize_mask(
     mask: xr.DataArray,
     data: xr.DataArray,
     mask_name: str = "mask",
@@ -260,7 +260,7 @@ def validate_labels(
     [`validate_voxeldata`][voxeldata.validation.validate_voxeldata]) -- this does not
     canonicalize either. For a `labels`/`data` pair that may not already be canonical
     (e.g. a scalar-reduced voxel dim), use
-    [`ensure_labels`][voxeldata.masks.ensure_labels] instead.
+    [`canonicalize_labels`][voxeldata.masks.canonicalize_labels] instead.
 
     Parameters
     ----------
@@ -302,7 +302,7 @@ def validate_labels(
     check_spatial_alignment(labels, data, labels_name)
 
 
-def ensure_labels(
+def canonicalize_labels(
     labels: xr.DataArray,
     data: xr.DataArray,
     labels_name: str = "labels",

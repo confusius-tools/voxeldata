@@ -22,6 +22,7 @@ from voxeldata._lookup import (
     require_voxel_to_world_index,
     restore_scalar_voxel_dims,
 )
+from voxeldata.coordinates import convert_length_units
 from voxeldata.geometry import (
     TransformCenter,
     apply_affine,
@@ -35,7 +36,7 @@ from voxeldata.geometry import (
     reindex_voxels_like,
     set_world_space,
 )
-from voxeldata.index import VoxelToWorldIndex, assign_index, convert_length_units
+from voxeldata.index import VoxelToWorldIndex, assign_index
 from voxeldata.validation import (
     canonicalize_voxeldata,
     validate_voxeldata,

@@ -118,12 +118,12 @@ optional backends, so also verify base-only installs when changing dependencies.
 ## Code Architecture
 
 - `src/voxeldata/index.py`: the `VoxelToWorldIndex`/`VoxelToWorldTransform`
-  machinery, `assign_index`, and `convert_length_units`.
+  machinery and `assign_index`.
 - `geometry.py`, `accessors.py`: geometry operations (moves, world-space switches,
   voxel relabeling, bounding boxes) and the flat `.vd` interface.
 - `create.py`, `validation.py`, `masks.py`: construction and model/grid validation.
 - `extract/`: binary extraction, label reductions, and reconstruction.
-- `coordinates.py`: public coordinate spacing helpers; `_dims.py`: dimension names;
+- `coordinates.py`: public coordinate spacing and length-unit helpers; `_dims.py`: dimension names;
   `_affine.py`: math on plain affine matrices; `_lookup.py`: reading geometry from a
   DataArray (the functions behind the accessor properties).
 - `__init__.py`: public exports and accessor registration; `tests/conftest.py`:
