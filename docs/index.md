@@ -69,9 +69,9 @@ data.vd.spacing      # {'k': 0.5, 'j': 0.1, 'i': 0.1}
 data.vd.direction    # (3, 3) world direction matrix
 ```
 
-Pass `voxel_to_world` instead of `spacing`/`origin`/`direction` for an arbitrary
-(including oblique) affine. Supply nonspatial labels through `extra_coords` and
-timestamps through `time`, or generate a shared time vector with `dt` and scalar `t0`.
+Pass `voxel_to_world` instead of `spacing`/`origin`/`direction` for an arbitrary affine.
+Supply nonspatial labels through `extra_coords` and timestamps through `time`, or
+generate a shared time vector with `dt` and scalar `t0`.
 
 ## :lucide-layers: Features
 

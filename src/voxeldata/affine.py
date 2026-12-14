@@ -34,12 +34,11 @@ def get_bounding_box(data: xr.DataArray) -> dict[str, tuple[float, float]]:
     both ends before mapping through the voxel-to-world affine. The voxel size is
     [`get_array_spacing`][voxeldata.geometry.get_array_spacing] (so a singleton dim spans
     one voxel, and irregular voxel coordinates are rejected). The result is exact for
-    any affine, including oblique ones, without
-    materializing the lazily derived world coordinates: each world coordinate is an
-    affine function of the voxel coordinates, so its extremes over the grid are
-    attained at the corners of the (extended) voxel-coordinate box. For stacked
-    geometry, the box encloses all grids. Select geometry dependencies first for
-    a grid-specific bounding box.
+    any affine without materializing the lazily derived world coordinates: each world
+    coordinate is an affine function of the voxel coordinates, so its extremes over the
+    grid are attained at the corners of the (extended) voxel-coordinate box. For stacked
+    geometry, the box encloses all grids. Select geometry dependencies first for a
+    grid-specific bounding box.
 
     Parameters
     ----------

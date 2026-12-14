@@ -142,7 +142,7 @@ does this for the voxels of a mask, and
 [`create_voxeldata`][voxeldata.create.create_voxeldata] builds a VoxelData array from
 any array-like data. Describe the grid with [`spacing`][voxeldata.create.create_voxeldata(spacing)],
 [`origin`][voxeldata.create.create_voxeldata(origin)], and [`direction`][voxeldata.create.create_voxeldata(direction)], or pass a full
-[`voxel_to_world`][voxeldata.create.create_voxeldata(voxel_to_world)] affine, including oblique ones.
+[`voxel_to_world`][voxeldata.create.create_voxeldata(voxel_to_world)] affine.
 [`validate_voxeldata`][voxeldata.validation.validate_voxeldata] checks that an array
 still satisfies the model.
 [`canonicalize_voxeldata`][voxeldata.validation.canonicalize_voxeldata] also restores
