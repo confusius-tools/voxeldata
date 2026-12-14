@@ -6,6 +6,9 @@ site_author = "The VoxelData developers"
 copyright = "Copyright © 2026 The VoxelData developers"
 docs_dir = "docs"
 site_dir = "site"
+repo_url = "https://github.com/confusius-tools/voxeldata"
+repo_name = "confusius-tools/voxeldata"
+edit_uri = "edit/main/docs/"
 extra_css = ["stylesheets/extra.css"]
 nav = [
     { "Home" = "index.md" },
@@ -164,3 +167,18 @@ custom_checkbox = true
 provider = "mike"
 default = "latest"
 alias = true
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/confusius-tools/voxeldata"
+name = "VoxelData on GitHub"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/python"
+link = "https://pypi.org/project/voxeldata/"
+name = "VoxelData on PyPI"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/discord"
+link = "https://discord.gg/mZd87tgmy2"
+name = "Functional Ultrasound Imaging on Discord"

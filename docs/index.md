@@ -36,8 +36,11 @@ hide:
 
 !!! info "Alpha Status"
     VoxelData is in **alpha** and under active development. APIs may still evolve.
+    Join us on [Discord](https://discord.gg/mZd87tgmy2) or open an [issue on
+    GitHub](https://github.com/confusius-tools/voxeldata/issues) for questions and
+    feature requests.
 
-## :lucide-box: The model
+## :lucide-box: The VoxelData Model
 
 A VoxelData array is an `xarray.DataArray` with:
 
@@ -49,7 +52,7 @@ A VoxelData array is an `xarray.DataArray` with:
 
 See [The VoxelData Model](user-guide/voxeldata.md) for the details.
 
-## :lucide-terminal: Quick start
+## :lucide-zap: Quick Start
 
 ```python
 import numpy as np
@@ -63,17 +66,17 @@ data = vd.create_voxeldata(
     units="mm",
 )
 
-data.coords["x"]     # lazily derived world coordinates
-data.vd.origin       # {'z': 0.0, 'y': 0.0, 'x': 0.0}
-data.vd.spacing      # {'k': 0.5, 'j': 0.1, 'i': 0.1}
-data.vd.direction    # (3, 3) world direction matrix
+data.coords["x"]  # World coordinates, derived lazily.
+data.vd.origin  # {'z': 0.0, 'y': 0.0, 'x': 0.0}
+data.vd.spacing  # {'k': 0.5, 'j': 0.1, 'i': 0.1}
+data.vd.direction  # (3, 3) world direction matrix.
 ```
 
 Pass `voxel_to_world` instead of `spacing`/`origin`/`direction` for an arbitrary affine.
 Supply nonspatial labels through `extra_coords` and timestamps through `time`, or
 generate a shared time vector with `dt` and scalar `t0`.
 
-## :lucide-layers: Features
+## :lucide-rocket: Features
 
 <div class="grid cards" markdown>
 
@@ -84,7 +87,7 @@ generate a shared time vector with `dt` and scalar `t0`.
     Build arrays from raw data with spacing, origin, direction, or a full
     voxel-to-world affine.
 
--   [:lucide-file-input:{ .lg .middle } **Input/Output**](api/io.md)
+-   [:lucide-file-input:{ .lg .middle } **Input/Output**](user-guide/io.md)
 
     ---
 
@@ -98,14 +101,14 @@ generate a shared time vector with `dt` and scalar `t0`.
     Lazy world coordinates from one affine or a stack, exact through slicing,
     cropping, and stacking.
 
--   [:lucide-move-3d:{ .lg .middle } **Geometry**](api/geometry.md)
+-   [:lucide-move-3d:{ .lg .middle } **Geometry**](user-guide/geometry.md)
 
     ---
 
     Move grids in world space, switch between reference spaces, and relabel voxels,
     without resampling.
 
--   [:lucide-filter:{ .lg .middle } **Extraction**](api/extract.md)
+-   [:lucide-filter:{ .lg .middle } **Signal Extraction**](user-guide/extraction.md)
 
     ---
 
