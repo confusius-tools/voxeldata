@@ -2,8 +2,8 @@
 site_name = "VoxelData"
 site_description = "Spatially referenced voxel arrays built on xarray."
 site_url = "https://confusius.tools/voxeldata/"
-site_author = "The VoxelData developers"
-copyright = "Copyright © 2026 The VoxelData developers"
+site_author = "The ConfUSIus developers"
+copyright = "Copyright © 2026 The ConfUSIus developers"
 docs_dir = "docs"
 site_dir = "site"
 repo_url = "https://github.com/confusius-tools/voxeldata"
@@ -32,6 +32,8 @@ nav = [
         { "Xarray Accessor" = "api/accessors.md" },
         { "Dimension Names" = "api/dims.md" },
     ]},
+    { "Community" = "contributing.md" },
+    { "Citing" = "citing.md" },
 ]
 
 [project.extra.analytics]
