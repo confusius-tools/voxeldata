@@ -1,4 +1,4 @@
-"""Persistence for VoxelData arrays, datasets, and trees."""
+"""Saving and loading VoxelData arrays, datasets, and trees."""
 
 import json
 import warnings

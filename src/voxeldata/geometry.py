@@ -1,21 +1,13 @@
-"""Geometry helpers for voxel-space to world-space transforms.
+"""The voxel-to-world index that derives world coordinates from voxel labels."""
 
-This module implements the indexing machinery underlying the VoxelData model: a DataArray keeps 1D voxel-space coordinates (for example `i`, `j`, `k`) and
-stores a shared affine or a stack with named geometry dependencies mapping those
-voxel-space coordinates into world-space coordinates (for example `x`, `y`, `z`).
-
-The derived world coordinates are always exposed lazily via a single joint
-[VoxelToWorldIndex][voxeldata.geometry.VoxelToWorldIndex] backed by Xarray's
-`CoordinateTransformIndex`, for both axis-aligned and oblique affines — see
-`VoxelToWorldIndex`'s docstring for why a single shared index (rather than one per
-axis) is required for compatibility with `.stack()`. For any world coordinate whose
-own affine row depends on exactly one voxel dimension (every row, for an
-axis-aligned affine; possibly just one row of an otherwise-oblique affine),
-`VoxelToWorldIndex.sel` reimplements ordinary per-axis `.sel()` (slices, single
-labels) directly against the joint transform, so it stays as ergonomic as a plain
-1D coordinate despite each world coordinate technically depending on every voxel
-dimension.
-"""
+# A DataArray keeps 1D voxel coordinates (`k`, `j`, `i`) and a shared affine, or a
+# stack indexed by geometry dimensions, mapping them to world coordinates (`z`, `y`,
+# `x`). The world coordinates are exposed lazily through one joint
+# `VoxelToWorldIndex` backed by Xarray's `CoordinateTransformIndex`, for both
+# axis-aligned and oblique affines; see `VoxelToWorldIndex` for why one shared index,
+# rather than one per axis, is required by `.stack()`. When a world coordinate's
+# affine row depends on a single voxel dimension, `VoxelToWorldIndex.sel` implements
+# ordinary per-axis selection (slices, single labels) against the joint transform.
 
 from __future__ import annotations
 

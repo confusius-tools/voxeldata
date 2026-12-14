@@ -10,16 +10,17 @@ extra_css = ["stylesheets/extra.css"]
 nav = [
     { "Home" = "index.md" },
     { "API Reference" = [
-        { "Geometry" = "api/geometry.md" },
+        { "Overview" = "api/index.md" },
         { "Creation" = "api/create.md" },
-        { "Persistence" = "api/io.md" },
+        { "Input/Output" = "api/io.md" },
         { "Validation" = "api/validation.md" },
-        { "Affine operations" = "api/affine.md" },
-        { "Coordinate spacing" = "api/coordinates.md" },
+        { "Geometry" = "api/geometry.md" },
+        { "Affine Operations" = "api/affine.md" },
+        { "Coordinate Spacing" = "api/coordinates.md" },
         { "Extraction" = "api/extract.md" },
-        { "Masks and labels" = "api/masks.md" },
-        { "Accessors" = "api/accessors.md" },
-        { "Dimensions" = "api/dims.md" },
+        { "Masks and Labels" = "api/masks.md" },
+        { "Xarray Accessor" = "api/accessors.md" },
+        { "Dimension Names" = "api/dims.md" },
     ]},
 ]
 

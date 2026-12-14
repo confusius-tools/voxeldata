@@ -1,9 +1,4 @@
-"""VoxelData dimension name conventions.
-
-VoxelData arrays have trailing spatial dimensions and arbitrary leading nonspatial
-dimensions. This module names the spatial and special nonspatial dimensions so that
-IO, processing, validation, and UI code can share their conventions.
-"""
+"""Names of the voxel, world, and time dimensions of VoxelData arrays."""
 
 WORLD_DIMS: tuple[str, ...] = ("z", "y", "x")
 """World spatial dimension names in VoxelData order."""

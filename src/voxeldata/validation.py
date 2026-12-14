@@ -1,4 +1,4 @@
-"""Validation helpers for the VoxelData model."""
+"""Validation and canonicalization of VoxelData arrays."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Generic mask, label, and spatial-alignment validation."""
+"""Validation of masks, label maps, and their spatial alignment."""
 
 import numpy as np
 import xarray as xr

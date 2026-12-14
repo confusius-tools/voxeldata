@@ -1,4 +1,4 @@
-"""Xarray accessor for affine transform operations."""
+"""World-space transforms that move VoxelData grids without resampling."""
 
 import itertools
 import math

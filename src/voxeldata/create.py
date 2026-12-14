@@ -1,4 +1,4 @@
-"""Constructor helpers for building VoxelData arrays."""
+"""Creation of VoxelData arrays from array-like data."""
 
 from __future__ import annotations
 

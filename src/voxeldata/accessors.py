@@ -1,9 +1,4 @@
-"""Flat ``.vd`` accessor for the VoxelData model.
-
-This module registers a single root accessor name, ``vd``, on
-`xarray.DataArray`. It is imported from the ``voxeldata`` package so importing it
-is enough to make ``data.vd`` available.
-"""
+"""The `.vd` accessor, registered on every DataArray when `voxeldata` is imported."""
 
 from __future__ import annotations
 
