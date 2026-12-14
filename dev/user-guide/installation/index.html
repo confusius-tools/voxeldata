@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -1092,9 +1092,8 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<p>VoxelData supports Python 3.11 to 3.14. We recommend using
-<a href="https://docs.astral.sh/uv/">uv</a> for fast and efficient package management, but you can
-also install VoxelData using the Python package manager of your choice.</p>
+<p>VoxelData supports Python 3.11 to 3.14. We recommend <a href="https://docs.astral.sh/uv/">uv</a>,
+but any Python package manager works.</p>
 <h2 id="install-with-uv-recommended">Install with uv (recommended)<a class="headerlink" href="#install-with-uv-recommended" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Create a new project.</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>init<span class="w"> </span>my-project
@@ -1104,8 +1103,7 @@ also install VoxelData using the Python package manager of your choice.</p>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>uv<span class="w"> </span>add<span class="w"> </span>voxeldata
 </span></code></pre></div>
 <h2 id="optional-features">Optional Features<a class="headerlink" href="#optional-features" title="Permanent link">&para;</a></h2>
-<p>The core package depends only on NumPy, pandas, and Xarray. Extras add optional
-features:</p>
+<p>The core package depends only on NumPy, pandas, and Xarray. Extras add:</p>
 <table>
 <thead>
 <tr>
@@ -1135,15 +1133,13 @@ features:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>add<span class="w"> </span><span class="s2">"voxeldata[io]"</span>
 </span></code></pre></div>
 <h2 id="verify-installation">Verify Installation<a class="headerlink" href="#verify-installation" title="Permanent link">&para;</a></h2>
-<p>To verify that VoxelData has been installed correctly, you may run the following code
-snippet in a Python environment:</p>
+<p>To check the installation, print the installed version:</p>
 <div class="language-pycon highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">voxeldata</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vd</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">vd</span><span class="o">.</span><span class="n">__version__</span><span class="p">)</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="go">0.0.14</span>
 </span></code></pre></div>
-<p>If the installation was successful, this code will print the installed version of
-VoxelData without any errors. If you encounter an error, please open an issue on the
-<a href="https://github.com/confusius-tools/voxeldata/issues/">GitHub repository</a>.</p>
+<p>If this raises an error, please open an issue on
+<a href="https://github.com/confusius-tools/voxeldata/issues/">GitHub</a>.</p>
 
 
 
