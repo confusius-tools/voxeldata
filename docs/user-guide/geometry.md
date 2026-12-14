@@ -64,7 +64,8 @@ permutation.
 >>> data.vd.zoom((1, 2, 2)).vd.spacing
 {'k': 0.4, 'j': 0.1, 'i': 0.2}
 >>> rotated = data.vd.rotate(90, "x")
->>> np.round(rotated.vd.direction[:, 0], 6)  # The k axis now points along y.
+>>> # Rounded to hide floating-point noise: the k axis now points along y.
+>>> np.round(rotated.vd.direction[:, 0], 6)
 array([0., 1., 0.])
 ```
 
@@ -76,7 +77,7 @@ They follow these conventions:
   `(z, y, x)` vector. Pass `degrees=False` for radians.
 - **Zooms** scale along world axes. A negative factor reflects, and unequal factors
   shear an oblique grid.
-- **Flips** reverse world axes, not the order of the samples.
+- **Flips** mirror the grid along world axes.
 - **Pivots** for rotations, zooms, and flips default to `center="geometry"`, the middle
   of the box enclosing every grid. `center="origin"` uses the first sampled voxel and
   needs a single grid. You can also pass a world point, as a `(z, y, x)` sequence or a
