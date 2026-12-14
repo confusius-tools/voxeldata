@@ -313,7 +313,8 @@ ValueError: Cannot automatically align VoxelData arrays using join='inner': thei
 ### Selecting by World Coordinate
 
 [`.sel`][xarray.DataArray.sel] accepts the world coordinates `z`, `y`, and `x`, in
-world units. The `volume` above has voxel centers at depths (`y`) 2.0, 2.2, ..., 3.0:
+world units. The `volume` from [World Units](#world-units) has voxel centers at depths
+(`y`) 2.0, 2.2, ..., 3.0:
 
 ```pycon
 >>> volume.sel(y=slice(2.1, 2.7)).sizes["j"]  # A range keeps the voxels inside it.
@@ -333,10 +334,10 @@ A few rules apply:
 - A value that is not a voxel center raises `KeyError` unless `method="nearest"` is
   given. `tolerance` then bounds the accepted distance along each world axis.
 - Points outside the grid never match, even with `method="nearest"`.
-- Ranges, lists, and single-axis selections need an axis-aligned grid
-  ([`.vd.is_axis_aligned`][voxeldata.accessors.VoxelDataAccessor.is_axis_aligned]). On an oblique grid, a world axis does not follow one
-  voxel dimension, so a selection must give all three coordinates of a point, with
-  `method="nearest"`.
+- Ranges, lists, and single-axis selections need the world axis to follow a single
+  voxel dimension. That holds on any grid that isn't rotated obliquely, even with
+  permuted or flipped axes. Otherwise, a selection must give all three coordinates of
+  a point, with `method="nearest"`.
 - Geometry dimensions come first, in a separate call:
   `views.sel(view=1).sel(y=slice(0.0, 0.1))`. Selecting `view` and a world coordinate
   in the same [`.sel`][xarray.DataArray.sel] call raises.

@@ -197,12 +197,15 @@ class VoxelDataAccessor:
 
     @property
     def is_axis_aligned(self) -> bool:
-        """Whether the voxel-to-world affine is axis-aligned.
+        """Whether `k`, `j`, and `i` map to `z`, `y`, and `x` respectively.
+
+        Each voxel dimension may have its own scale, negative for flips. A rotation
+        that permutes the axes makes this `False`.
 
         Returns
         -------
         bool
-            Whether world axes align with voxel axes (allowing signed scaling).
+            Whether the linear part of every voxel-to-world affine is diagonal.
         """
         return has_axis_aligned_voxel_to_world_index(self._obj)
 

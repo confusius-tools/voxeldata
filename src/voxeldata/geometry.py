@@ -1827,7 +1827,10 @@ def restore_voxel_to_world_index(data: xr.DataArray) -> xr.DataArray:
 
 
 def has_axis_aligned_voxel_to_world_index(data: xr.DataArray) -> bool:
-    """Return whether `data` has voxel-to-world geometry with no cross-axis mixing.
+    """Return whether `k`, `j`, and `i` of `data` map to `z`, `y`, and `x` respectively.
+
+    Each voxel dimension may have its own scale, negative for flips. A rotation that
+    permutes the axes makes this `False`.
 
     Parameters
     ----------
@@ -1837,8 +1840,8 @@ def has_axis_aligned_voxel_to_world_index(data: xr.DataArray) -> bool:
     Returns
     -------
     bool
-        Whether `data` carries voxel-to-world geometry and its `voxel_to_world`
-        affine is axis-aligned. Selecting a voxel dimension with a scalar index does
+        Whether `data` carries voxel-to-world geometry and the linear part of every
+        voxel-to-world affine is diagonal. Selecting a voxel dimension with a scalar index does
         not change the answer.
     """
     index = get_voxel_to_world_index(data)
