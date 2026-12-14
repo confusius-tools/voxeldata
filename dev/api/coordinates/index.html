@@ -25,12 +25,12 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
       
-        <title>Coordinate Spacing - VoxelData</title>
+        <title>Coordinates - VoxelData</title>
       
     
     
@@ -124,7 +124,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Coordinate Spacing
+              Coordinates
             
           </span>
         </div>
@@ -732,7 +732,7 @@
   <span class="md-ellipsis">
     
   
-  Coordinate Spacing
+  Coordinates
 
     
   </span>
@@ -751,7 +751,7 @@
   <span class="md-ellipsis">
     
   
-  Coordinate Spacing
+  Coordinates
 
     
   </span>
@@ -793,6 +793,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;CoordinateSpacingInfo
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#voxeldata.coordinates.convert_length_units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;convert_length_units
       </span>
     </span>
   </a>
@@ -1023,6 +1034,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#voxeldata.coordinates.convert_length_units" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;convert_length_units
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#voxeldata.coordinates.get_coordinate_spacing_info" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1160,7 +1182,7 @@
 
     <div class="doc doc-contents first">
 
-        <p>Coordinate spacing helpers for uniformly and non-uniformly sampled dimensions.</p>
+        <p>Coordinate helpers: spacing along sampled dimensions and length-unit conversion.</p>
 
 
 
@@ -1187,6 +1209,13 @@
 
 <p><span class="doc-section-title">Functions:</span></p>
     <ul>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;convert_length_units&lt;/span&gt; (&lt;code&gt;voxeldata.coordinates.convert_length_units&lt;/code&gt;)" href="./#voxeldata.coordinates.convert_length_units">convert_length_units</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Convert length values between units.</p>
+            </div>
+          </li>
           <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;get_coordinate_spacing_info&lt;/span&gt; (&lt;code&gt;voxeldata.coordinates.get_coordinate_spacing_info&lt;/code&gt;)" href="./#voxeldata.coordinates.get_coordinate_spacing_info">get_coordinate_spacing_info</a></code></b>
             –
@@ -1300,6 +1329,90 @@ non-numeric, or single-point coordinates.</p>
 
 </div>
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="voxeldata.coordinates.convert_length_units" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">convert_length_units</span>
+
+
+<a href="#voxeldata.coordinates.convert_length_units" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">convert_length_units</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;values&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.coordinates.convert_length_units(values)&lt;/code&gt;)" href="./#voxeldata.coordinates.convert_length_units(values)">values</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;from_unit&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.coordinates.convert_length_units(from_unit)&lt;/code&gt;)" href="./#voxeldata.coordinates.convert_length_units(from_unit)">from_unit</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;to_unit&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.coordinates.convert_length_units(to_unit)&lt;/code&gt;)" href="./#voxeldata.coordinates.convert_length_units(to_unit)">to_unit</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s2">"mm"</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.NDArray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.NDArray">NDArray</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.float64&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/arrays.scalars.html#numpy.float64">float64</a></span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Convert length values between units.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.coordinates.convert_length_units(values)" class="doc doc-heading doc-heading-parameter">              <b><code>values</code></b>
+<a href="#voxeldata.coordinates.convert_length_units(values)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><span title="array_like">array_like</span></code>)
+          –
+          <div class="doc-md-description">
+            <p>Length values to convert.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.coordinates.convert_length_units(from_unit)" class="doc doc-heading doc-heading-parameter">              <b><code>from_unit</code></b>
+<a href="#voxeldata.coordinates.convert_length_units(from_unit)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Current unit of the values, e.g. the return of
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;world_units&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../accessors/#voxeldata.accessors.VoxelDataAccessor.world_units"><code>.vd.world_units</code></a>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.coordinates.convert_length_units(to_unit)" class="doc doc-heading doc-heading-parameter">              <b><code>to_unit</code></b>
+<a href="#voxeldata.coordinates.convert_length_units(to_unit)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>, default:
+                  <code>&#34;mm&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Target unit of the values.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Length values converted to <code>to_unit</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>from_unit</code> or <code>to_unit</code> is not one of <code>"mm"</code>, <code>"cm"</code>, <code>"m"</code>, <code>"um"</code>/<code>"µm"</code>,
+<code>"nm"</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 

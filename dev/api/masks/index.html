@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -723,7 +723,7 @@
   <span class="md-ellipsis">
     
   
-  Coordinate Spacing
+  Coordinates
 
     
   </span>
@@ -847,6 +847,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#voxeldata.masks.canonicalize_labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;canonicalize_labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#voxeldata.masks.canonicalize_mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;canonicalize_mask
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#voxeldata.masks.check_mask_dtype" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -862,28 +884,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;check_spatial_alignment
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.masks.ensure_labels" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;ensure_labels
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.masks.ensure_mask" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;ensure_mask
       </span>
     </span>
   </a>
@@ -1045,6 +1045,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#voxeldata.masks.canonicalize_labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;canonicalize_labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#voxeldata.masks.canonicalize_mask" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;canonicalize_mask
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#voxeldata.masks.check_mask_dtype" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1060,28 +1082,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;check_spatial_alignment
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.masks.ensure_labels" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;ensure_labels
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#voxeldata.masks.ensure_mask" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;ensure_mask
       </span>
     </span>
   </a>
@@ -1242,6 +1242,20 @@
 <p><span class="doc-section-title">Functions:</span></p>
     <ul>
           <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_labels&lt;/span&gt; (&lt;code&gt;voxeldata.masks.canonicalize_labels&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_labels">canonicalize_labels</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Canonicalize <code>labels</code> and <code>data</code>, then validate labels share data's grid.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_mask&lt;/span&gt; (&lt;code&gt;voxeldata.masks.canonicalize_mask&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_mask">canonicalize_mask</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Canonicalize <code>mask</code> and <code>data</code>, then validate that <code>mask</code> shares data's grid.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;check_mask_dtype&lt;/span&gt; (&lt;code&gt;voxeldata.masks.check_mask_dtype&lt;/code&gt;)" href="./#voxeldata.masks.check_mask_dtype">check_mask_dtype</a></code></b>
             –
             <div class="doc-md-description">
@@ -1253,20 +1267,6 @@
             –
             <div class="doc-md-description">
               <p>Check that <code>spatial_da</code> and <code>data</code> share the same VoxelData grid.</p>
-            </div>
-          </li>
-          <li class="doc-section-item field-body">
-            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;ensure_labels&lt;/span&gt; (&lt;code&gt;voxeldata.masks.ensure_labels&lt;/code&gt;)" href="./#voxeldata.masks.ensure_labels">ensure_labels</a></code></b>
-            –
-            <div class="doc-md-description">
-              <p>Canonicalize <code>labels</code> and <code>data</code>, then validate labels share data's grid.</p>
-            </div>
-          </li>
-          <li class="doc-section-item field-body">
-            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;ensure_mask&lt;/span&gt; (&lt;code&gt;voxeldata.masks.ensure_mask&lt;/code&gt;)" href="./#voxeldata.masks.ensure_mask">ensure_mask</a></code></b>
-            –
-            <div class="doc-md-description">
-              <p>Canonicalize <code>mask</code> and <code>data</code>, then validate that <code>mask</code> shares data's grid.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -1299,6 +1299,229 @@
 
 
 
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="voxeldata.masks.canonicalize_labels" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">canonicalize_labels</span>
+
+
+<a href="#voxeldata.masks.canonicalize_labels" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">canonicalize_labels</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;labels&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_labels(labels)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_labels(labels)">labels</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_labels(data)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_labels(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;labels_name&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_labels(labels_name)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_labels(labels_name)">labels_name</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s2">"labels"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Canonicalize <code>labels</code> and <code>data</code>, then validate labels share data's grid.</p>
+<p>Both <code>labels</code> and <code>data</code> are canonicalized via
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> (restoring any
+scalar-reduced voxel dims) before
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_labels&lt;/span&gt;" href="./#voxeldata.masks.validate_labels"><code>validate_labels</code></a> checks them.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_labels(labels)" class="doc doc-heading doc-heading-parameter">              <b><code>labels</code></b>
+<a href="#voxeldata.masks.canonicalize_labels(labels)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Label map to validate. Must have integer dtype. Accepts two formats:</p>
+<ul>
+<li><strong>Flat label map</strong>: Spatial dims only, e.g. <code>(k, j, i)</code>. Background voxels
+  labeled <code>0</code>; each unique non-zero integer identifies a distinct,
+  non-overlapping region. The <code>regions</code> coordinate of the output holds the
+  integer label values.</li>
+<li><strong>Stacked mask format</strong>: Has a leading <code>mask</code> dimension followed by
+  spatial dims, e.g. <code>(mask, k, j, i)</code>. Each layer has values in <code>{0,
+  region_id}</code> and regions may overlap. The <code>region</code> coordinate of the
+  output holds the <code>mask</code> coordinate values (e.g., region label).</li>
+</ul>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_labels(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
+<a href="#voxeldata.masks.canonicalize_labels(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>VoxelData array to validate labels against.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_labels(labels_name)" class="doc doc-heading doc-heading-parameter">              <b><code>labels_name</code></b>
+<a href="#voxeldata.masks.canonicalize_labels(labels_name)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>, default:
+                  <code>&#34;labels&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Name of the labels parameter (used in error messages).</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>The canonicalized <code>labels</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>labels</code> is not an integer dtype DataArray.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>labels</code> or <code>data</code> isn't a VoxelData array, or if <code>labels</code>'s
+voxel grid doesn't match <code>data</code>'s.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="voxeldata.masks.canonicalize_mask" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">canonicalize_mask</span>
+
+
+<a href="#voxeldata.masks.canonicalize_mask" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">canonicalize_mask</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_mask(mask)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_mask(mask)">mask</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_mask(data)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_mask(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask_name&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_mask(mask_name)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_mask(mask_name)">mask_name</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s2">"mask"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;require_exact_dims&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_mask(require_exact_dims)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_mask(require_exact_dims)">require_exact_dims</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;coerce_bool&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.canonicalize_mask(coerce_bool)&lt;/code&gt;)" href="./#voxeldata.masks.canonicalize_mask(coerce_bool)">coerce_bool</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Canonicalize <code>mask</code> and <code>data</code>, then validate that <code>mask</code> shares data's grid.</p>
+<p>Both <code>mask</code> and <code>data</code> are canonicalized via
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> (restoring any
+scalar-reduced voxel dims) before
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_mask&lt;/span&gt;" href="./#voxeldata.masks.validate_mask"><code>validate_mask</code></a> checks them.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_mask(mask)" class="doc doc-heading doc-heading-parameter">              <b><code>mask</code></b>
+<a href="#voxeldata.masks.canonicalize_mask(mask)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Mask to validate. Must have boolean dtype, or binary numeric dtype (0 =
+background, at most one non-zero value = foreground). The latter format
+covers masks written by tools without a boolean dtype, including masks
+with values in <code>{0, 1}</code> or <code>{0.0, 1.0}</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_mask(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
+<a href="#voxeldata.masks.canonicalize_mask(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>VoxelData array to validate mask against.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_mask(mask_name)" class="doc doc-heading doc-heading-parameter">              <b><code>mask_name</code></b>
+<a href="#voxeldata.masks.canonicalize_mask(mask_name)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>, default:
+                  <code>&#34;mask&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Name of the mask parameter (used in error messages).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_mask(require_exact_dims)" class="doc doc-heading doc-heading-parameter">              <b><code>require_exact_dims</code></b>
+<a href="#voxeldata.masks.canonicalize_mask(require_exact_dims)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether <code>mask.dims</code> must match all non-<code>time</code> dimensions of <code>data</code> in the same
+order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.masks.canonicalize_mask(coerce_bool)" class="doc doc-heading doc-heading-parameter">              <b><code>coerce_bool</code></b>
+<a href="#voxeldata.masks.canonicalize_mask(coerce_bool)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to coerce the returned <code>mask</code> to boolean dtype. Binary numeric masks
+(<code>{0, x}</code>) become <code>{False, True}</code> so callers can index with the result without
+the non-zero value being misread as a positional index. When False, <code>mask</code> is
+returned with its original dtype unchanged.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>The canonicalized <code>mask</code>, coerced to boolean dtype when <code>coerce_bool</code> is <code>True</code>
+(the default), otherwise returned with its original dtype.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>mask</code> is not a boolean or binary numeric DataArray.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>mask</code> or <code>data</code> isn't a VoxelData array, if <code>mask</code>'s voxel
+grid doesn't match <code>data</code>'s, or if <code>require_exact_dims</code> is set and <code>mask</code>'s
+dimensions don't match <code>data</code>'s.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
 
 <div class="doc doc-object doc-function">
 
@@ -1436,229 +1659,6 @@ match <code>data</code>'s.</p>
 <div class="doc doc-object doc-function">
 
 
-<h3 id="voxeldata.masks.ensure_labels" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">ensure_labels</span>
-
-
-<a href="#voxeldata.masks.ensure_labels" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ensure_labels</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;labels&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_labels(labels)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_labels(labels)">labels</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_labels(data)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_labels(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;labels_name&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_labels(labels_name)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_labels(labels_name)">labels_name</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s2">"labels"</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Canonicalize <code>labels</code> and <code>data</code>, then validate labels share data's grid.</p>
-<p>Both <code>labels</code> and <code>data</code> are canonicalized via
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> (restoring any
-scalar-reduced voxel dims) before
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_labels&lt;/span&gt;" href="./#voxeldata.masks.validate_labels"><code>validate_labels</code></a> checks them.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_labels(labels)" class="doc doc-heading doc-heading-parameter">              <b><code>labels</code></b>
-<a href="#voxeldata.masks.ensure_labels(labels)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
-          –
-          <div class="doc-md-description">
-            <p>Label map to validate. Must have integer dtype. Accepts two formats:</p>
-<ul>
-<li><strong>Flat label map</strong>: Spatial dims only, e.g. <code>(k, j, i)</code>. Background voxels
-  labeled <code>0</code>; each unique non-zero integer identifies a distinct,
-  non-overlapping region. The <code>regions</code> coordinate of the output holds the
-  integer label values.</li>
-<li><strong>Stacked mask format</strong>: Has a leading <code>mask</code> dimension followed by
-  spatial dims, e.g. <code>(mask, k, j, i)</code>. Each layer has values in <code>{0,
-  region_id}</code> and regions may overlap. The <code>region</code> coordinate of the
-  output holds the <code>mask</code> coordinate values (e.g., region label).</li>
-</ul>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_labels(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
-<a href="#voxeldata.masks.ensure_labels(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
-          –
-          <div class="doc-md-description">
-            <p>VoxelData array to validate labels against.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_labels(labels_name)" class="doc doc-heading doc-heading-parameter">              <b><code>labels_name</code></b>
-<a href="#voxeldata.masks.ensure_labels(labels_name)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>, default:
-                  <code>&#34;labels&#34;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Name of the labels parameter (used in error messages).</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
-          –
-          <div class="doc-md-description">
-            <p>The canonicalized <code>labels</code>.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If <code>labels</code> is not an integer dtype DataArray.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If <code>labels</code> or <code>data</code> isn't a VoxelData array, or if <code>labels</code>'s
-voxel grid doesn't match <code>data</code>'s.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="voxeldata.masks.ensure_mask" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">ensure_mask</span>
-
-
-<a href="#voxeldata.masks.ensure_mask" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">ensure_mask</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_mask(mask)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_mask(mask)">mask</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_mask(data)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_mask(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask_name&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_mask(mask_name)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_mask(mask_name)">mask_name</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s2">"mask"</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;require_exact_dims&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_mask(require_exact_dims)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_mask(require_exact_dims)">require_exact_dims</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;coerce_bool&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.masks.ensure_mask(coerce_bool)&lt;/code&gt;)" href="./#voxeldata.masks.ensure_mask(coerce_bool)">coerce_bool</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Canonicalize <code>mask</code> and <code>data</code>, then validate that <code>mask</code> shares data's grid.</p>
-<p>Both <code>mask</code> and <code>data</code> are canonicalized via
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.canonicalize_voxeldata"><code>canonicalize_voxeldata</code></a> (restoring any
-scalar-reduced voxel dims) before
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_mask&lt;/span&gt;" href="./#voxeldata.masks.validate_mask"><code>validate_mask</code></a> checks them.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_mask(mask)" class="doc doc-heading doc-heading-parameter">              <b><code>mask</code></b>
-<a href="#voxeldata.masks.ensure_mask(mask)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
-          –
-          <div class="doc-md-description">
-            <p>Mask to validate. Must have boolean dtype, or binary numeric dtype (0 =
-background, at most one non-zero value = foreground). The latter format
-covers masks written by tools without a boolean dtype, including masks
-with values in <code>{0, 1}</code> or <code>{0.0, 1.0}</code>.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_mask(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
-<a href="#voxeldata.masks.ensure_mask(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
-          –
-          <div class="doc-md-description">
-            <p>VoxelData array to validate mask against.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_mask(mask_name)" class="doc doc-heading doc-heading-parameter">              <b><code>mask_name</code></b>
-<a href="#voxeldata.masks.ensure_mask(mask_name)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>, default:
-                  <code>&#34;mask&#34;</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Name of the mask parameter (used in error messages).</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_mask(require_exact_dims)" class="doc doc-heading doc-heading-parameter">              <b><code>require_exact_dims</code></b>
-<a href="#voxeldata.masks.ensure_mask(require_exact_dims)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
-                  <code>False</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Whether <code>mask.dims</code> must match all non-<code>time</code> dimensions of <code>data</code> in the same
-order.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-<h4 id="voxeldata.masks.ensure_mask(coerce_bool)" class="doc doc-heading doc-heading-parameter">              <b><code>coerce_bool</code></b>
-<a href="#voxeldata.masks.ensure_mask(coerce_bool)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
-                  <code>True</code>
-)
-          –
-          <div class="doc-md-description">
-            <p>Whether to coerce the returned <code>mask</code> to boolean dtype. Binary numeric masks
-(<code>{0, x}</code>) become <code>{False, True}</code> so callers can index with the result without
-the non-zero value being misread as a positional index. When False, <code>mask</code> is
-returned with its original dtype unchanged.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
-          –
-          <div class="doc-md-description">
-            <p>The canonicalized <code>mask</code>, coerced to boolean dtype when <code>coerce_bool</code> is <code>True</code>
-(the default), otherwise returned with its original dtype.</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError">TypeError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If <code>mask</code> is not a boolean or binary numeric DataArray.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If <code>mask</code> or <code>data</code> isn't a VoxelData array, if <code>mask</code>'s voxel
-grid doesn't match <code>data</code>'s, or if <code>require_exact_dims</code> is set and <code>mask</code>'s
-dimensions don't match <code>data</code>'s.</p>
-          </div>
-        </li>
-    </ul>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h3 id="voxeldata.masks.validate_labels" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">validate_labels</span>
 
@@ -1678,7 +1678,7 @@ dimensions don't match <code>data</code>'s.</p>
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.validate_voxeldata"><code>validate_voxeldata</code></a>) -- this does not
 canonicalize either. For a <code>labels</code>/<code>data</code> pair that may not already be canonical
 (e.g. a scalar-reduced voxel dim), use
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;ensure_labels&lt;/span&gt;" href="./#voxeldata.masks.ensure_labels"><code>ensure_labels</code></a> instead.</p>
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_labels&lt;/span&gt;" href="./#voxeldata.masks.canonicalize_labels"><code>canonicalize_labels</code></a> instead.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1769,7 +1769,7 @@ voxel grid doesn't match <code>data</code>'s.</p>
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.validate_voxeldata"><code>validate_voxeldata</code></a>) -- this does not
 canonicalize either. For a <code>mask</code>/<code>data</code> pair that may not already be canonical
 (e.g. a scalar-reduced voxel dim), use
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;ensure_mask&lt;/span&gt;" href="./#voxeldata.masks.ensure_mask"><code>ensure_mask</code></a> instead.</p>
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize_mask&lt;/span&gt;" href="./#voxeldata.masks.canonicalize_mask"><code>canonicalize_mask</code></a> instead.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
