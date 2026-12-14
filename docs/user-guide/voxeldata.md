@@ -1,0 +1,381 @@
+---
+icon: lucide/box
+---
+
+# The VoxelData Model
+
+## VoxelData Arrays
+
+A **VoxelData array** is an
+[xarray.DataArray](https://docs.xarray.dev/en/stable/getting-started-guide/why-xarray.html#core-data-structures)
+whose voxels are located in physical space by a voxel-to-world index. It satisfies two
+requirements:
+
+1. Dimensions `(*nonspatial_dims, k, j, i)`: the voxel dimensions `k`, `j`, and `i`
+   are mandatory and last. Any other dimensions, such as `time`, may precede them in
+   any order.
+2. A **`VoxelToWorldIndex`** that derives the world coordinates `(z, y, x)` from the
+   voxel labels, through one `(4, 4)` voxel-to-world affine or through a stack of
+   affines indexed by [geometry dimensions](#geometry-dimensions).
+
+A small array built with [`create_voxeldata`][voxeldata.create.create_voxeldata] shows
+the pieces:
+
+```pycon
+>>> import numpy as np
+>>> import voxeldata as vd
+>>> data = vd.create_voxeldata(
+...     np.zeros((5, 2, 4, 6)),
+...     dims=("time", "k", "j", "i"),
+...     dt=0.6,
+...     spacing=(0.4, 0.05, 0.1),
+... )
+>>> data.coords
+Coordinates:
+  * time     (time) float64 40B 0.0 0.6 1.2 1.8 2.4
+  * k        (k) int64 16B 0 1
+  * j        (j) int64 32B 0 1 2 3
+  * i        (i) int64 48B 0 1 2 3 4 5
+  * z        (k, j, i) float64 384B 0.0 0.0 0.0 0.0 0.0 ... 0.4 0.4 0.4 0.4 0.4
+  * y        (k, j, i) float64 384B 0.0 0.0 0.0 0.0 0.0 ... 0.15 0.15 0.15 0.15
+  * x        (k, j, i) float64 384B 0.0 0.1 0.2 0.3 0.4 ... 0.1 0.2 0.3 0.4 0.5
+```
+
+`k`, `j`, and `i` hold integer voxel labels. `z`, `y`, and `x` are not stored: the
+index computes them from the labels and the affine when they are read, so they stay
+correct through slicing, cropping, and reordering, and never take memory until then.
+
+### Geometry Dimensions
+
+Most arrays describe one grid: a single `(4, 4)` affine places every volume, whatever
+the other dimensions are. Some arrays hold several grids, such as a recording acquired
+from several views. Their affines form a stack, and the **geometry dimensions** name
+the nonspatial dimensions that index it. They are always given explicitly, never
+inferred from dimension names or sizes:
+
+```pycon
+>>> data.vd.geometry_dims  # One grid.
+()
+>>> view_affines = np.stack([np.diag([0.4, 0.05, 0.1, 1.0])] * 3)
+>>> view_affines[:, 0, 3] = [0.0, 0.4, 0.8]  # Each view is shifted along z.
+>>> views = vd.create_voxeldata(
+...     np.zeros((5, 3, 1, 4, 6)),
+...     dims=("time", "view", "k", "j", "i"),
+...     dt=0.6,
+...     voxel_to_world=view_affines,
+...     geometry_dims=("view",),
+... )
+>>> views.vd.voxel_to_world.shape
+(3, 4, 4)
+>>> views.coords["z"].dims
+('view', 'k', 'j', 'i')
+```
+
+The world coordinates of `views` depend on `view`. Selecting one view leaves a single
+grid: `views.sel(view=1).vd.geometry_dims` is `()`. Timestamps are independent of
+geometry: a `time` coordinate may also depend on other nonspatial dimensions, given as
+a named DataArray to `create_voxeldata`.
+
+!!! warning "Selecting and relabeling geometry dimensions"
+    For the dimensions listed in `data.vd.geometry_dims`:
+
+    - Select or reorder with `.isel()` or `.sel()`.
+    - Relabel with `.vd.assign_geometry_coords(view=[...])`.
+    - Do not use `.reindex()`, alignment that changes their labels, or
+      `.assign_coords()`. Xarray cannot update the world index in these cases, and
+      the next `.vd` access raises.
+
+    Renaming a geometry dimension with `.rename()` and concatenating along one with
+    `xarray.concat` keep the index valid. `.vd.reindex_voxels()` and
+    `.vd.reindex_voxels_like()` act on voxel labels and are unaffected.
+
+### Dimension Ordering
+
+Only the trailing `(k, j, i)` order is required. Other dimensions keep the order you
+give them: both `(time, view, k, j, i)` and `(view, time, k, j, i)` are valid, and
+neither [`create_voxeldata`][voxeldata.create.create_voxeldata] nor
+[`canonicalize_voxeldata`][voxeldata.validation.canonicalize_voxeldata] reorders them.
+Refer to dimensions by name rather than by axis position.
+
+Keeping the voxel dimensions last means that flattening them gives a
+`(samples, features)` matrix without copy, the convention of
+[scikit-learn](https://scikit-learn.org/stable/) and
+[statsmodels](https://www.statsmodels.org/stable/index.html).
+[`.vd.extract_with_mask`][voxeldata.accessors.VoxelDataAccessor.extract_with_mask]
+does this for the voxels of a mask, and
+[`.vd.unmask`][voxeldata.accessors.VoxelDataAccessor.unmask] restores the volume.
+
+### Creating and Validating
+
+[`create_voxeldata`][voxeldata.create.create_voxeldata] builds a VoxelData array from
+any array-like data. Describe the grid with `spacing`, `origin`, and `direction`, or
+pass a full `voxel_to_world` affine, including oblique ones.
+[`validate_voxeldata`][voxeldata.validation.validate_voxeldata] checks that an array
+still satisfies the model.
+[`canonicalize_voxeldata`][voxeldata.validation.canonicalize_voxeldata] also restores
+voxel dimensions removed by scalar indexing such as `data.isel(k=0)`, then validates.
+
+## Spaces
+
+VoxelData locates an array in physical space through four kinds of coordinate systems:
+
+- **Array space**: the dense, zero-based array position along each voxel dimension.
+- **Voxel space**: the `(k, j, i)` coordinate labels, which coincide with array space
+  only when the labels start at `0` and increase by `1`.
+- **World space**: derived from voxel space through the voxel-to-world affine and
+  exposed as the coordinates `(z, y, x)`.
+- **Reference spaces**: any other coordinate system, such as a lab or atlas space,
+  linked to the world space through a space transform stored in `.vd.transforms`.
+
+Each space feeds the next: an array position has a voxel label, a voxel label has a
+world coordinate, and a world coordinate maps to any number of reference spaces:
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+    A["<b>Array space</b>"]
+    V["<b>Voxel space</b>"]
+    P["<b>World space</b>"]
+    W1["<b>Lab space</b>"]
+    ellipsis{{"..."}}
+    W2["<b>Atlas space</b>"]
+
+    A -->|"integer labels"| V
+    V -->|"VoxelToWorldIndex"| P
+    P -->|".vd.transforms"| W1
+    P -->|".vd.transforms"| W2
+    P --> ellipsis
+
+    ellipsis@{ shape: text }
+```
+
+### Array Space
+
+Array space is the dense, zero-based position along each voxel dimension: position `0`
+is always the first stored element, position `size - 1` the last.
+[`.isel`][xarray.DataArray.isel] indexes by array position, like a NumPy axis index.
+
+### Voxel Space
+
+Voxel space is defined by the `(k, j, i)` coordinate labels, indexed with
+[`.sel`][xarray.DataArray.sel]. Labels coincide with array positions for a freshly
+built array, but the two diverge once it is cropped or strided:
+
+```pycon
+>>> cropped = data.isel(i=slice(3, 6))
+>>> cropped.coords["i"].values
+array([3, 4, 5])
+>>> cropped.isel(i=0).coords["i"].item()  # Array position 0's label.
+3
+>>> cropped.sel(i=3).coords["i"].item()   # The voxel labeled 3.
+3
+```
+
+Keeping the labels keeps the world coordinates correct. Tools that assume dense,
+zero-based voxel indices, such as ITK or NIfTI writers, need
+[`.vd.reindex_voxels`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels] first: it
+relabels `k`, `j`, and `i` to `0, 1, ...` and adjusts the affine so the world
+coordinates stay the same.
+[`.vd.reindex_voxels_like`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels_like]
+relabels an array to match another that occupies the same world grid.
+
+### World Space
+
+World space is defined by the voxel-to-world affine held by the `VoxelToWorldIndex`
+and exposed as the coordinates `(z, y, x)`. For one grid, these coordinates have
+shape `(k, j, i)`; with geometry dimensions, they depend on them too, for example
+`(view, k, j, i)`.
+
+World space is not tied to any one physical space: it is whatever space the affine
+currently encodes, and that changes over a pipeline. A freshly loaded recording is
+typically expressed in its scanner's space; after resampling or registration, world
+space becomes the space that operation targeted, such as an atlas template or another
+recording's grid.
+
+#### Voxel-to-World Affine
+
+The voxel-to-world affine is a `(4, 4)` homogeneous matrix, or a stack with one
+leading axis per geometry dimension, mapping voxel labels to world coordinates:
+
+```
+[z, y, x, 1] = voxel_to_world @ [k_label, j_label, i_label, 1]
+```
+
+Read it with
+[`.vd.voxel_to_world`][voxeldata.accessors.VoxelDataAccessor.voxel_to_world] and
+replace it with
+[`.vd.set_voxel_to_world`][voxeldata.accessors.VoxelDataAccessor.set_voxel_to_world].
+Because it maps labels, not array positions, call `.vd.reindex_voxels()` first when you
+need the affine of array positions, as NiBabel and NIfTI expect.
+
+#### Origin, Spacing, Direction
+
+[`.vd.origin`][voxeldata.accessors.VoxelDataAccessor.origin],
+[`.vd.spacing`][voxeldata.accessors.VoxelDataAccessor.spacing], and
+[`.vd.direction`][voxeldata.accessors.VoxelDataAccessor.direction] describe the same
+affine anchored to array positions, as tools like ITK expect:
+
+- **origin**: world position of array position `(0, 0, 0)`, keyed by world axis
+  (`z`, `y`, `x`).
+- **spacing**: world distance covered by one array step, keyed by voxel axis
+  (`k`, `j`, `i`).
+- **direction**: `(3, 3)` matrix of unit direction vectors, with voxel axes as columns
+  and world axes as rows. An axis whose labels run descending flips its sign.
+
+If `k` holds `[0, 2, 4]` after `.isel(k=slice(None, None, 2))` and the affine's scale
+along `k` is `0.1`, then `data.vd.spacing["k"]` is `0.2`: consecutive array positions
+are two voxels apart. Together, the three reconstruct world coordinates from array
+positions:
+
+```
+world = origin + direction @ (spacing * array_position)
+```
+
+With geometry dimensions, select one grid before reading the origin or the direction.
+
+### World Units
+
+World coordinates, spacing, origins, and space transforms of one array share a single
+length unit, stored on the index and read with
+[`.vd.world_units`][voxeldata.accessors.VoxelDataAccessor.world_units]. It defaults to
+millimeters. Units of the signal values and of `time` are separate metadata.
+
+Operations that combine arrays, such as arithmetic, alignment, extraction, and
+`.vd.get_relative_transform`, raise when their world units differ.
+[`.vd.convert_world_units`][voxeldata.accessors.VoxelDataAccessor.convert_world_units]
+converts an array, rescaling its affine and space transforms so every voxel stays in
+place. [`.vd.set_world_units`][voxeldata.accessors.VoxelDataAccessor.set_world_units]
+only relabels the unit: use it to correct a wrong label, not to convert.
+
+```pycon
+>>> volume = vd.create_voxeldata(
+...     np.zeros((6, 6, 10)),
+...     dims=("k", "j", "i"),
+...     spacing=(0.1, 0.2, 0.3),
+...     origin=(1.0, 2.0, 3.0),
+... )
+>>> volume.vd.world_units
+'mm'
+>>> micro = volume.vd.convert_world_units("um")
+>>> micro.vd.spacing
+{'k': 100.0, 'j': 200.0, 'i': 300.0}
+>>> volume.vd.set_world_units("um").vd.spacing  # Relabeled only.
+{'k': 0.1, 'j': 0.2, 'i': 0.3}
+>>> volume + micro
+Traceback (most recent call last):
+    ...
+ValueError: Cannot automatically align VoxelToWorldIndex-backed arrays with different world coordinates or units using join='inner'. Resample one array onto the other's grid, or convert its units with .vd.convert_world_units() first.
+```
+
+!!! warning "Don't set attributes on world coordinates directly"
+    World coordinates `(z, y, x)` are regenerated from the index whenever it is
+    touched, so edits to their `.attrs` are discarded. Read the unit from
+    `.vd.world_units`, not from `.coords["z"].attrs["units"]`, which some Xarray
+    operations drop.
+
+### Selecting by World Coordinate
+
+[`.sel`][xarray.DataArray.sel] accepts the world coordinates `z`, `y`, and `x`, in
+world units. The `volume` above has voxel centers at depths (`y`) 2.0, 2.2, ..., 3.0:
+
+```pycon
+>>> volume.sel(y=slice(2.1, 2.7)).sizes["j"]  # A range keeps the voxels inside it.
+3
+>>> volume.sel(y=2.2).dims  # An exact value must be a voxel center.
+('k', 'i')
+>>> volume.sel(y=2.25, method="nearest").coords["j"].item()
+1
+>>> volume.sel(y=2.25)
+Traceback (most recent call last):
+    ...
+KeyError: "World coordinate y=2.25 not found along dimension 'j'."
+```
+
+A few rules apply:
+
+- A value that is not a voxel center raises `KeyError` unless `method="nearest"` is
+  given. `tolerance` then bounds the accepted distance along each world axis.
+- Points outside the grid never match, even with `method="nearest"`.
+- Ranges, lists, and single-axis selections need an axis-aligned grid
+  (`data.vd.is_axis_aligned`). On an oblique grid, a world axis does not follow one
+  voxel dimension, so a selection must give all three coordinates of a point, with
+  `method="nearest"`.
+- Geometry dimensions come first, in a separate call:
+  `views.sel(view=1).sel(y=slice(0.0, 0.1))`. Selecting `view` and a world coordinate
+  in the same `.sel` call raises.
+
+### Reference Spaces
+
+An array can carry any number of space transforms, affines mapping its world space to
+other named spaces: a lab or scanner space, an atlas space, another recording's world
+space, or a space the data has moved away from. Read them with `data.vd.transforms`, and
+add or remove them with
+[`.vd.set_transform`][voxeldata.accessors.VoxelDataAccessor.set_transform] and
+[`.vd.remove_transform`][voxeldata.accessors.VoxelDataAccessor.remove_transform].
+
+Each transform maps a world-space point to the space named by its key, so keys name
+target spaces: `"lab"`, not `"world_to_lab"`. A transform is a `(4, 4)` homogeneous
+matrix in `(z, y, x)` order, or a stack with the array's geometry dimensions. It has no
+unit of its own: its translations are in the array's world units.
+
+!!! question "Why store world → reference rather than voxel → reference?"
+    A voxel → reference affine breaks as soon as the voxel labels change, for example
+    with `.vd.reindex_voxels()`. A world → reference affine acts on world coordinates,
+    which stay physically correct through relabeling. Writers that need a voxel →
+    reference affine, such as NIfTI's, compose it with the current voxel-to-world
+    affine when saving.
+
+## Switching World Spaces
+
+A space counts as a reference space only because reaching it takes an affine.
+[`.vd.apply`][voxeldata.accessors.VoxelDataAccessor.apply] makes one of them the world
+space: given the name of a space transform, or any `(4, 4)` affine, it re-expresses the
+world coordinates in that space without resampling. A single affine applies to every
+grid of an array with geometry dimensions; a stack applies grid by grid.
+
+Take a small array whose lab space is rotated by 90° in the `(z, y)` plane:
+
+```pycon
+>>> rotation = np.array(
+...     [[0.0, -1.0, 0.0, 0.0],
+...      [1.0, 0.0, 0.0, 0.0],
+...      [0.0, 0.0, 1.0, 0.0],
+...      [0.0, 0.0, 0.0, 1.0]]
+... )
+>>> small = vd.create_voxeldata(
+...     np.zeros((3, 4, 1)),
+...     dims=("k", "j", "i"),
+...     spacing=(1.0, 1.0, 1.0),
+...     origin=(-1.0, 0.5, 0.0),
+... ).vd.set_transform("lab", rotation)
+>>> small.coords["z"].values.ravel()
+array([-1., -1., -1., -1.,  0.,  0.,  0.,  0.,  1.,  1.,  1.,  1.])
+>>> small.coords["y"].values.ravel()
+array([0.5, 1.5, 2.5, 3.5, 0.5, 1.5, 2.5, 3.5, 0.5, 1.5, 2.5, 3.5])
+```
+
+Applying `"lab"` absorbs the rotation into the voxel-to-world affine, so the derived
+`z` and `y` coordinates change and the lab transform becomes the identity. Every other
+transform is re-expressed relative to the new world space, so no space is lost:
+
+```pycon
+>>> lab = small.vd.apply("lab")
+>>> lab.coords["z"].values.ravel()
+array([-0.5, -1.5, -2.5, -3.5, -0.5, -1.5, -2.5, -3.5, -0.5, -1.5, -2.5,
+       -3.5])
+>>> lab.coords["y"].values.ravel()
+array([-1., -1., -1., -1.,  0.,  0.,  0.,  0.,  1.,  1.,  1.,  1.])
+>>> lab.vd.transforms["lab"]
+array([[1., 0., 0., 0.],
+       [0., 1., 0., 0.],
+       [0., 0., 1., 0.],
+       [0., 0., 0., 1.]])
+```
+
+To relate two arrays through a space they both carry, use
+[`.vd.get_relative_transform`][voxeldata.accessors.VoxelDataAccessor.get_relative_transform]:
+`moving.vd.get_relative_transform(fixed, via="lab")` returns the affine from `moving`'s
+world space to `fixed`'s, without changing either array.
