@@ -12,9 +12,9 @@ nav = [
     { "User Guide" = [
         { "Installation" = "user-guide/installation.md" },
         { "The VoxelData Model" = "user-guide/voxeldata.md" },
+        { "Input/Output" = "user-guide/io.md" },
         { "Geometry" = "user-guide/geometry.md" },
         { "Signal Extraction" = "user-guide/extraction.md" },
-        { "Input/Output" = "user-guide/io.md" },
     ]},
     { "API Reference" = [
         { "Overview" = "api/index.md" },

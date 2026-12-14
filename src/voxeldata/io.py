@@ -149,8 +149,7 @@ def save(
         (`voxel_to_world`, `voxel_to_world_units`, `voxel_to_world_named_transforms`,
         `voxel_to_world_geometry_dims`).
     TypeError
-        If the input type is unsupported, a container is saved to NetCDF, or
-        attributes are unsupported by NetCDF.
+        If the input type is unsupported or attributes are unsupported by NetCDF.
     ImportError
         If the chosen storage backend is not installed.
 
@@ -162,8 +161,7 @@ def save(
     restrictions. Geometry metadata is JSON-encoded for NetCDF, which cannot
     store nested dictionaries or multidimensional attribute arrays.
 
-    Containers are supported only for Zarr. All outputs in a container use one
-    shared writer, preserving shared Dask tasks without persisting signal data.
+    All outputs in a container use one shared writer, preserving shared Dask tasks without persisting signal data.
     Deferred writes create metadata eagerly and may leave a partial store on
     failure. This is chunked execution, not append/update support.
 
@@ -184,8 +182,6 @@ def save(
         )
     if not isinstance(data, xr.DataArray | xr.Dataset | xr.DataTree):
         raise TypeError("Expected an xarray.DataArray, Dataset, or DataTree.")
-    if storage_format == "netcdf" and not isinstance(data, xr.DataArray):
-        raise TypeError("VoxelData dataset and tree I/O supports Zarr only.")
     if isinstance(data, xr.DataArray):
         prepared = canonicalize_voxeldata(data)
         prepared = _serialize_array(prepared, storage_format)
@@ -193,11 +189,15 @@ def save(
             return prepared.to_netcdf(path, **kwargs)
         _sanitize_zarr_attrs(prepared)
     elif isinstance(data, xr.Dataset):
-        prepared = _map_dataset(data, restore=False, group="/")
+        prepared = _map_dataset(
+            data, restore=False, group="/", storage_format=storage_format
+        )
     else:
         if kwargs.get("write_inherited_coords", False):
             raise ValueError("Spatial tree coordinates must remain node-local.")
-        prepared = _map_tree(data, restore=False)
+        prepared = _map_tree(data, restore=False, storage_format=storage_format)
+    if storage_format == "netcdf":
+        return prepared.to_netcdf(path, **kwargs)
     with warnings.catch_warnings():
         warnings.filterwarnings(
             "ignore",
@@ -275,14 +275,15 @@ def load_array(
 
 
 def load_dataset(path: str | Path, **kwargs: Any) -> xr.Dataset:
-    """Open a Zarr dataset and restore its node-local VoxelData geometry.
+    """Open a saved dataset and restore its node-local VoxelData geometry.
 
     Parameters
     ----------
     path : str or pathlib.Path
-        Input path ending in `.zarr`.
+        Input path ending in `.zarr`, `.nc`, or `.netcdf`.
     **kwargs : Any
-        Arguments forwarded to `xarray.open_zarr`, including `group` and `chunks`.
+        Arguments forwarded to `xarray.open_zarr` or `xarray.open_dataset`,
+        including `group` and `chunks`.
         Chunk defaults match [load_array][voxeldata.io.load_array].
 
     Returns
@@ -298,11 +299,20 @@ def load_dataset(path: str | Path, **kwargs: Any) -> xr.Dataset:
     TypeError
         If persisted geometry metadata has an invalid type.
     """
-    _require_zarr(path)
+    storage_format = _get_format(path)
     kwargs.setdefault("chunks", {} if find_spec("dask") is not None else None)
-    dataset = xr.open_zarr(path, **kwargs)
+    dataset = (
+        xr.open_zarr(path, **kwargs)
+        if storage_format == "zarr"
+        else xr.open_dataset(path, **kwargs)
+    )
     try:
-        restored = _map_dataset(dataset, restore=True, group=kwargs.get("group", "/"))
+        restored = _map_dataset(
+            dataset,
+            restore=True,
+            group=kwargs.get("group", "/"),
+            storage_format=storage_format,
+        )
     except BaseException:
         dataset.close()
         raise
@@ -311,14 +321,15 @@ def load_dataset(path: str | Path, **kwargs: Any) -> xr.Dataset:
 
 
 def load_tree(path: str | Path, **kwargs: Any) -> xr.DataTree:
-    """Open a complete Zarr tree and restore each spatial leaf's geometry.
+    """Open a complete saved tree and restore each spatial leaf's geometry.
 
     Parameters
     ----------
     path : str or pathlib.Path
-        Input path ending in `.zarr`.
+        Input path ending in `.zarr`, `.nc`, or `.netcdf`.
     **kwargs : Any
-        Arguments forwarded to `xarray.open_datatree` with `engine="zarr"`.
+        Arguments forwarded to `xarray.open_datatree`, with `engine="zarr"` for
+        Zarr stores.
         Chunk defaults match [load_array][voxeldata.io.load_array].
 
     Returns
@@ -335,33 +346,18 @@ def load_tree(path: str | Path, **kwargs: Any) -> xr.DataTree:
     TypeError
         If persisted geometry metadata has an invalid type.
     """
-    _require_zarr(path)
+    storage_format = _get_format(path)
     kwargs.setdefault("chunks", {} if find_spec("dask") is not None else None)
-    tree = xr.open_datatree(path, engine="zarr", **kwargs)
+    if storage_format == "zarr":
+        kwargs.setdefault("engine", "zarr")
+    tree = xr.open_datatree(path, **kwargs)
     try:
-        restored = _map_tree(tree, restore=True)
+        restored = _map_tree(tree, restore=True, storage_format=storage_format)
     except BaseException:
         tree.close()
         raise
     restored.set_close(tree.close)
     return restored
-
-
-def _require_zarr(path: str | Path) -> None:
-    """Require the Zarr format for container I/O.
-
-    Parameters
-    ----------
-    path : str or pathlib.Path
-        Input path.
-
-    Raises
-    ------
-    ValueError
-        If the path does not identify a Zarr store.
-    """
-    if _get_format(path) != "zarr":
-        raise ValueError("VoxelData dataset and tree I/O supports Zarr only.")
 
 
 def _serialize_array(
@@ -489,7 +485,13 @@ def _sanitize_zarr_attrs(data: xr.DataArray | xr.Dataset) -> None:
         variable.attrs = _make_attrs_zarr_safe(variable.attrs)
 
 
-def _map_dataset(dataset: xr.Dataset, *, restore: bool, group: str) -> xr.Dataset:
+def _map_dataset(
+    dataset: xr.Dataset,
+    *,
+    restore: bool,
+    group: str,
+    storage_format: Literal["zarr", "netcdf"] = "zarr",
+) -> xr.Dataset:
     """Serialize or restore a dataset's spatial variables without alignment.
 
     Parameters
@@ -523,7 +525,7 @@ def _map_dataset(dataset: xr.Dataset, *, restore: bool, group: str) -> xr.Datase
             continue
         try:
             array = (
-                _restore_array(data, "zarr")
+                _restore_array(data, storage_format)
                 if restore
                 else canonicalize_voxeldata(data)
             )
@@ -548,7 +550,9 @@ def _map_dataset(dataset: xr.Dataset, *, restore: bool, group: str) -> xr.Datase
                     raise ValueError(
                         "Spatial variables must share one grid and space transforms."
                     )
-            spatial[name] = array if restore else _serialize_array(array, "zarr")
+            spatial[name] = (
+                array if restore else _serialize_array(array, storage_format)
+            )
         except (ValueError, TypeError) as error:
             raise type(error)(f"Group {group!r}, variable {name!r}: {error}") from error
 
@@ -573,12 +577,17 @@ def _map_dataset(dataset: xr.Dataset, *, restore: bool, group: str) -> xr.Datase
             coords=coords,
             attrs=result.attrs,
         )
-    if not restore:
+    if not restore and storage_format == "zarr":
         _sanitize_zarr_attrs(result)
     return result
 
 
-def _map_tree(tree: xr.DataTree, *, restore: bool) -> xr.DataTree:
+def _map_tree(
+    tree: xr.DataTree,
+    *,
+    restore: bool,
+    storage_format: Literal["zarr", "netcdf"] = "zarr",
+) -> xr.DataTree:
     """Transform local datasets while enforcing spatial leaf nodes.
 
     Parameters
@@ -620,5 +629,7 @@ def _map_tree(tree: xr.DataTree, *, restore: bool) -> xr.DataTree:
                 f"Group {node.path!r}: spatial grids must be local to leaf nodes; "
                 "use grouping ancestors without spatial coordinates."
             )
-        nodes[path] = _map_dataset(dataset, restore=restore, group=node.path)
+        nodes[path] = _map_dataset(
+            dataset, restore=restore, group=node.path, storage_format=storage_format
+        )
     return xr.DataTree.from_dict(nodes, name=name)

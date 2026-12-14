@@ -4,11 +4,12 @@ icon: lucide/move-3d
 
 # Geometry
 
-The [`.vd`][voxeldata.accessors.VoxelDataAccessor] accessor measures a VoxelData array's
-grid and moves it in world space. None of these operations resample: they change the
-voxel-to-world affine, never the samples. Each is also available as a function in
-[`voxeldata.geometry`](../api/geometry.md). [The VoxelData Model](voxeldata.md)
-explains the spaces involved.
+This page shows how to read a VoxelData array's spacing, extent, and time step, and how
+to move the array in world space, for example to line it up with another recording.
+Moving an array only changes its voxel-to-world affine: the samples are never
+resampled. Each operation is a [`.vd`][voxeldata.accessors.VoxelDataAccessor] method and
+a function in [`voxeldata.geometry`](../api/geometry.md). [The VoxelData
+Model](voxeldata.md) explains the spaces involved.
 
 The examples use this small time series:
 

@@ -393,14 +393,55 @@ def test_tree_root_name_attribute_is_reserved_and_type_checked(tmp_path):
         vd.load_tree(path)
 
 
-def test_container_netcdf_and_unsupported_inputs(sample_voxeldata_3d, tmp_path):
-    """Container support does not silently extend NetCDF or unrelated types."""
-    for source in (sample_voxeldata_3d.to_dataset(), xr.DataTree()):
-        with pytest.raises(TypeError, match="Zarr only"):
-            vd.save(source, tmp_path / "results.nc")
-    for loader in (vd.load_dataset, vd.load_tree):
-        with pytest.raises(ValueError, match="Zarr only"):
-            loader(tmp_path / "results.nc")
+def test_containers_round_trip_through_netcdf(tmp_path):
+    """NetCDF restores datasets and trees like Zarr, including geometry stacks."""
+    pytest.importorskip("h5netcdf")
+    rng = np.random.default_rng(0)
+    affines = np.stack([np.diag([0.4, 0.05, 0.1, 1.0])] * 2)
+    affines[1, 0, 3] = 0.4
+    image = vd.create_voxeldata(
+        rng.random((5, 2, 2, 3, 4)),
+        dims=("time", "view", "k", "j", "i"),
+        dt=0.6,
+        voxel_to_world=affines,
+        geometry_dims=("view",),
+    ).vd.assign_transforms(lab=np.eye(4))
+    dataset = xr.Dataset(
+        {"image": image, "valid": image > 0.5, "score": ("time", rng.random(5))},
+        attrs={"note": "kept"},
+    )
+    vd.save(dataset, tmp_path / "results.nc")
+    with vd.load_dataset(tmp_path / "results.nc") as restored:
+        xr.testing.assert_allclose(restored["image"].load(), image)
+        assert restored["valid"].dtype == bool
+        assert list(restored["image"].vd.transforms) == ["lab"]
+        assert restored.attrs == {"note": "kept"}
+
+    coarse = vd.create_voxeldata(
+        np.zeros((2, 2, 3)), dims=("k", "j", "i"), spacing=(0.8, 0.1, 0.2)
+    )
+    tree = xr.DataTree.from_dict(
+        {
+            "/images": xr.Dataset({"registered": image}),
+            "/field": xr.Dataset({"displacement": coarse}),
+            "/diagnostics": xr.Dataset({"loss": ("iteration", [1.0, 0.5])}),
+        },
+        name="registration",
+    )
+    vd.save(tree, tmp_path / "tree.nc")
+    with vd.load_tree(tmp_path / "tree.nc") as restored:
+        assert restored.name == "registration"
+        assert restored["images/registered"].vd.geometry_dims == ("view",)
+        assert restored["field/displacement"].vd.spacing == coarse.vd.spacing
+        np.testing.assert_array_equal(restored["diagnostics/loss"], [1.0, 0.5])
+    with vd.load_array(
+        tmp_path / "tree.nc", group="images", variable="registered"
+    ) as one:
+        xr.testing.assert_allclose(one.load(), image)
+
+
+def test_save_rejects_unsupported_inputs(tmp_path):
+    """Only DataArrays, Datasets, and DataTrees can be saved."""
     with pytest.raises(TypeError, match="DataArray, Dataset, or DataTree"):
         vd.save(np.zeros(3), tmp_path / "results.zarr")  # ty: ignore[invalid-argument-type]
 

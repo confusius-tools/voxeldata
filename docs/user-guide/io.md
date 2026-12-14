@@ -4,8 +4,8 @@ icon: lucide/file-input
 
 # Input/Output
 
-VoxelData saves arrays to [Zarr](https://zarr.dev/) and NetCDF, and datasets and trees
-to Zarr. It stores the geometry as metadata, never the world coordinates, and the
+VoxelData saves arrays, datasets, and trees to [Zarr](https://zarr.dev/) or NetCDF. It
+stores the geometry as metadata, never the world coordinates, and the
 loaders rebuild the [voxel-to-world index][voxeldata.index.VoxelToWorldIndex] with its
 geometry dimensions, world units, voxel labels, and space transforms. Install the `io`
 extra first:
@@ -28,8 +28,8 @@ with vd.load_array("recording.zarr") as restored:
     volume = restored.compute()
 ```
 
-Use NetCDF when another tool needs it, and Zarr otherwise: it handles large chunked
-arrays better and is the only format for datasets and trees. As in Xarray, saving to
+Use NetCDF when another tool needs it, and Zarr otherwise, since it handles large
+chunked arrays better. As in Xarray, saving to
 an existing Zarr store raises unless you pass a
 [`mode`](https://docs.xarray.dev/en/stable/generated/xarray.Dataset.to_zarr.html), while
 NetCDF overwrites existing files.
