@@ -57,6 +57,19 @@
   background-color: var(--md-default-bg-color);
 }
 
+/* ── Logo ─────────────────────────────────────────────────────────────────── */
+
+/* Remove the default padding so the 2rem logo fits inside the 2.4rem header
+   without inflating the navbar height (total = 2rem image + 2×0.2rem margin). */
+.md-header__button.md-logo {
+  padding: 0;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 2rem;
+}
+
 /* ── Navbar title ─────────────────────────────────────────────────────────── */
 
 .md-header__title,
@@ -271,6 +284,18 @@
   text-align: center;
   margin-top: -1.5rem;
   padding: 0 1rem 2.5rem;
+}
+
+.hero-logo {
+  /* Logo is square: constrain by height for predictable size. */
+  max-height: 19rem;
+  max-width: 80%;
+  width: auto;
+  height: auto;
+  margin-bottom: 0;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .md-typeset .hero-title {
