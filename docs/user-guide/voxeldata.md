@@ -156,6 +156,34 @@ To only test whether an array is a VoxelData array, check its index with
 `isinstance(data.xindexes.get("z"), vd.VoxelToWorldIndex)`: unlike validation, this
 never raises.
 
+## Datasets and Trees
+
+Arrays that belong together can be grouped with Xarray's containers:
+
+- A **VoxelData dataset** is an [xarray.Dataset][] whose spatial variables are VoxelData
+  arrays on one shared grid, such as an atlas with a template and an annotation volume.
+  It may also hold nonspatial variables. Selecting a spatial variable, as in
+  `atlas["template"]`, gives a VoxelData array. Xarray refuses to put arrays on
+  different grids in one dataset.
+- A **VoxelData tree** is an [xarray.DataTree][] whose leaves are VoxelData datasets.
+  Leaves may use different grids, which suits results spread over several grids, such
+  as a registration with images on the fixed grid and diagnostics alongside. Grouping
+  nodes above the leaves carry no spatial coordinates.
+
+```python
+import xarray as xr
+
+atlas = xr.Dataset({"template": template, "annotation": annotation})
+result = xr.DataTree.from_dict({
+    "/images": xr.Dataset({"registered": registered}),
+    "/field": xr.Dataset({"displacement": field}),
+})
+```
+
+The [`.vd`][voxeldata.accessors.VoxelDataAccessor] accessor and VoxelData functions
+work on the arrays themselves. Datasets and trees matter mostly when [saving and
+loading](saving.md) related arrays together.
+
 ## Spaces
 
 VoxelData locates an array in physical space through four kinds of coordinate systems:

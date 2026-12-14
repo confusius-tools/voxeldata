@@ -498,7 +498,7 @@ class VoxelDataAccessor:
         if existing is not None and existing.named_transforms and transforms is None:
             warnings.warn(
                 "Replacing voxel-to-world geometry drops existing space transforms. "
-                "Use apply() to change the world space while preserving them, or "
+                "Use apply_affine() or set_world_space() to keep them, or "
                 "pass transforms explicitly.",
                 stacklevel=2,
             )
