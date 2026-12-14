@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/accessors/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/affine/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/coordinates/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/create/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/dims/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/extract/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/geometry/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/io/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/masks/</loc>
+      </url>
+      <url>
+        <loc>https://confusius.tools/voxeldata/dev/api/validation/</loc>
+      </url>
+</urlset>
