@@ -14,7 +14,7 @@ nav = [
         { "The VoxelData Model" = "user-guide/voxeldata.md" },
         { "Geometry" = "user-guide/geometry.md" },
         { "Signal Extraction" = "user-guide/extraction.md" },
-        { "Saving and Loading" = "user-guide/saving.md" },
+        { "Input/Output" = "user-guide/io.md" },
     ]},
     { "API Reference" = [
         { "Overview" = "api/index.md" },

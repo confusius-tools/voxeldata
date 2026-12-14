@@ -1,5 +1,5 @@
 ---
-icon: lucide/scissors
+icon: lucide/filter
 ---
 
 # Signal Extraction

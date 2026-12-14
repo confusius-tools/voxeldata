@@ -182,7 +182,7 @@ result = xr.DataTree.from_dict({
 
 The [`.vd`][voxeldata.accessors.VoxelDataAccessor] accessor and VoxelData functions
 work on the arrays themselves. Datasets and trees matter mostly when [saving and
-loading](saving.md) related arrays together.
+loading](io.md) related arrays together.
 
 ## Spaces
 

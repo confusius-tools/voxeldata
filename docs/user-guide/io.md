@@ -1,8 +1,8 @@
 ---
-icon: lucide/save
+icon: lucide/file-input
 ---
 
-# Saving and Loading
+# Input/Output
 
 VoxelData saves arrays to [Zarr](https://zarr.dev/) and NetCDF, and datasets and trees
 to Zarr. It stores the geometry as metadata, never the world coordinates, and the
