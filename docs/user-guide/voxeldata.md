@@ -24,7 +24,8 @@ requirements:
     memory. NumPy's default layout is the opposite: the last axis varies fastest. Naming
     the axes `(k, j, i)` maps such data onto NumPy without copying it, and the world
     coordinates follow in the same order, with `z`, `y`, and `x` paired with `k`, `j`,
-    and `i`. Xarray refers to dimensions by name, so the order rarely matters in practice.
+    and `i`. **Xarray refers to dimensions by name, so the order rarely matters in
+    practice.**
 
 A small array built with [`create_voxeldata`][voxeldata.create.create_voxeldata] shows
 the pieces:
