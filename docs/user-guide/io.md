@@ -28,9 +28,7 @@ with vd.load_array("recording.zarr") as restored:
     volume = restored.compute()
 ```
 
-Use NetCDF when another tool needs it, and Zarr otherwise, since it handles large
-chunked arrays better. As in Xarray, saving to
-an existing Zarr store raises unless you pass a
+As in Xarray, saving to an existing Zarr store raises unless you pass a
 [`mode`](https://docs.xarray.dev/en/stable/generated/xarray.Dataset.to_zarr.html), while
 NetCDF overwrites existing files.
 
@@ -62,8 +60,21 @@ To read a single array from a dataset, or from one group of a tree, pass
 registered = vd.load_array("registration.zarr", group="images", variable="registered")
 ```
 
-Save related arrays in one call rather than several. A single save computes the Dask
-tasks they share once.
+When several lazy arrays come from the same computation, save them together. Each
+save computes its arrays from scratch, so saving them one by one repeats the work they
+share:
+
+```python
+processed = expensive_step(data)  # Lazy: nothing is computed yet.
+valid = processed > 0
+
+# Runs expensive_step twice, once per save.
+vd.save(processed, "processed.zarr")
+vd.save(valid, "valid.zarr")
+
+# Runs expensive_step once.
+vd.save(xr.Dataset({"processed": processed, "valid": valid}), "results.zarr")
+```
 
 ## Lazy Loading
 
