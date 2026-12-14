@@ -25,7 +25,7 @@
         
       
       
-      <link rel="icon" href="../../../shared-assets/023854c43fc4b25b795ee4951c8019e3de0593ffeb6f918b5d1f2a9b47a57cfe.png">
+      <link rel="icon" href="../../assets/images/favicon.png">
       <meta name="generator" content="zensical-0.0.74">
     
     
@@ -943,7 +943,7 @@ all additional timestamp dependencies first, even when their sampling intervals
 agree. Geometry dependencies are independent and need not be selected for <code>dt</code>.
 For other dimensions, access coordinates directly.</p>
 <p><code>.vd.canonicalize(**validation_options)</code> restores scalar-selected voxel axes,
-normalizes dimension order, and validates the result. There is no separate ensure
+places <code>(k, j, i)</code> last, and validates the result. There is no separate ensure
 entry point or unchecked canonicalization API. Use <code>.vd.validate(...)</code> to check
 an array without changing its dimension order.</p>
 <p><code>.vd.transforms[name]</code> reads the transform to the space named <code>name</code>: every entry
