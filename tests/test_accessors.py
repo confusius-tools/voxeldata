@@ -250,11 +250,12 @@ def test_assign_transforms_rejects_non_affine_kinds(
 def test_transforms_may_have_different_scales_per_grid(
     sample_voxeldata_views: xr.DataArray,
 ) -> None:
-    """Transforms may scale each grid differently and do not affect index equality."""
+    """Transforms may scale each grid differently and take part in index equality."""
     lab_transforms = np.stack([np.eye(4), np.diag([2.0, 3.0, 4.0, 1.0])])
     data = sample_voxeldata_views.vd.assign_transforms(lab=lab_transforms)
     np.testing.assert_array_equal(data.vd.transforms["lab"], lab_transforms)
-    assert data.vd.index.equals(sample_voxeldata_views.vd.index)
+    assert data.vd.index.equals(data.copy(deep=True).vd.index)
+    assert not data.vd.index.equals(sample_voxeldata_views.vd.index)
 
 
 def test_transforms_are_assigned_and_dropped_by_name(

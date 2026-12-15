@@ -409,6 +409,16 @@ target spaces like `"lab"` or `"scanner"`. A transform is a `(4, 4)` homogeneous
 in `(z, y, x)` order, or a stack with the array's geometry dimensions. It has no unit of
 its own: its translations are in the array's world units.
 
+Arrays on the same grid share a world space, so combining them, through arithmetic,
+alignment, [`xarray.merge`][xarray.merge], or a dataset, keeps every transform either
+array has. A transform to the same space with different values on each side raises:
+make them agree with `.vd.assign_transforms`, or remove one side's with
+`.vd.drop_transforms`, first. Operations that require identical indexes, such as
+`data.where(mask, 0)` and [`xarray.where`][xarray.where], don't merge transforms and
+raise unless both sides carry the same ones. Give a VoxelData mask the data's
+transforms with `mask.vd.assign_transforms(data.vd.transforms)`, or pass a NumPy mask
+with `data.where(mask.values, 0)`.
+
 !!! question "Why store world → reference rather than voxel → reference?"
     A voxel → reference affine breaks as soon as the voxel labels change, for example
     with [`.vd.reindex_voxels()`][voxeldata.accessors.VoxelDataAccessor.reindex_voxels]. A world → reference affine acts on world coordinates,

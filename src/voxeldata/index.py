@@ -694,7 +694,7 @@ class VoxelToWorldIndex(Index):
             )
 
     def join(self, other: Index, how: str = "inner") -> Self:
-        """Reject implicit alignment of different world grids with a useful error.
+        """Align indexes on the same world grid, merging their space transforms.
 
         Parameters
         ----------
@@ -706,22 +706,29 @@ class VoxelToWorldIndex(Index):
         Returns
         -------
         VoxelToWorldIndex
-            This index, when `other` already represents the same world grid.
+            This index, carrying the union of both indexes' space transforms, when
+            `other` represents the same world grid.
 
         Raises
         ------
         ValueError
-            If `other` represents a different world grid.
+            If `other` represents a different world grid, or both indexes carry a
+            transform to the same space with different values.
         """
-        if self.equals(other):
-            return self
+        if self._grid_equals(other):
+            assert isinstance(other, VoxelToWorldIndex)
+            if _named_transforms_match(self.named_transforms, other.named_transforms):
+                return self
+            return self.with_named_transforms(
+                _union_named_transforms(self.named_transforms, other.named_transforms)
+            )
         raise ValueError(
             f"Cannot automatically align VoxelData arrays using join={how!r}: "
             f"{self._describe_mismatch(other)}"
         )
 
     def reindex_like(self, other: Index) -> dict[Hashable, Any]:
-        """Reject implicit reindexing of different world grids with a useful error.
+        """Reindex onto an index of the same world grid, rejecting other grids.
 
         Parameters
         ----------
@@ -731,16 +738,28 @@ class VoxelToWorldIndex(Index):
         Returns
         -------
         dict[Hashable, Any]
-            Empty positional indexers when `other` already represents the same world
-            grid.
+            Positional indexers when `other` represents the same world grid: empty
+            if both carry the same space transforms, otherwise an identity indexer
+            on one voxel dimension.
 
         Raises
         ------
         ValueError
             If `other` represents a different world grid.
         """
-        if self.equals(other):
-            return {}
+        if self._grid_equals(other):
+            assert isinstance(other, VoxelToWorldIndex)
+            if _named_transforms_match(self.named_transforms, other.named_transforms):
+                return {}
+            # Without indexers Xarray keeps each object's own index, dropping the
+            # transforms merged by `join`. An identity indexer makes it install the
+            # aligned index; Xarray turns it back into a full slice, so no data is
+            # copied (see `reindex_variables` in
+            # https://github.com/pydata/xarray/blob/main/xarray/structure/alignment.py).
+            transform = self._index.transform
+            assert isinstance(transform, VoxelToWorldTransform)
+            dim = self.voxel_dims[0]
+            return {dim: np.arange(len(transform.active_voxel_coords[dim]))}
         raise ValueError(
             "Cannot automatically reindex VoxelData arrays: "
             f"{self._describe_mismatch(other)}"
@@ -801,6 +820,38 @@ class VoxelToWorldIndex(Index):
         self, other: Index, *, exclude: frozenset[Hashable] | None = None
     ) -> bool:
         """Check equality with another voxel-to-world index.
+
+        Xarray only merges space transforms through `join` when indexes differ, so
+        equality covers them: arrays on the same grid with different transforms are
+        aligned rather than silently keeping the first array's transforms.
+
+        Parameters
+        ----------
+        other : xarray.Index
+            Index to compare against.
+        exclude : frozenset[Hashable], optional
+            Dimensions to ignore, as used by Xarray's alignment machinery when
+            checking whether indexes can be concatenated along one of them. With
+            geometry dimensions excluded, space transforms are not compared:
+            `concat` merges them.
+
+        Returns
+        -------
+        bool
+            Whether the two indexes represent the same world grid and, unless
+            geometry dimensions are excluded, carry the same space transforms.
+        """
+        if not self._grid_equals(other, exclude=exclude):
+            return False
+        if set(exclude or ()) & set(self.geometry_dims):
+            return True
+        assert isinstance(other, VoxelToWorldIndex)
+        return _named_transforms_match(self.named_transforms, other.named_transforms)
+
+    def _grid_equals(
+        self, other: Index, *, exclude: frozenset[Hashable] | None = None
+    ) -> bool:
+        """Check whether another index represents the same world grid.
 
         Parameters
         ----------
@@ -1000,6 +1051,85 @@ def _normalize_named_transforms(
             )
         result[name] = array
     return result
+
+
+def _named_transforms_match(
+    first: Mapping[str, npt.NDArray[np.float64]],
+    second: Mapping[str, npt.NDArray[np.float64]],
+) -> bool:
+    """Check whether two sets of space transforms are equal.
+
+    Parameters
+    ----------
+    first, second : mapping[str, numpy.ndarray]
+        Space transforms keyed by target space name.
+
+    Returns
+    -------
+    bool
+        Whether both carry the same names with matching shapes and values.
+    """
+    return first.keys() == second.keys() and not _find_conflicting_transforms(
+        first, second
+    )
+
+
+def _find_conflicting_transforms(
+    first: Mapping[str, npt.NDArray[np.float64]],
+    second: Mapping[str, npt.NDArray[np.float64]],
+) -> list[str]:
+    """Find the target spaces both sides transform to differently.
+
+    Parameters
+    ----------
+    first, second : mapping[str, numpy.ndarray]
+        Space transforms keyed by target space name.
+
+    Returns
+    -------
+    list[str]
+        Sorted names present on both sides with different shapes or values.
+    """
+    return sorted(
+        name
+        for name in first.keys() & second.keys()
+        if first[name].shape != second[name].shape
+        or not np.allclose(first[name], second[name])
+    )
+
+
+def _union_named_transforms(
+    first: Mapping[str, npt.NDArray[np.float64]],
+    second: Mapping[str, npt.NDArray[np.float64]],
+) -> dict[str, npt.NDArray[np.float64]]:
+    """Merge the space transforms of two indexes on the same world grid.
+
+    Arrays on the same world grid share a world space, so a transform known to
+    one of them is valid for both.
+
+    Parameters
+    ----------
+    first, second : mapping[str, numpy.ndarray]
+        Space transforms keyed by target space name.
+
+    Returns
+    -------
+    dict[str, numpy.ndarray]
+        Every transform of either side; shared names keep `first`'s values.
+
+    Raises
+    ------
+    ValueError
+        If both carry a transform to the same space with different values or shapes.
+    """
+    conflicts = _find_conflicting_transforms(first, second)
+    if conflicts:
+        raise ValueError(
+            "Cannot automatically align VoxelData arrays: their space transforms to "
+            f"{conflicts!r} differ. Make them agree with .vd.assign_transforms(), or "
+            "remove one side's with .vd.drop_transforms(), first."
+        )
+    return {**second, **first}
 
 
 def _concat_named_transforms(

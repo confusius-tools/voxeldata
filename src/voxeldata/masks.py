@@ -79,6 +79,12 @@ def check_spatial_alignment(
     # groups and raise a spurious `AlignmentError`, even though the grids genuinely
     # match. Aligning on a shared dim order sidesteps that grouping, without changing
     # what's returned.
+    # Transforms are part of index equality, but this checks grids only: a mask
+    # without data's transforms still shares its grid.
+    spatial_da, data = (
+        array.vd.drop_transforms(list(array.vd.transforms))
+        for array in (spatial_da, data)
+    )
     common_dims = [dim for dim in data.dims if dim in spatial_da.dims]
     try:
         xr.align(

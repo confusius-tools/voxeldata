@@ -273,6 +273,129 @@ def test_equal_indexes_join_and_reindex_without_indexers(
         index.reindex_like(shifted)
 
 
+ALIGNING_OPERATIONS = {
+    "arithmetic": lambda a, b: a + b,
+    "dataset": lambda a, b: xr.Dataset({"a": a, "b": b}),
+    "merge": lambda a, b: xr.merge([a.rename("a"), b.rename("b")], join="outer"),
+    "concat": lambda a, b: xr.concat([a, b], dim="run", join="outer"),
+    "where": lambda a, b: a.where(b > 5),
+}
+"""Operations aligning two arrays through `VoxelToWorldIndex.join`."""
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "operation", ALIGNING_OPERATIONS.values(), ids=ALIGNING_OPERATIONS
+)
+def test_alignment_merges_space_transforms(
+    sample_voxeldata_3d: xr.DataArray,
+    transforms: dict[str, np.ndarray],
+    operation,
+    reverse: bool,
+) -> None:
+    """Arrays on one grid keep every transform either side has, in any order."""
+    lab = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
+    atlas = sample_voxeldata_3d.vd.assign_transforms(atlas=transforms["atlas"])
+    result = operation(atlas, lab) if reverse else operation(lab, atlas)
+
+    merged = result.xindexes["z"].named_transforms
+    assert set(merged) == {"lab", "atlas"}
+    np.testing.assert_array_equal(merged["lab"], transforms["lab"])
+    np.testing.assert_array_equal(merged["atlas"], transforms["atlas"])
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [*ALIGNING_OPERATIONS.values(), lambda a, b: xr.align(a, b)[0]],
+    ids=[*ALIGNING_OPERATIONS, "align"],
+)
+def test_alignment_rejects_conflicting_space_transforms(
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray], operation
+) -> None:
+    """Arrays transforming to the same space differently cannot be combined."""
+    shifted = transforms["lab"].copy()
+    shifted[0, 3] += 1.0
+    first = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
+    second = sample_voxeldata_3d.vd.assign_transforms(lab=shifted)
+
+    with pytest.raises(ValueError, match=r"transforms to \['lab'\] differ"):
+        operation(first, second)
+
+
+def test_alignment_tolerates_floating_point_noise_in_transforms(
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
+) -> None:
+    """Transforms equal up to rounding error count as the same transform."""
+    first = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
+    second = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"] + 1e-12)
+
+    assert first.vd.index.equals(second.vd.index)
+    np.testing.assert_array_equal(
+        (first + second).vd.transforms["lab"], transforms["lab"]
+    )
+
+
+def test_alignment_merges_geometry_dependent_transforms(
+    sample_voxeldata_views: xr.DataArray, transforms: dict[str, np.ndarray]
+) -> None:
+    """Stacked and shared transforms merge; a name in both forms conflicts."""
+    stack = np.stack([transforms["lab"], transforms["atlas"]])
+    stacked = sample_voxeldata_views.vd.assign_transforms(lab=stack)
+    shared = sample_voxeldata_views.vd.assign_transforms(atlas=transforms["atlas"])
+
+    merged = (shared + stacked).vd.transforms
+    np.testing.assert_array_equal(merged["lab"], stack)
+    np.testing.assert_array_equal(merged["atlas"], transforms["atlas"])
+    with pytest.raises(ValueError, match="differ"):
+        stacked + sample_voxeldata_views.vd.assign_transforms(lab=transforms["lab"])
+
+
+def test_exact_alignment_requires_identical_transforms(
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
+) -> None:
+    """Exact joins never merge transforms; masks without an index still apply."""
+    data = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
+    mask = sample_voxeldata_3d > 5
+
+    with pytest.raises(xr.AlignmentError):
+        data.where(mask, 0)
+    with pytest.raises(xr.AlignmentError):
+        xr.where(mask, data, 0)
+    result = data.where(mask.values, 0)
+    np.testing.assert_array_equal(result.values, np.where(mask.values, data.values, 0))
+    assert set(result.vd.transforms) == {"lab"}
+
+
+def test_merging_transforms_does_not_copy_samples(
+    sample_voxeldata_3d: xr.DataArray, transforms: dict[str, np.ndarray]
+) -> None:
+    """Installing merged transforms reindexes by identity, sharing sample memory."""
+    data = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
+
+    _, aligned = xr.align(data, sample_voxeldata_3d, copy=False)
+
+    assert np.shares_memory(aligned.values, sample_voxeldata_3d.values)
+    np.testing.assert_array_equal(aligned.vd.transforms["lab"], transforms["lab"])
+
+
+def test_merging_transforms_does_not_compute_lazy_samples(
+    sample_voxeldata_3d: xr.DataArray,
+    transforms: dict[str, np.ndarray],
+    make_uncomputable_signal,
+) -> None:
+    """Merging transforms leaves lazy samples unevaluated."""
+    data = sample_voxeldata_3d.vd.assign_transforms(lab=transforms["lab"])
+    lazy = sample_voxeldata_3d.copy(
+        data=make_uncomputable_signal(sample_voxeldata_3d.shape)
+    )
+
+    result = xr.Dataset({"lazy": lazy, "data": data})
+
+    np.testing.assert_array_equal(
+        result["lazy"].vd.transforms["lab"], transforms["lab"]
+    )
+
+
 @pytest.mark.parametrize(
     ("make_pair", "hint"),
     [
