@@ -29,13 +29,13 @@ def atlas(
     -------
     xarray.Dataset
         Template and annotation sharing one grid cropped along `i`, a
-        per-column hemisphere variable, and a scalar name.
+        per-column label variable, and a scalar name.
     """
     template = sample_voxeldata_views.vd.assign_transforms(transforms)
     dataset = xr.Dataset(
         {"template": template, "annotation": (template > 20).astype(int)}
     ).isel(i=slice(1, None))
-    dataset["hemisphere"] = ("i", np.array([0, 1, 1]))
+    dataset["column_label"] = ("i", np.array([0, 1, 1]))
     dataset["name"] = "atlas"
     return dataset
 
@@ -89,8 +89,8 @@ def test_dataset_operations_match_each_variable(
         assert np.shares_memory(variable.values, atlas[name].values)
     assert result["template"].xindexes["z"] is result["annotation"].xindexes["z"]
     # Nonspatial variables keep their samples; shared voxel labels follow the grid.
-    assert result["hemisphere"].dims == ("i",)
-    assert_array_equal(result["hemisphere"].values, atlas["hemisphere"].values)
+    assert result["column_label"].dims == ("i",)
+    assert_array_equal(result["column_label"].values, atlas["column_label"].values)
     assert_array_equal(result["i"].values, expected["i"].values)
     xr.testing.assert_identical(result["name"], atlas["name"])
 
@@ -153,7 +153,7 @@ def test_dataset_restores_scalar_selected_voxel_dims_on_spatial_variables(
     assert_array_equal(result["k"].values, [1])
     for dim in ("z", "y", "x"):
         assert_allclose(result["annotation"][dim].values, expected[dim].values)
-    assert result["hemisphere"].dims == ("i",)
+    assert result["column_label"].dims == ("i",)
     assert result["name"].dims == ()
     with pytest.raises(ValueError, match="inplace=True needs all native voxel dims"):
         selected.vd.translate([1.0, 0.0, 0.0], inplace=True)
@@ -172,7 +172,7 @@ def test_dataset_canonicalize_restores_and_validates(atlas: xr.Dataset) -> None:
     assert result["annotation"].dims == expected.dims
     for dim in ("z", "y", "x"):
         assert_allclose(result["template"][dim].values, expected[dim].values)
-    assert result["hemisphere"].dims == ("i",)
+    assert result["column_label"].dims == ("i",)
 
 
 def test_dataset_validate_requires_spatial_variables_with_geometry(
@@ -246,7 +246,9 @@ def test_moved_dataset_round_trips_through_zarr(
     pytest.importorskip("zarr")
     # Saving rejects variables with only some voxel dimensions.
     moved = (
-        atlas.drop_vars("hemisphere").vd.rotate(30.0, "x").vd.convert_world_units("um")
+        atlas.drop_vars("column_label")
+        .vd.rotate(30.0, "x")
+        .vd.convert_world_units("um")
     )
     path = tmp_path / "atlas.zarr"
 

@@ -202,7 +202,7 @@ result = xr.DataTree.from_dict({
 A dataset has its own [`.vd`][voxeldata.accessors.VoxelDataDatasetAccessor] accessor.
 Its spatial variables share one grid, so it reads geometry once and moves every
 variable in one call, without touching samples. Variables without every voxel
-dimension, such as a per-column hemisphere label, pass through unchanged:
+dimension, such as a per-column label, pass through unchanged:
 
 ```python
 atlas = atlas.vd.convert_world_units("um").vd.translate([0.0, 0.0, 250.0])
