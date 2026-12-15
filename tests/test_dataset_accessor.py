@@ -183,7 +183,9 @@ def test_dataset_validate_requires_spatial_variables_with_geometry(
     # Positional assignment adds a variable without the `view` geometry dimension.
     partial = atlas.assign(flat=atlas["template"].isel(view=0).variable)
 
-    with pytest.raises(ValueError, match=r"'flat' lacks geometry dimensions \['view'\]"):
+    with pytest.raises(
+        ValueError, match=r"'flat' lacks geometry dimensions \['view'\]"
+    ):
         partial.vd.validate()
     with pytest.raises(ValueError, match="no variable with every voxel dimension"):
         atlas.drop_vars(["template", "annotation"]).vd.validate()
@@ -211,7 +213,9 @@ def test_dataset_reference_arguments(atlas: xr.Dataset) -> None:
     """Datasets serve as references for relabeling and relative transforms."""
     relabeled = atlas.vd.reindex_voxels().vd.reindex_voxels_like(atlas)
     for dim in ("i", "z", "y", "x"):
-        assert_allclose(relabeled["template"][dim].values, atlas["template"][dim].values)
+        assert_allclose(
+            relabeled["template"][dim].values, atlas["template"][dim].values
+        )
 
     single = atlas.isel(view=0)
     moved = single.vd.translate([1.0, 2.0, 3.0])
