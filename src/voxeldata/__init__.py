@@ -10,7 +10,7 @@ coordinates `(z, y, x)` from a voxel-to-world affine.
 from importlib import metadata
 
 from voxeldata._dims import CORE_DIMS, TIME_DIM, VOXEL_DIMS, WORLD_DIMS
-from voxeldata.accessors import VoxelDataAccessor
+from voxeldata.accessors import VoxelDataAccessor, VoxelDataDatasetAccessor
 from voxeldata.coordinates import (
     CoordinateSpacingInfo,
     convert_length_units,
@@ -62,6 +62,7 @@ __all__ = [
     "CoordinateSpacingInfo",
     "TransformCenter",
     "VoxelDataAccessor",
+    "VoxelDataDatasetAccessor",
     "VoxelToWorldIndex",
     "VoxelToWorldTransform",
     "__version__",

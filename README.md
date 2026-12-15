@@ -19,7 +19,8 @@ A **VoxelData array** is an `xarray.DataArray` with:
 
 World coordinates are never stored. They stay exact when you crop, slice, or save the
 array, and take no memory until you read them. Datasets of VoxelData arrays on one grid,
-and DataTrees of such datasets, are supported too.
+and DataTrees of such datasets, are supported too: `ds.vd` moves every array of a
+Dataset at once.
 
 ## Installation
 

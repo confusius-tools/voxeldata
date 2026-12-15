@@ -39,7 +39,10 @@ API details belong in `docs/api/` and the README, not session logs.
 ### Geometry and extraction contracts
 
 - Keep geometry on the flat `.vd` accessor: no nested `.vd.affine` or `.voxeldata`
-  alias. Generic extraction is also flat: `.vd.extract_with_mask`,
+  alias. Datasets get a sibling `.vd` accessor sharing the read-only properties: it
+  runs the DataArray methods on a zero-memory stand-in for the shared grid and copies
+  its coordinates back, restoring scalar-selected voxel dims only on variables with
+  every remaining voxel dim. It has no extraction methods. Generic extraction is also flat: `.vd.extract_with_mask`,
   `.vd.extract_with_labels`, and `.vd.unmask`. Reconstruction is available on
   geometry-free signals using a VoxelData mask.
   Mutators default to `inplace=False`; `inplace=True` returns the updated original.

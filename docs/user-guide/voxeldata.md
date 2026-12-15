@@ -199,9 +199,18 @@ result = xr.DataTree.from_dict({
 })
 ```
 
-The [`.vd`][voxeldata.accessors.VoxelDataAccessor] accessor and VoxelData functions
-work on the arrays themselves. Datasets and trees matter mostly when [saving and
-loading](io.md) related arrays together.
+A dataset has its own [`.vd`][voxeldata.accessors.VoxelDataDatasetAccessor] accessor.
+Its spatial variables share one grid, so it reads geometry once and moves every
+variable in one call, without touching samples. Variables without every voxel
+dimension, such as a per-column hemisphere label, pass through unchanged:
+
+```python
+atlas = atlas.vd.convert_world_units("um").vd.translate([0.0, 0.0, 250.0])
+atlas.vd.spacing
+```
+
+Extraction works on variables, as in `atlas["template"].vd.extract_with_mask(mask)`.
+Trees matter mostly when [saving and loading](io.md) related arrays together.
 
 ## Spaces
 

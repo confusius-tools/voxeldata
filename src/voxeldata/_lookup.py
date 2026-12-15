@@ -13,18 +13,20 @@ from voxeldata._affine import (
     get_affine_axis_scalings,
     get_affine_direction_matrix,
 )
-from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
+from voxeldata._dims import TIME_DIM, VOXEL_DIMS, WORLD_DIMS
 from voxeldata.coordinates import get_representative_step
 from voxeldata.index import VoxelToWorldIndex, VoxelToWorldTransform, assign_index
 
 
-def get_voxel_to_world_index(data: xr.DataArray) -> VoxelToWorldIndex | None:
+def get_voxel_to_world_index(
+    data: xr.DataArray | xr.Dataset,
+) -> VoxelToWorldIndex | None:
     """Return the `VoxelToWorldIndex` attached to `data`, if any.
 
     Parameters
     ----------
-    data : xarray.DataArray
-        DataArray to inspect.
+    data : xarray.DataArray or xarray.Dataset
+        DataArray, or Dataset of VoxelData arrays sharing one grid, to inspect.
 
     Returns
     -------
@@ -64,13 +66,15 @@ def get_voxel_to_world_index(data: xr.DataArray) -> VoxelToWorldIndex | None:
     return None
 
 
-def require_voxel_to_world_index(data: xr.DataArray) -> VoxelToWorldIndex:
+def require_voxel_to_world_index(
+    data: xr.DataArray | xr.Dataset,
+) -> VoxelToWorldIndex:
     """Return the voxel-to-world index of `data`, which must have one.
 
     Parameters
     ----------
-    data : xarray.DataArray
-        VoxelData array.
+    data : xarray.DataArray or xarray.Dataset
+        VoxelData array, or Dataset of VoxelData arrays sharing one grid.
 
     Returns
     -------
@@ -84,7 +88,7 @@ def require_voxel_to_world_index(data: xr.DataArray) -> VoxelToWorldIndex:
     """
     index = get_voxel_to_world_index(data)
     if index is None:
-        raise ValueError("DataArray must have a voxel-to-world index.")
+        raise ValueError(f"{type(data).__name__} must have a voxel-to-world index.")
     return index
 
 
@@ -397,3 +401,45 @@ def restore_scalar_voxel_dims(
     if inplace:
         raise ValueError("inplace=True needs all native voxel dims; use inplace=False.")
     return canonicalize_voxeldata(da)
+
+
+def get_sampling_interval(data: xr.DataArray | xr.Dataset) -> float | None:
+    """Return the sampling interval of a shared time coordinate.
+
+    Parameters
+    ----------
+    data : xarray.DataArray or xarray.Dataset
+        Data carrying a `time` coordinate.
+
+    Returns
+    -------
+    float or None
+        Median time interval, when every interval differs from it by at most 1%.
+        Irregular sampling or fewer than two timestamps returns `None`.
+
+    Raises
+    ------
+    ValueError
+        If the time coordinate is missing, additional timestamp dependencies
+        remain unselected, or timestamps are not finite, real, and strictly
+        increasing.
+    """
+    if TIME_DIM not in data.coords:
+        raise ValueError(f"{type(data).__name__} must have a 'time' coordinate.")
+    time = data.coords[TIME_DIM]
+    if time.dims not in ((), (TIME_DIM,)):
+        raise ValueError("Timestamp dependencies must be selected before computing dt.")
+    values = np.asarray(time.values)
+    if (
+        values.dtype.kind not in "iuf"
+        or not np.all(np.isfinite(values))
+        or np.any(values.reshape(-1)[1:] <= values.reshape(-1)[:-1])
+    ):
+        raise ValueError(
+            "'time' coordinate must be finite, real, and strictly increasing."
+        )
+    if values.size < 2:
+        return None
+    intervals = np.diff(values.astype(np.float64))
+    interval = float(np.median(intervals))
+    return interval if np.allclose(intervals, interval, rtol=1e-2, atol=0.0) else None

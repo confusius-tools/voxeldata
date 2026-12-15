@@ -1527,14 +1527,14 @@ class VoxelToWorldTransform(CoordinateTransform):
         )
 
 
-def assign_index(
-    data: xr.DataArray,
+def assign_index[T: (xr.DataArray, xr.Dataset)](
+    data: T,
     voxel_to_world: npt.ArrayLike,
     *,
     units: str = "mm",
     transforms: Mapping[str, npt.ArrayLike] | None = None,
     geometry_dims: tuple[str, ...] | None = None,
-) -> xr.DataArray:
+) -> T:
     """Attach world coordinates to a DataArray, making it a VoxelData array.
 
     `data` must carry all three native voxel dims `k`/`j`/`i` (a lower-dimensional
@@ -1546,9 +1546,9 @@ def assign_index(
 
     Parameters
     ----------
-    data : xarray.DataArray
+    data : xarray.DataArray or xarray.Dataset
         Input array that already carries 1D integer voxel-space coordinates on its
-        native voxel dims `k`/`j`/`i`.
+        native voxel dims `k`/`j`/`i`, or a Dataset whose variables share them.
     voxel_to_world : (4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray
         Homogeneous affine mapping voxel-space coordinates to world-space
         coordinates, or matrices indexed by `geometry_dims`. Unrelated dimensions
@@ -1566,8 +1566,8 @@ def assign_index(
 
     Returns
     -------
-    xarray.DataArray
-        A new DataArray with derived world coordinates attached. Axis-aligned
+    xarray.DataArray or xarray.Dataset
+        A new object of the input type with derived world coordinates attached. Axis-aligned
         affines produce ordinary 1D coordinates; oblique affines produce lazily
         generated coordinates attached via a `CoordinateTransformIndex`.
 

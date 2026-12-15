@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from collections.abc import Iterable, Mapping
+from collections.abc import Hashable, Iterable, Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -11,10 +11,11 @@ import numpy as np
 import xarray as xr
 
 from voxeldata._affine import is_axis_aligned_affine
-from voxeldata._dims import TIME_DIM, WORLD_DIMS
+from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
 from voxeldata._lookup import (
     get_array_origin,
     get_array_spacing,
+    get_sampling_interval,
     get_voxel_to_world_affine,
     get_voxel_to_world_direction_matrix,
     get_voxel_to_world_index,
@@ -46,8 +47,258 @@ if TYPE_CHECKING:
     import numpy.typing as npt
 
 
+class _GeometryAccessor[T: (xr.DataArray, xr.Dataset)]:
+    """Geometry properties shared by the DataArray and Dataset accessors.
+
+    Parameters
+    ----------
+    data : xarray.DataArray or xarray.Dataset
+        Object wrapped by xarray when the accessor is resolved.
+    """
+
+    def __init__(self, data: T) -> None:
+        self._obj = data
+
+    @property
+    def _grid(self) -> xr.DataArray:
+        """DataArray whose coordinates carry the wrapped object's grid.
+
+        Returns
+        -------
+        xarray.DataArray
+            The wrapped DataArray, or a zero-memory stand-in for a Dataset's grid.
+
+        Raises
+        ------
+        NotImplementedError
+            Always; accessors define it.
+        """
+        raise NotImplementedError
+
+    @property
+    def index(self) -> VoxelToWorldIndex:
+        """Attached voxel-to-world index.
+
+        Returns
+        -------
+        VoxelToWorldIndex
+            The DataArray's voxel-to-world index.
+
+        Raises
+        ------
+        ValueError
+            If the DataArray carries no voxel-to-world index.
+        """
+        return require_voxel_to_world_index(self._grid)
+
+    @property
+    def geometry_dims(self) -> tuple[str, ...]:
+        """Named affine dependencies, in affine batch-axis order.
+
+        Returns
+        -------
+        tuple[str, ...]
+            Geometry-dependent nonspatial dimension names.
+        """
+        return self.index.geometry_dims
+
+    @property
+    def is_axis_aligned(self) -> bool:
+        """Whether `k`, `j`, and `i` map to `z`, `y`, and `x` respectively.
+
+        Each voxel dimension may have its own scale, negative for flips. A rotation
+        that permutes the axes makes this `False`.
+
+        Returns
+        -------
+        bool
+            Whether the linear part of every voxel-to-world affine is diagonal.
+        """
+        # Test the index's full affine: a scalar selection drops a column from the
+        # affine of the remaining dimensions, but not from the index's.
+        return is_axis_aligned_affine(
+            require_voxel_to_world_index(self._grid).voxel_to_world
+        )
+
+    @property
+    def world_units(self) -> str:
+        """Physical unit of the world coordinates.
+
+        Returns
+        -------
+        str
+            World coordinate unit.
+        """
+        return get_voxel_to_world_units(self._grid)
+
+    @property
+    def voxel_to_world(self) -> np.ndarray:
+        """Voxel-to-world affine.
+
+        Returns
+        -------
+        (4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray
+            Affine mapping active voxel dimensions to world coordinates, shared or
+            stacked along `geometry_dims`.
+        """
+        return get_voxel_to_world_affine(self._grid)
+
+    @property
+    def origin(self) -> dict[str, float]:
+        """World position of the first sampled voxel.
+
+        Returns
+        -------
+        dict[str, float]
+            Spatial origin keyed by `z`, `y`, `x`, in `.vd.world_units`.
+            Retained voxel labels account for cropping and striding.
+
+        Raises
+        ------
+        ValueError
+            If geometry is missing or geometry dependencies remain unselected.
+        """
+        require_voxel_to_world_index(self._grid)
+        return get_array_origin(self._grid)
+
+    @property
+    def spacing(self) -> dict[str, float | None]:
+        """Physical sample spacing along native voxel axes only.
+
+        Returns
+        -------
+        dict[str, float or None]
+            World-space step lengths keyed by active voxel dimensions `k`, `j`,
+            `i`. Irregular voxel labels have undefined spacing (`None`).
+            Time sampling is exposed separately through `.vd.dt`.
+
+        Raises
+        ------
+        ValueError
+            If geometry is missing or spatial scalings differ across geometries.
+        """
+        require_voxel_to_world_index(self._grid)
+        return get_array_spacing(self._grid)
+
+    @property
+    def dt(self) -> float | None:
+        """Sampling interval of a shared time coordinate.
+
+        Returns
+        -------
+        float or None
+            Median time interval in the time coordinate's units, normally seconds.
+            Sampling is uniform when every interval differs from the median by
+            at most 1%. Irregular sampling or fewer than two timestamps returns
+            `None`. Signal data is not evaluated.
+
+        Raises
+        ------
+        ValueError
+            If geometry or the time coordinate is missing, additional timestamp
+            dependencies remain unselected, or timestamps are not finite, real,
+            and strictly increasing.
+        """
+        require_voxel_to_world_index(self._obj)
+        return get_sampling_interval(self._obj)
+
+    @property
+    def direction(self) -> np.ndarray:
+        """World-space direction matrix.
+
+        Returns
+        -------
+        (3, 3) numpy.ndarray
+            Unit world direction of each voxel axis; identity for axis-aligned
+            data.
+        """
+        return get_voxel_to_world_direction_matrix(self._grid)
+
+    @property
+    def bounding_box(self) -> dict[str, tuple[float, float]]:
+        """World-space bounding box enclosing every voxel across all grids.
+
+        Returns
+        -------
+        dict[str, tuple[float, float]]
+            World axis names mapped to `(min, max)` bounds in `.vd.world_units`.
+            Select geometry dependencies first for grid-specific bounds.
+        """
+        return get_bounding_box(self._grid)
+
+    @property
+    def geometry_center(self) -> dict[str, float]:
+        """Midpoint of the world-space bounding box enclosing all grids.
+
+        Returns
+        -------
+        dict[str, float]
+            Shared center keyed by world axis name, in `.vd.world_units`. Select
+            geometry dependencies first for a grid-specific center.
+        """
+        return get_geometry_center(self._grid)
+
+    @property
+    def transforms(self) -> Mapping[str, np.ndarray]:
+        """Space transforms stored on the index, keyed by target space name.
+
+        Each entry maps world space to the space named by its key, such as `"lab"`
+        or `"scanner"`. Transforms are affine for now.
+
+        Returns
+        -------
+        collections.abc.Mapping[str, numpy.ndarray]
+            Read-only copy of the transforms: shared `(4, 4)` matrices or stacks in
+            `geometry_dims` order, with both sides expressed in `world_units`. Use
+            [`assign_transforms`][voxeldata.accessors.VoxelDataAccessor.assign_transforms]
+            and [`drop_transforms`][voxeldata.accessors.VoxelDataAccessor.drop_transforms]
+            to change them.
+        """
+        return MappingProxyType(
+            {
+                name: transform.copy()
+                for name, transform in require_voxel_to_world_index(
+                    self._grid
+                ).named_transforms.items()
+            }
+        )
+
+    def get_relative_transform(
+        self, other: xr.DataArray | xr.Dataset, via: str
+    ) -> np.ndarray:
+        """Return the transform mapping this world space into `other`'s.
+
+        Parameters
+        ----------
+        other : xarray.DataArray or xarray.Dataset
+            Target VoxelData array, or Dataset of them.
+        via : str
+            Target space name of a transform stored on both arrays.
+
+        Returns
+        -------
+        (4, 4) numpy.ndarray
+            Affine mapping this DataArray's world coordinates to `other`'s. Only
+            affine transforms are supported for now; once nonlinear transforms
+            exist, this will return a transform object instead.
+
+        Raises
+        ------
+        ValueError
+            If either array lacks voxel-to-world geometry, or their world units
+            differ.
+        KeyError
+            If either array has no transform to `via` space.
+        """
+        from voxeldata.geometry import get_relative_transform
+
+        if isinstance(other, xr.Dataset):
+            other = _make_grid_array(other)
+        return get_relative_transform(self._grid, other, via)
+
+
 @xr.register_dataarray_accessor("vd")
-class VoxelDataAccessor:
+class VoxelDataAccessor(_GeometryAccessor[xr.DataArray]):
     """VoxelData operations exposed as ``data.vd.<name>``.
 
     Parameters
@@ -57,7 +308,18 @@ class VoxelDataAccessor:
     """
 
     def __init__(self, data: xr.DataArray) -> None:
-        self._obj = data
+        super().__init__(data)
+
+    @property
+    def _grid(self) -> xr.DataArray:
+        """The wrapped DataArray, which carries its own grid.
+
+        Returns
+        -------
+        xarray.DataArray
+            The wrapped DataArray.
+        """
+        return self._obj
 
     def extract_with_mask(
         self, mask: xr.DataArray, *, join: Literal["exact", "inner"] = "exact"
@@ -169,216 +431,6 @@ class VoxelDataAccessor:
         from voxeldata.extract import unmask
 
         return unmask(self._obj, mask, fill_value=fill_value)
-
-    @property
-    def index(self) -> VoxelToWorldIndex:
-        """Attached voxel-to-world index.
-
-        Returns
-        -------
-        VoxelToWorldIndex
-            The DataArray's voxel-to-world index.
-
-        Raises
-        ------
-        ValueError
-            If the DataArray carries no voxel-to-world index.
-        """
-        return require_voxel_to_world_index(self._obj)
-
-    @property
-    def geometry_dims(self) -> tuple[str, ...]:
-        """Named affine dependencies, in affine batch-axis order.
-
-        Returns
-        -------
-        tuple[str, ...]
-            Geometry-dependent nonspatial dimension names.
-        """
-        return self.index.geometry_dims
-
-    @property
-    def is_axis_aligned(self) -> bool:
-        """Whether `k`, `j`, and `i` map to `z`, `y`, and `x` respectively.
-
-        Each voxel dimension may have its own scale, negative for flips. A rotation
-        that permutes the axes makes this `False`.
-
-        Returns
-        -------
-        bool
-            Whether the linear part of every voxel-to-world affine is diagonal.
-        """
-        # Test the index's full affine: a scalar selection drops a column from the
-        # affine of the remaining dimensions, but not from the index's.
-        return is_axis_aligned_affine(
-            require_voxel_to_world_index(self._obj).voxel_to_world
-        )
-
-    @property
-    def world_units(self) -> str:
-        """Physical unit of the world coordinates.
-
-        Returns
-        -------
-        str
-            World coordinate unit.
-        """
-        return get_voxel_to_world_units(self._obj)
-
-    @property
-    def voxel_to_world(self) -> np.ndarray:
-        """Voxel-to-world affine.
-
-        Returns
-        -------
-        (4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray
-            Affine mapping active voxel dimensions to world coordinates, shared or
-            stacked along `geometry_dims`.
-        """
-        return get_voxel_to_world_affine(self._obj)
-
-    @property
-    def origin(self) -> dict[str, float]:
-        """World position of the first sampled voxel.
-
-        Returns
-        -------
-        dict[str, float]
-            Spatial origin keyed by `z`, `y`, `x`, in `.vd.world_units`.
-            Retained voxel labels account for cropping and striding.
-
-        Raises
-        ------
-        ValueError
-            If geometry is missing or geometry dependencies remain unselected.
-        """
-        require_voxel_to_world_index(self._obj)
-        return get_array_origin(self._obj)
-
-    @property
-    def spacing(self) -> dict[str, float | None]:
-        """Physical sample spacing along native voxel axes only.
-
-        Returns
-        -------
-        dict[str, float or None]
-            World-space step lengths keyed by active voxel dimensions `k`, `j`,
-            `i`. Irregular voxel labels have undefined spacing (`None`).
-            Time sampling is exposed separately through `.vd.dt`.
-
-        Raises
-        ------
-        ValueError
-            If geometry is missing or spatial scalings differ across geometries.
-        """
-        require_voxel_to_world_index(self._obj)
-        return get_array_spacing(self._obj)
-
-    @property
-    def dt(self) -> float | None:
-        """Sampling interval of a shared time coordinate.
-
-        Returns
-        -------
-        float or None
-            Median time interval in the time coordinate's units, normally seconds.
-            Sampling is uniform when every interval differs from the median by
-            at most 1%. Irregular sampling or fewer than two timestamps returns
-            `None`. Signal data is not evaluated.
-
-        Raises
-        ------
-        ValueError
-            If geometry or the time coordinate is missing, additional timestamp
-            dependencies remain unselected, or timestamps are not finite, real,
-            and strictly increasing.
-        """
-        require_voxel_to_world_index(self._obj)
-        if TIME_DIM not in self._obj.coords:
-            raise ValueError("DataArray must have a 'time' coordinate.")
-        time = self._obj.coords[TIME_DIM]
-        if time.dims not in ((), (TIME_DIM,)):
-            raise ValueError(
-                "Timestamp dependencies must be selected before computing dt."
-            )
-        values = np.asarray(time.values)
-        if (
-            values.dtype.kind not in "iuf"
-            or not np.all(np.isfinite(values))
-            or np.any(values.reshape(-1)[1:] <= values.reshape(-1)[:-1])
-        ):
-            raise ValueError(
-                "'time' coordinate must be finite, real, and strictly increasing."
-            )
-        if values.size < 2:
-            return None
-        intervals = np.diff(values.astype(np.float64))
-        interval = float(np.median(intervals))
-        return (
-            interval if np.allclose(intervals, interval, rtol=1e-2, atol=0.0) else None
-        )
-
-    @property
-    def direction(self) -> np.ndarray:
-        """World-space direction matrix.
-
-        Returns
-        -------
-        (3, 3) numpy.ndarray
-            Unit world direction of each voxel axis; identity for axis-aligned
-            data.
-        """
-        return get_voxel_to_world_direction_matrix(self._obj)
-
-    @property
-    def bounding_box(self) -> dict[str, tuple[float, float]]:
-        """World-space bounding box enclosing every voxel across all grids.
-
-        Returns
-        -------
-        dict[str, tuple[float, float]]
-            World axis names mapped to `(min, max)` bounds in `.vd.world_units`.
-            Select geometry dependencies first for grid-specific bounds.
-        """
-        return get_bounding_box(self._obj)
-
-    @property
-    def geometry_center(self) -> dict[str, float]:
-        """Midpoint of the world-space bounding box enclosing all grids.
-
-        Returns
-        -------
-        dict[str, float]
-            Shared center keyed by world axis name, in `.vd.world_units`. Select
-            geometry dependencies first for a grid-specific center.
-        """
-        return get_geometry_center(self._obj)
-
-    @property
-    def transforms(self) -> Mapping[str, np.ndarray]:
-        """Space transforms stored on the index, keyed by target space name.
-
-        Each entry maps world space to the space named by its key, such as `"lab"`
-        or `"scanner"`. Transforms are affine for now.
-
-        Returns
-        -------
-        collections.abc.Mapping[str, numpy.ndarray]
-            Read-only copy of the transforms: shared `(4, 4)` matrices or stacks in
-            `geometry_dims` order, with both sides expressed in `world_units`. Use
-            [`assign_transforms`][voxeldata.accessors.VoxelDataAccessor.assign_transforms]
-            and [`drop_transforms`][voxeldata.accessors.VoxelDataAccessor.drop_transforms]
-            to change them.
-        """
-        return MappingProxyType(
-            {
-                name: transform.copy()
-                for name, transform in require_voxel_to_world_index(
-                    self._obj
-                ).named_transforms.items()
-            }
-        )
 
     def assign_transforms(
         self,
@@ -854,35 +906,6 @@ class VoxelDataAccessor:
             inplace,
         )
 
-    def get_relative_transform(self, other: xr.DataArray, via: str) -> np.ndarray:
-        """Return the transform mapping this world space into `other`'s.
-
-        Parameters
-        ----------
-        other : xarray.DataArray
-            Target VoxelData array.
-        via : str
-            Target space name of a transform stored on both arrays.
-
-        Returns
-        -------
-        (4, 4) numpy.ndarray
-            Affine mapping this DataArray's world coordinates to `other`'s. Only
-            affine transforms are supported for now; once nonlinear transforms
-            exist, this will return a transform object instead.
-
-        Raises
-        ------
-        ValueError
-            If either array lacks voxel-to-world geometry, or their world units
-            differ.
-        KeyError
-            If either array has no transform to `via` space.
-        """
-        from voxeldata.geometry import get_relative_transform
-
-        return get_relative_transform(self._obj, other, via)
-
     def validate(self, **kwargs: Any) -> None:
         """Validate that this DataArray follows the VoxelData model.
 
@@ -955,6 +978,601 @@ class VoxelDataAccessor:
             transforms=(index.named_transforms if transforms is None else transforms),
         )
         return _maybe_inplace(self._obj, result, inplace)
+
+
+@xr.register_dataset_accessor("vd")
+class VoxelDataDatasetAccessor(_GeometryAccessor[xr.Dataset]):
+    """VoxelData operations on a Dataset's shared grid, exposed as ``ds.vd.<name>``.
+
+    The spatial variables of a Dataset share one voxel-to-world index, so geometry is
+    read once and moved once for all of them, such as the template and annotation of
+    an atlas. Properties are those of
+    [VoxelDataAccessor][voxeldata.accessors.VoxelDataAccessor]. Methods return a
+    Dataset and never touch samples; variables without every voxel dimension pass
+    through unchanged. Extraction works on variables instead, as in
+    `ds["template"].vd.extract_with_mask(mask)`.
+
+    Parameters
+    ----------
+    data : xarray.Dataset
+        Dataset wrapped by xarray when the accessor is resolved.
+    """
+
+    def __init__(self, data: xr.Dataset) -> None:
+        super().__init__(data)
+
+    @property
+    def _grid(self) -> xr.DataArray:
+        """Zero-memory DataArray carrying the Dataset's grid.
+
+        Returns
+        -------
+        xarray.DataArray
+            See `_make_grid_array`.
+        """
+        return _make_grid_array(self._obj)
+
+    def assign_transforms(
+        self,
+        transforms: Mapping[str, Any] | None = None,
+        *,
+        inplace: bool = False,
+        **transforms_kwargs: Any,
+    ) -> xr.Dataset:
+        """Store transforms from world space to the spaces they are keyed by.
+
+        See [VoxelDataAccessor.assign_transforms][voxeldata.accessors.VoxelDataAccessor.assign_transforms].
+
+        Parameters
+        ----------
+        transforms : mapping[str, numpy.typing.ArrayLike], optional
+            Transforms keyed by target space name.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+        **transforms_kwargs : numpy.typing.ArrayLike
+            Keyword form of `transforms`.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset with the new transforms.
+        """
+        return self._move(
+            "assign_transforms", transforms, inplace=inplace, **transforms_kwargs
+        )
+
+    def drop_transforms(
+        self, names: str | Iterable[str], *, inplace: bool = False
+    ) -> xr.Dataset:
+        """Remove the transforms to the given spaces.
+
+        See [VoxelDataAccessor.drop_transforms][voxeldata.accessors.VoxelDataAccessor.drop_transforms].
+
+        Parameters
+        ----------
+        names : str or iterable of str
+            Target space name, or names, of the transforms to remove.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset without the transforms.
+        """
+        return self._move("drop_transforms", names, inplace=inplace)
+
+    def set_voxel_to_world(
+        self,
+        voxel_to_world: Any,
+        *,
+        units: str | None = None,
+        geometry_dims: tuple[str, ...] | None = None,
+        transforms: dict[str, Any] | None = None,
+        inplace: bool = False,
+    ) -> xr.Dataset:
+        """Attach a new voxel-to-world affine to a Dataset that already has geometry.
+
+        See [VoxelDataAccessor.set_voxel_to_world][voxeldata.accessors.VoxelDataAccessor.set_voxel_to_world].
+
+        Parameters
+        ----------
+        voxel_to_world : numpy.typing.ArrayLike
+            Homogeneous `(4, 4)` affine, or a full stack in `geometry_dims` order.
+        units : str, optional
+            World coordinate unit. If not provided, keeps the existing unit.
+        geometry_dims : tuple[str, ...], optional
+            Ordered nonspatial dimensions indexing the affine stack.
+        transforms : mapping[str, numpy.typing.ArrayLike], optional
+            Space transforms for the new geometry, keyed by target space name.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset carrying the new voxel-to-world geometry.
+        """
+        return self._move(
+            "set_voxel_to_world",
+            voxel_to_world,
+            inplace=inplace,
+            units=units,
+            geometry_dims=geometry_dims,
+            transforms=transforms,
+        )
+
+    def assign_geometry_coords(
+        self,
+        coords: Mapping[str, Any] | None = None,
+        *,
+        inplace: bool = False,
+        **coords_kwargs: Any,
+    ) -> xr.Dataset:
+        """Relabel geometry dimensions, keeping every grid at its position.
+
+        See [VoxelDataAccessor.assign_geometry_coords][voxeldata.accessors.VoxelDataAccessor.assign_geometry_coords].
+
+        Parameters
+        ----------
+        coords : mapping[str, Any], optional
+            New labels keyed by geometry dimension.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+        **coords_kwargs : Any
+            Keyword form of `coords`.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset whose geometry dimensions carry the new labels.
+        """
+        return self._move(
+            "assign_geometry_coords", coords, inplace=inplace, **coords_kwargs
+        )
+
+    def convert_world_units(self, units: str, *, inplace: bool = False) -> xr.Dataset:
+        """Express the geometry in another length unit, keeping physical positions.
+
+        See [VoxelDataAccessor.convert_world_units][voxeldata.accessors.VoxelDataAccessor.convert_world_units].
+
+        Parameters
+        ----------
+        units : str
+            Target length unit.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset whose world coordinates and space transforms use `units`.
+        """
+        return self._move("convert_world_units", units, inplace=inplace)
+
+    def set_world_units(self, units: str, *, inplace: bool = False) -> xr.Dataset:
+        """Relabel the world coordinate unit without rescaling the geometry.
+
+        See [VoxelDataAccessor.set_world_units][voxeldata.accessors.VoxelDataAccessor.set_world_units].
+
+        Parameters
+        ----------
+        units : str
+            New world coordinate unit.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset with the new unit.
+        """
+        return self._move("set_world_units", units, inplace=inplace)
+
+    def set_world_space(self, name: str, *, inplace: bool = False) -> xr.Dataset:
+        """Make a stored reference space the world space, without resampling.
+
+        See [VoxelDataAccessor.set_world_space][voxeldata.accessors.VoxelDataAccessor.set_world_space].
+
+        Parameters
+        ----------
+        name : str
+            Name of a stored space transform.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset with world coordinates in `name` space.
+        """
+        return self._move("set_world_space", name, inplace=inplace)
+
+    def apply_affine(
+        self,
+        affine: npt.ArrayLike,
+        *,
+        geometry_dims: tuple[str, ...] | None = None,
+        inplace: bool = False,
+    ) -> xr.Dataset:
+        """Move the grid in world space by an affine, without resampling.
+
+        See [VoxelDataAccessor.apply_affine][voxeldata.accessors.VoxelDataAccessor.apply_affine].
+
+        Parameters
+        ----------
+        affine : (4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray
+            Homogeneous world-space affine, or a stack of them.
+        geometry_dims : tuple[str, ...], optional
+            Named batch axes of a stacked affine.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset with updated world coordinates and space transforms.
+        """
+        return self._move(
+            "apply_affine", affine, inplace=inplace, geometry_dims=geometry_dims
+        )
+
+    def translate(
+        self, translation: npt.ArrayLike, *, inplace: bool = False
+    ) -> xr.Dataset:
+        """Translate world geometry without resampling.
+
+        See [VoxelDataAccessor.translate][voxeldata.accessors.VoxelDataAccessor.translate].
+
+        Parameters
+        ----------
+        translation : (3,) array-like
+            World `(z, y, x)` translation in `.vd.world_units`.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Translated Dataset.
+        """
+        return self._move("translate", translation, inplace=inplace)
+
+    def rotate(
+        self,
+        angle: npt.ArrayLike,
+        axis: str | npt.ArrayLike,
+        *,
+        center: TransformCenter = "geometry",
+        degrees: bool = True,
+        inplace: bool = False,
+    ) -> xr.Dataset:
+        """Rotate world geometry without resampling.
+
+        See [VoxelDataAccessor.rotate][voxeldata.accessors.VoxelDataAccessor.rotate].
+
+        Parameters
+        ----------
+        angle : float or (N,) array-like
+            Angle, or one angle per axis name.
+        axis : str or (3,) array-like
+            World axis names or vector in `(z, y, x)` order.
+        center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
+            Rotation center.
+        degrees : bool, default: True
+            Whether to interpret angles in degrees rather than radians.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Rotated Dataset.
+        """
+        return self._move(
+            "rotate", angle, axis, inplace=inplace, center=center, degrees=degrees
+        )
+
+    def zoom(
+        self,
+        zoom: npt.ArrayLike,
+        *,
+        center: TransformCenter = "geometry",
+        inplace: bool = False,
+    ) -> xr.Dataset:
+        """Rescale world geometry without resampling.
+
+        See [VoxelDataAccessor.zoom][voxeldata.accessors.VoxelDataAccessor.zoom].
+
+        Parameters
+        ----------
+        zoom : float or (3,) array-like
+            Nonzero finite world scale factors.
+        center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
+            Scaling center.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Rescaled Dataset.
+        """
+        return self._move("zoom", zoom, inplace=inplace, center=center)
+
+    def flip(
+        self, axis: str, *, center: TransformCenter = "geometry", inplace: bool = False
+    ) -> xr.Dataset:
+        """Reflect world geometry without reversing the voxel arrays.
+
+        See [VoxelDataAccessor.flip][voxeldata.accessors.VoxelDataAccessor.flip].
+
+        Parameters
+        ----------
+        axis : str
+            Distinct world axis names, such as `"x"` or `"yx"`.
+        center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
+            Reflection center.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Reflected Dataset.
+        """
+        return self._move("flip", axis, inplace=inplace, center=center)
+
+    def reindex_voxels(self, *, inplace: bool = False) -> xr.Dataset:
+        """Rebase voxel coordinates to dense positions.
+
+        See [VoxelDataAccessor.reindex_voxels][voxeldata.accessors.VoxelDataAccessor.reindex_voxels].
+
+        Parameters
+        ----------
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset with voxel coordinates `0, 1, ..., n - 1`.
+        """
+        return self._move("reindex_voxels", inplace=inplace)
+
+    def reindex_voxels_like(
+        self,
+        reference: xr.DataArray | xr.Dataset,
+        *,
+        atol: float = 1e-6,
+        inplace: bool = False,
+    ) -> xr.Dataset:
+        """Rebase voxel coordinates onto `reference`'s voxel labels.
+
+        See [VoxelDataAccessor.reindex_voxels_like][voxeldata.accessors.VoxelDataAccessor.reindex_voxels_like].
+
+        Parameters
+        ----------
+        reference : xarray.DataArray or xarray.Dataset
+            VoxelData whose voxel labels and affine should be adopted.
+        atol : float, default: 1e-6
+            Absolute tolerance for the world-coordinate alignment check.
+        inplace : bool, default: False
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset aligned on `reference`'s voxel grid.
+        """
+        if isinstance(reference, xr.Dataset):
+            reference = _make_grid_array(reference)
+        return self._move("reindex_voxels_like", reference, inplace=inplace, atol=atol)
+
+    def validate(self, **kwargs: Any) -> None:
+        """Validate every spatial variable against the VoxelData model.
+
+        Parameters
+        ----------
+        **kwargs : Any
+            Forwarded to [validate_voxeldata][voxeldata.validation.validate_voxeldata]
+            for each variable carrying every voxel dimension.
+
+        Raises
+        ------
+        ValueError
+            If the Dataset has no spatial variable, a spatial variable lacks a
+            geometry dimension (on its own, it would have no geometry), or a
+            variable fails validation.
+        """
+        index = require_voxel_to_world_index(self._obj)
+        spatial = _get_spatial_variables(self._obj, index)
+        if not spatial:
+            raise ValueError("Dataset has no variable with every voxel dimension.")
+        for name in spatial:
+            variable = self._obj[name]
+            missing = [d for d in index.geometry_dims if d not in variable.dims]
+            if missing:
+                raise ValueError(
+                    f"Variable {name!r} lacks geometry dimensions {missing!r}, so "
+                    "selected on its own it has no voxel-to-world geometry."
+                )
+            validate_voxeldata(variable, **kwargs)
+
+    def canonicalize(self, **kwargs: Any) -> xr.Dataset:
+        """Return a canonical, validated VoxelData Dataset.
+
+        Scalar-selected voxel dimensions are restored on spatial variables, whose
+        voxel dimensions are placed last.
+
+        Parameters
+        ----------
+        **kwargs : Any
+            Forwarded to [validate_voxeldata][voxeldata.validation.validate_voxeldata].
+
+        Returns
+        -------
+        xarray.Dataset
+            Canonical, validated Dataset.
+        """
+        result = _restore_dataset_voxel_dims(self._obj, inplace=False)
+        result = result.transpose(..., *VOXEL_DIMS)
+        result.vd.validate(**kwargs)
+        return result
+
+    def _move(
+        self, method: str, *args: Any, inplace: bool, **kwargs: Any
+    ) -> xr.Dataset:
+        """Apply a geometry method to the shared grid and reattach it to the Dataset.
+
+        Parameters
+        ----------
+        method : str
+            Name of the [VoxelDataAccessor][voxeldata.accessors.VoxelDataAccessor]
+            method to apply.
+        *args : Any
+            Positional arguments of `method`.
+        inplace : bool
+            Whether to modify the Dataset in-place, requiring all native voxel dims.
+        **kwargs : Any
+            Keyword arguments of `method`.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset whose coordinates come from the moved grid. Scalar-selected
+            voxel dims are restored on spatial variables unless modifying in place.
+        """
+        dataset = _restore_dataset_voxel_dims(self._obj, inplace=inplace)
+        grid = getattr(VoxelDataAccessor(_make_grid_array(dataset)), method)(
+            *args, **kwargs
+        )
+        result = dataset.drop_vars(list(WORLD_DIMS)).assign_coords(grid.coords)
+        if not inplace:
+            return result
+        self._obj.coords.update(result.coords)
+        return self._obj
+
+
+def _get_spatial_variables(
+    dataset: xr.Dataset, index: VoxelToWorldIndex
+) -> list[Hashable]:
+    """Return the names of variables carrying every active voxel dimension.
+
+    Parameters
+    ----------
+    dataset : xarray.Dataset
+        Dataset with a voxel-to-world index.
+    index : VoxelToWorldIndex
+        The Dataset's index.
+
+    Returns
+    -------
+    list[Hashable]
+        Names of the Dataset's spatial variables.
+    """
+    return [
+        name
+        for name, variable in dataset.data_vars.items()
+        if set(index.voxel_dims) <= set(variable.dims)
+    ]
+
+
+def _make_grid_array(dataset: xr.Dataset) -> xr.DataArray:
+    """Return a zero-memory DataArray carrying a Dataset's grid.
+
+    DataArray geometry operations only read and rewrite coordinates, so running
+    them on this array and copying its coordinates back moves every variable.
+
+    Parameters
+    ----------
+    dataset : xarray.Dataset
+        Dataset with a voxel-to-world index.
+
+    Returns
+    -------
+    xarray.DataArray
+        Read-only broadcast array over the geometry and active voxel dimensions,
+        with every coordinate on them, including the voxel-to-world index.
+
+    Raises
+    ------
+    ValueError
+        If the Dataset has no voxel-to-world index.
+    """
+    index = require_voxel_to_world_index(dataset)
+    dims = (*index.geometry_dims, *index.voxel_dims)
+    coords = {
+        name: coord
+        for name, coord in dataset.coords.items()
+        if set(coord.dims) <= set(dims)
+    }
+    return xr.DataArray(
+        np.broadcast_to(np.False_, tuple(dataset.sizes[d] for d in dims)),
+        dims=dims,
+        coords=xr.Coordinates(
+            coords,
+            indexes={
+                name: idx for name, idx in dataset.xindexes.items() if name in coords
+            },
+        ),
+    )
+
+
+def _restore_dataset_voxel_dims(dataset: xr.Dataset, *, inplace: bool) -> xr.Dataset:
+    """Restore scalar-selected voxel dimensions on a Dataset's spatial variables.
+
+    Parameters
+    ----------
+    dataset : xarray.Dataset
+        Dataset with a voxel-to-world index.
+    inplace : bool
+        Whether the caller modifies `dataset` in place, which cannot add dimensions.
+
+    Returns
+    -------
+    xarray.Dataset
+        `dataset` unchanged when it has all native voxel dims. Otherwise a Dataset
+        whose spatial variables regain them as singletons, placed last; other
+        variables are unchanged.
+
+    Raises
+    ------
+    ValueError
+        If voxel dims are missing and `inplace` is set, or a missing voxel dim has
+        no scalar coordinate to restore it from.
+    """
+    index = require_voxel_to_world_index(dataset)
+    missing = [d for d in VOXEL_DIMS if d not in dataset.dims]
+    if not missing:
+        return dataset
+    if inplace:
+        raise ValueError("inplace=True needs all native voxel dims; use inplace=False.")
+    for dim in missing:
+        if dim not in dataset.coords or dataset.coords[dim].shape != ():
+            raise ValueError(
+                f"Dataset is missing voxel dimension {dim!r}, and has no scalar "
+                f"coordinate {dim!r} to restore it from."
+            )
+    restored = dataset.drop_vars([*missing, *WORLD_DIMS])
+    for name in _get_spatial_variables(dataset, index):
+        variable = dataset[name].variable
+        restored[name] = variable.set_dims(
+            {**dict.fromkeys(missing, 1), **variable.sizes}
+        ).transpose(..., *VOXEL_DIMS)
+    restored = restored.assign_coords(
+        {
+            dim: (dim, [dataset.coords[dim].item()], dataset.coords[dim].attrs)
+            for dim in missing
+        }
+    )
+    return assign_index(
+        restored,
+        index.voxel_to_world,
+        geometry_dims=index.geometry_dims,
+        units=index.units,
+        transforms=index.named_transforms,
+    )
 
 
 def _maybe_inplace(
