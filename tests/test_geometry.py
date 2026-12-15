@@ -280,7 +280,7 @@ def test_geometry_centers_match_sampled_world_extents(
         ("rotate", (90, "x"), [[0, -1, 0], [1, 0, 0], [0, 0, 1]], None),
         ("zoom", ([2, -3, 4],), np.diag([2, -3, 4]), None),
         ("flip", ("yx",), np.diag([1, -1, -1]), None),
-        ("permute", ("xzy",), [[0, 0, 1], [1, 0, 0], [0, 1, 0]], None),
+        ("permute", ("xzy",), [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [0, 0, 0]),
     ],
 )
 def test_world_operations_preserve_samples_labels_and_reexpress_transforms(
@@ -406,7 +406,7 @@ def test_origin_pivot_uses_cropped_descending_native_labels(
 
 @pytest.mark.parametrize(
     "method,args",
-    [("rotate", (30, "y")), ("zoom", (3,)), ("flip", ("x",)), ("permute", ("xzy",))],
+    [("rotate", (30, "y")), ("zoom", (3,)), ("flip", ("x",))],
 )
 @pytest.mark.parametrize("views", [[10, 20], [20]])
 def test_origin_pivot_requires_selecting_geometry_dependencies(
@@ -428,7 +428,6 @@ def test_origin_pivot_requires_selecting_geometry_dependencies(
         ("rotate", (90, "x"), [-2, 1, 3]),
         ("zoom", (3,), [3, 6, 9]),
         ("flip", ("x",), [1, 2, -3]),
-        ("permute", ("xzy",), [3, 1, 2]),
     ],
 )
 @pytest.mark.parametrize(
@@ -674,9 +673,12 @@ def test_zoom_about_geometry_center_supports_several_geometry_dims_and_scales() 
 def test_permutation_matches_rotation_and_flip(
     sample_voxeldata_3d_oblique: xr.DataArray, order: str, angle: float, flip: str
 ) -> None:
-    """Cycles are rotations about the diagonal; swapping two axes also reflects."""
+    """Permutations rename world coordinates: rotations and reflections about zero."""
     data = sample_voxeldata_3d_oblique
-    center = data.vd.geometry_center
+    result = data.vd.permute(order)
+    for new, old in zip(vd.WORLD_DIMS, order, strict=True):
+        np.testing.assert_allclose(result[new].values, data[old].values, atol=1e-12)
+    center = (0, 0, 0)
     if flip:
         expected = data.vd.rotate(angle, "z", center=center).vd.flip(
             flip, center=center
@@ -684,7 +686,7 @@ def test_permutation_matches_rotation_and_flip(
     else:
         expected = data.vd.rotate(angle, [1, 1, 1], center=center)
     np.testing.assert_allclose(
-        data.vd.permute(order, center=center).vd.voxel_to_world,
+        result.vd.voxel_to_world,
         expected.vd.voxel_to_world,
         atol=1e-12,
     )

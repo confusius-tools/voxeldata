@@ -861,22 +861,15 @@ class VoxelDataAccessor(_GeometryAccessor[xr.DataArray]):
         """
         return apply_flip(self._obj, axis, center=center, inplace=inplace)
 
-    def permute(
-        self, order: str, *, center: TransformCenter = "geometry", inplace: bool = False
-    ) -> xr.DataArray:
-        """Permute world axes without transposing the voxel array.
+    def permute(self, order: str, *, inplace: bool = False) -> xr.DataArray:
+        """Rename world axes without transposing the voxel array.
 
         Parameters
         ----------
         order : str
             Current world axis that becomes each new `z`, `y`, and `x`, as in
-            [`numpy.transpose`][numpy.transpose]. For example, `"xzy"` moves `x`
-            onto `z`.
-        center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
-            Shared enclosing-box center or explicit world point in `(z, y, x)`
-            order (or a mapping with those keys). `"origin"` uses the first sampled
-            voxel and requires selecting all geometry dependencies first. Pass
-            `(0, 0, 0)` to relabel world coordinates.
+            [`numpy.transpose`][numpy.transpose]. For example, `"xzy"` makes the `x`
+            coordinates the new `z` coordinates.
         inplace : bool, default: False
             Whether to modify the original array, requiring all native voxel dims.
 
@@ -886,7 +879,7 @@ class VoxelDataAccessor(_GeometryAccessor[xr.DataArray]):
             Permuted array. See
             [apply_permutation][voxeldata.geometry.apply_permutation].
         """
-        return apply_permutation(self._obj, order, center=center, inplace=inplace)
+        return apply_permutation(self._obj, order, inplace=inplace)
 
     def reindex_voxels(self, *, inplace: bool = False) -> xr.DataArray:
         """Rebase voxel coordinates to dense positions.
@@ -1351,10 +1344,8 @@ class VoxelDataDatasetAccessor(_GeometryAccessor[xr.Dataset]):
         """
         return self._move("flip", axis, inplace=inplace, center=center)
 
-    def permute(
-        self, order: str, *, center: TransformCenter = "geometry", inplace: bool = False
-    ) -> xr.Dataset:
-        """Permute world axes without transposing the voxel arrays.
+    def permute(self, order: str, *, inplace: bool = False) -> xr.Dataset:
+        """Rename world axes without transposing the voxel arrays.
 
         See [VoxelDataAccessor.permute][voxeldata.accessors.VoxelDataAccessor.permute].
 
@@ -1362,8 +1353,6 @@ class VoxelDataDatasetAccessor(_GeometryAccessor[xr.Dataset]):
         ----------
         order : str
             Permutation of `"zyx"`, such as `"xzy"`.
-        center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
-            Permutation center.
         inplace : bool, default: False
             Whether to modify the Dataset in-place, requiring all native voxel dims.
 
@@ -1372,7 +1361,7 @@ class VoxelDataDatasetAccessor(_GeometryAccessor[xr.Dataset]):
         xarray.Dataset
             Permuted Dataset.
         """
-        return self._move("permute", order, inplace=inplace, center=center)
+        return self._move("permute", order, inplace=inplace)
 
     def reindex_voxels(self, *, inplace: bool = False) -> xr.Dataset:
         """Rebase voxel coordinates to dense positions.
