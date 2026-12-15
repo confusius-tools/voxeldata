@@ -694,16 +694,15 @@ def apply_flip(
 
     Raises
     ------
+    TypeError
+        If `axis` is not a string.
     ValueError
         If axes are empty, repeated, or invalid, or center or geometry is invalid.
         A geometry center requires regular voxel coordinates.
     """
-    if (
-        not isinstance(axis, str)
-        or not axis
-        or not set(axis) <= set(WORLD_DIMS)
-        or len(set(axis)) != len(axis)
-    ):
+    if not isinstance(axis, str):
+        raise TypeError("axis must be a string of world axis names, such as 'yx'.")
+    if not axis or not set(axis) <= set(WORLD_DIMS) or len(set(axis)) != len(axis):
         raise ValueError("axis must contain distinct names among 'z', 'y', 'x'.")
     return apply_zoom(
         data,

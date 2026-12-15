@@ -544,7 +544,6 @@ def test_world_operations_reject_plain_arrays(
         (vd.apply_flip, ("xx",), "axis must contain distinct names"),
         (vd.apply_flip, ("",), "axis must contain distinct names"),
         (vd.apply_flip, ("k",), "axis must contain distinct names"),
-        (vd.apply_flip, (1,), "axis must contain distinct names"),
         (vd.apply_permutation, ("zy",), "order must be a permutation"),
         (vd.apply_permutation, ("zzx",), "order must be a permutation"),
         (vd.apply_permutation, ("kji",), "order must be a permutation"),
@@ -563,7 +562,10 @@ def test_invalid_world_operation_inputs(
 
 @pytest.mark.parametrize(
     ("function", "args", "message"),
-    [(vd.apply_permutation, (["x", "z", "y"],), "order must be a string")],
+    [
+        (vd.apply_flip, (1,), "axis must be a string"),
+        (vd.apply_permutation, (["x", "z", "y"],), "order must be a string"),
+    ],
 )
 def test_world_operations_reject_non_string_axis_names(
     sample_voxeldata_3d: xr.DataArray,
