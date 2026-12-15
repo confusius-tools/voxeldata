@@ -2737,7 +2737,8 @@ since relabeling voxel coordinates does not change its world space.</p>
           –
           <div class="doc-md-description">
             <p>Absolute tolerance, in <code>reference</code>'s physical units, for the world-coordinate
-alignment check between <code>data</code> and <code>reference</code>.</p>
+alignment check between <code>data</code> and <code>reference</code>, on top of
+<code>numpy.allclose</code>'s default relative tolerance.</p>
           </div>
         </li>
     </ul>
@@ -2766,7 +2767,7 @@ array are restored first.</p>
           <div class="doc-md-description">
             <p>If <code>data</code> or <code>reference</code> lacks voxel-to-world geometry, if their voxel
 dimensions or shapes differ, or if their world coordinates do not match
-within <code>atol</code>.</p>
+within tolerance.</p>
           </div>
         </li>
     </ul>
