@@ -280,6 +280,7 @@ def test_geometry_centers_match_sampled_world_extents(
         ("rotate", (90, "x"), [[0, -1, 0], [1, 0, 0], [0, 0, 1]], None),
         ("zoom", ([2, -3, 4],), np.diag([2, -3, 4]), None),
         ("flip", ("yx",), np.diag([1, -1, -1]), None),
+        ("permute", ("xzy",), [[0, 0, 1], [1, 0, 0], [0, 1, 0]], None),
     ],
 )
 def test_world_operations_preserve_samples_labels_and_reexpress_transforms(
@@ -404,7 +405,8 @@ def test_origin_pivot_uses_cropped_descending_native_labels(
 
 
 @pytest.mark.parametrize(
-    "method,args", [("rotate", (30, "y")), ("zoom", (3,)), ("flip", ("x",))]
+    "method,args",
+    [("rotate", (30, "y")), ("zoom", (3,)), ("flip", ("x",)), ("permute", ("xzy",))],
 )
 @pytest.mark.parametrize("views", [[10, 20], [20]])
 def test_origin_pivot_requires_selecting_geometry_dependencies(
@@ -426,6 +428,7 @@ def test_origin_pivot_requires_selecting_geometry_dependencies(
         ("rotate", (90, "x"), [-2, 1, 3]),
         ("zoom", (3,), [3, 6, 9]),
         ("flip", ("x",), [1, 2, -3]),
+        ("permute", ("xzy",), [3, 1, 2]),
     ],
 )
 @pytest.mark.parametrize(
@@ -477,7 +480,7 @@ def test_pivots_fix_center_and_transform_displaced_point(
         )
 
 
-@pytest.mark.parametrize("method", ["translate", "rotate", "zoom", "flip"])
+@pytest.mark.parametrize("method", ["translate", "rotate", "zoom", "flip", "permute"])
 def test_scalar_selected_voxel_dims_are_restored(
     sample_voxeldata_3d: xr.DataArray, method: str
 ) -> None:
@@ -487,6 +490,7 @@ def test_scalar_selected_voxel_dims_are_restored(
         "rotate": (90, "x"),
         "zoom": (2,),
         "flip": ("x",),
+        "permute": ("xzy",),
     }[method]
     selected = sample_voxeldata_3d.isel(k=1)
     expected = getattr(sample_voxeldata_3d.isel(k=[1]).vd, method)(*args)
@@ -503,6 +507,7 @@ def test_scalar_selected_voxel_dims_are_restored(
         (vd.apply_rotation, (30, "x")),
         (vd.apply_zoom, (2,)),
         (vd.apply_flip, ("x",)),
+        (vd.apply_permutation, ("xzy",)),
     ],
 )
 def test_world_operations_reject_plain_arrays(
@@ -540,6 +545,9 @@ def test_world_operations_reject_plain_arrays(
         (vd.apply_flip, ("",), "axis must contain distinct names"),
         (vd.apply_flip, ("k",), "axis must contain distinct names"),
         (vd.apply_flip, (1,), "axis must contain distinct names"),
+        (vd.apply_permutation, ("zy",), "order must be a permutation"),
+        (vd.apply_permutation, ("zzx",), "order must be a permutation"),
+        (vd.apply_permutation, ("kji",), "order must be a permutation"),
     ],
 )
 def test_invalid_world_operation_inputs(
@@ -550,6 +558,21 @@ def test_invalid_world_operation_inputs(
 ) -> None:
     """Each malformed argument is rejected with an error naming that argument."""
     with pytest.raises(ValueError, match=message):
+        function(sample_voxeldata_3d, *args)
+
+
+@pytest.mark.parametrize(
+    ("function", "args", "message"),
+    [(vd.apply_permutation, (["x", "z", "y"],), "order must be a string")],
+)
+def test_world_operations_reject_non_string_axis_names(
+    sample_voxeldata_3d: xr.DataArray,
+    function: Any,
+    args: tuple[Any, ...],
+    message: str,
+) -> None:
+    """Axis names must be given as a string."""
+    with pytest.raises(TypeError, match=message):
         function(sample_voxeldata_3d, *args)
 
 
@@ -599,6 +622,7 @@ def test_world_operations_keep_lazy_signal_uncomputed(
         (vd.apply_rotation, "rotate", (45, "y")),
         (vd.apply_zoom, "zoom", (2,)),
         (vd.apply_flip, "flip", ("z",)),
+        (vd.apply_permutation, "permute", ("xzy",)),
     ],
 )
 def test_function_and_accessor_keep_nonspatial_shared_geometry(
@@ -639,3 +663,26 @@ def test_zoom_about_geometry_center_supports_several_geometry_dims_and_scales() 
         result.vd.voxel_to_world[..., :3, :3], np.diag([2, 3, 4]) @ affines[..., :3, :3]
     )
     np.testing.assert_array_equal(result.values, data.values)
+
+
+@pytest.mark.parametrize(
+    ("order", "angle", "flip"),
+    [("zyx", 0, ""), ("xzy", 120, ""), ("yxz", 240, ""), ("zxy", 90, "y")],
+)
+def test_permutation_matches_rotation_and_flip(
+    sample_voxeldata_3d_oblique: xr.DataArray, order: str, angle: float, flip: str
+) -> None:
+    """Cycles are rotations about the diagonal; swapping two axes also reflects."""
+    data = sample_voxeldata_3d_oblique
+    center = data.vd.geometry_center
+    if flip:
+        expected = data.vd.rotate(angle, "z", center=center).vd.flip(
+            flip, center=center
+        )
+    else:
+        expected = data.vd.rotate(angle, [1, 1, 1], center=center)
+    np.testing.assert_allclose(
+        data.vd.permute(order, center=center).vd.voxel_to_world,
+        expected.vd.voxel_to_world,
+        atol=1e-12,
+    )

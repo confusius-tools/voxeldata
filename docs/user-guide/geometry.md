@@ -55,8 +55,10 @@ permutation.
 
 [`.vd.translate`][voxeldata.accessors.VoxelDataAccessor.translate],
 [`.vd.rotate`][voxeldata.accessors.VoxelDataAccessor.rotate],
-[`.vd.zoom`][voxeldata.accessors.VoxelDataAccessor.zoom], and
-[`.vd.flip`][voxeldata.accessors.VoxelDataAccessor.flip] move the grid in world space:
+[`.vd.zoom`][voxeldata.accessors.VoxelDataAccessor.zoom],
+[`.vd.flip`][voxeldata.accessors.VoxelDataAccessor.flip], and
+[`.vd.permute`][voxeldata.accessors.VoxelDataAccessor.permute] move the grid in world
+space:
 
 ```pycon
 >>> data.vd.translate((0, 0, 1.5)).vd.origin  # (z, y, x), in world units.
@@ -78,10 +80,15 @@ They follow these conventions:
 - **Zooms** scale along world axes. A negative factor reflects, and unequal factors
   shear an oblique grid.
 - **Flips** mirror the grid along world axes.
-- **Pivots** for rotations, zooms, and flips default to `center="geometry"`, the middle
-  of the box enclosing every grid. `center="origin"` uses the first sampled voxel and
-  needs a single grid. You can also pass a world point, as a `(z, y, x)` sequence or a
-  mapping like `.vd.origin`.
+- **Permutations** reorder world axes, as in
+  [`numpy.transpose`][numpy.transpose]: `permute("xzy")` moves `x` onto `z`, `z` onto
+  `y`, and `y` onto `x`. A cycle like this one is a rotation; swapping two axes also
+  reflects the grid.
+- **Pivots** for rotations, zooms, flips, and permutations default to
+  `center="geometry"`, the middle of the box enclosing every grid. `center="origin"`
+  uses the first sampled voxel and needs a single grid. You can also pass a world
+  point, as a `(z, y, x)` sequence or a mapping like `.vd.origin`. Permuting about
+  `(0, 0, 0)` relabels the world coordinates, which also moves the grid.
 
 These operations re-express [space transforms](voxeldata.md#reference-spaces) in the
 new world space, so they still reach the same spaces. They return a new array, unless

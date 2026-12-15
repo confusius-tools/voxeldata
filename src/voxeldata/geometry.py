@@ -713,6 +713,59 @@ def apply_flip(
     )
 
 
+def apply_permutation(
+    data: xr.DataArray,
+    order: str,
+    *,
+    center: TransformCenter = "geometry",
+    inplace: bool = False,
+) -> xr.DataArray:
+    """Permute world axes without transposing or resampling the voxel array.
+
+    `order` names the current world axis that becomes each new `z`, `y`, and `x`, as
+    in [`numpy.transpose`][numpy.transpose]: `"xzy"` moves the current `x` axis onto
+    `z`, `z` onto `y`, and `y` onto `x`. A cycle such as `"xzy"` is a rotation;
+    swapping two axes, such as `"zxy"`, also reflects the grid.
+
+    Parameters
+    ----------
+    data : xarray.DataArray
+        VoxelData array to transform.
+    order : str
+        Permutation of `"zyx"`, such as `"xzy"`.
+    center : {"origin", "geometry"} or (3,) array-like or mapping, default: "geometry"
+        Shared pivot: the center of the box enclosing all grids, the first sampled
+        voxel (`"origin"`, requiring selection of all geometry dependencies), or
+        an explicit world point in `(z, y, x)` order. Mappings require `z`, `y`, `x`
+        keys; extra keys are ignored. Coordinates use `data.vd.world_units`. Pass
+        `(0, 0, 0)` to relabel world coordinates, which also moves the grid's
+        position.
+    inplace : bool, default: False
+        Whether to modify the original array, requiring all native voxel dims.
+
+    Returns
+    -------
+    xarray.DataArray
+        Permuted array with unchanged samples and labels, and re-expressed space
+        transforms.
+        Scalar-selected voxel dims are restored unless modifying in place.
+
+    Raises
+    ------
+    TypeError
+        If `order` is not a string.
+    ValueError
+        If `order` is not a permutation of `"zyx"`, or center or geometry is invalid.
+        A geometry center requires regular voxel coordinates.
+    """
+    if not isinstance(order, str):
+        raise TypeError("order must be a string, such as 'xzy'.")
+    if sorted(order) != sorted(WORLD_DIMS):
+        raise ValueError("order must be a permutation of 'zyx', such as 'xzy'.")
+    permutation = np.eye(3)[[WORLD_DIMS.index(name) for name in order]]
+    return _apply_linear_transform(data, permutation, center, inplace)
+
+
 def reindex_voxels(da: xr.DataArray) -> xr.DataArray:
     """Rebase voxel coordinates to dense positions without moving world coordinates.
 

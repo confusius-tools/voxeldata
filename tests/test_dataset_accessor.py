@@ -45,6 +45,7 @@ GRID_OPERATIONS: dict[str, Callable[[Any], xr.DataArray | xr.Dataset]] = {
     "rotate": lambda a: a.rotate(30.0, "x"),
     "zoom": lambda a: a.zoom([2.0, 1.0, 0.5]),
     "flip": lambda a: a.flip("yx"),
+    "permute": lambda a: a.permute("xzy"),
     "apply_affine": lambda a: a.apply_affine(
         np.stack([np.eye(4), np.diag([1.0, 2.0, 3.0, 1.0])])
     ),
