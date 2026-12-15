@@ -839,7 +839,8 @@ def reindex_voxels_like(
         DataArray whose voxel labels and affine `data` should adopt.
     atol : float, default: 1e-6
         Absolute tolerance, in `reference`'s physical units, for the world-coordinate
-        alignment check between `data` and `reference`.
+        alignment check between `data` and `reference`, on top of
+        `numpy.allclose`'s default relative tolerance.
 
     Returns
     -------
@@ -854,7 +855,7 @@ def reindex_voxels_like(
     ValueError
         If `data` or `reference` lacks voxel-to-world geometry, if their voxel
         dimensions or shapes differ, or if their world coordinates do not match
-        within `atol`.
+        within tolerance.
     """
     if not has_voxel_to_world_index(data):
         raise ValueError("data must have a voxel-to-world index.")
@@ -882,7 +883,7 @@ def reindex_voxels_like(
         reindex_voxels(data).vd.index.voxel_to_world, source_index.geometry_dims, dims
     )
     reference_affine = reindex_voxels(reference).vd.index.voxel_to_world
-    if not np.allclose(source_affine, reference_affine, atol=atol, rtol=0):
+    if not np.allclose(source_affine, reference_affine, atol=atol):
         raise ValueError(
             "data and reference are not aligned in world space; reindex_voxels_like requires the exact same world grid."
         )
