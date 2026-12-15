@@ -1769,7 +1769,7 @@ never raises.</p>
 <p>A dataset has its own <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelDataDatasetAccessor&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataDatasetAccessor"><code>.vd</code></a> accessor.
 Its spatial variables share one grid, so it reads geometry once and moves every
 variable in one call, without touching samples. Variables without every voxel
-dimension, such as a per-column hemisphere label, pass through unchanged:</p>
+dimension, such as a per-column label, pass through unchanged:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">atlas</span> <span class="o">=</span> <span class="n">atlas</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">convert_world_units</span><span class="p">(</span><span class="s2">"um"</span><span class="p">)</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">translate</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">250.0</span><span class="p">])</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">atlas</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">spacing</span>
 </span></code></pre></div>
