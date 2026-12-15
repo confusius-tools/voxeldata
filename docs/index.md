@@ -34,7 +34,7 @@ hide:
 
 ## :lucide-box: The VoxelData Model
 
-A VoxelData array is an `xarray.DataArray` with:
+A VoxelData array is an [`xarray.DataArray`][xarray.DataArray] with:
 
 1. dimensions `(*nonspatial_dims, k, j, i)`, where the voxel dimensions `k`, `j`, and
    `i` are always present and last, and other dimensions keep any order;
