@@ -1047,6 +1047,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#voxeldata.accessors.VoxelDataDatasetAccessor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;VoxelDataDatasetAccessor
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1215,6 +1226,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#voxeldata.accessors.VoxelDataDatasetAccessor" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;VoxelDataDatasetAccessor
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1354,6 +1376,13 @@
             <p>VoxelData operations exposed as <code>data.vd.&lt;name&gt;</code>.</p>
           </div>
         </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelDataDatasetAccessor&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor">VoxelDataDatasetAccessor</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>VoxelData operations on a Dataset's shared grid, exposed as <code>ds.vd.&lt;name&gt;</code>.</p>
+          </div>
+        </li>
     </ul>
 
 
@@ -1384,6 +1413,8 @@
 
 
     <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="voxeldata.accessors._GeometryAccessor">_GeometryAccessor</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a>]</code></p>
 
 
 
@@ -2940,7 +2971,7 @@ voxel and requires selecting all geometry dependencies first.</p>
 
 <a href="#voxeldata.accessors.VoxelDataAccessor.get_relative_transform" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_relative_transform</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;other&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.get_relative_transform(other)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.get_relative_transform(other)">other</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;via&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.get_relative_transform(via)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.get_relative_transform(via)">via</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;other&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.get_relative_transform(other)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.get_relative_transform(other)">other</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;via&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.get_relative_transform(via)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.get_relative_transform(via)">via</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span>
 </span></code></pre></div>
 
@@ -2953,10 +2984,10 @@ voxel and requires selecting all geometry dependencies first.</p>
     <ul>
         <li class="doc-section-item field-body">
 <h5 id="voxeldata.accessors.VoxelDataAccessor.get_relative_transform(other)" class="doc doc-heading doc-heading-parameter">              <b><code>other</code></b>
-<a href="#voxeldata.accessors.VoxelDataAccessor.get_relative_transform(other)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+<a href="#voxeldata.accessors.VoxelDataAccessor.get_relative_transform(other)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>)
           –
           <div class="doc-md-description">
-            <p>Target VoxelData array.</p>
+            <p>Target VoxelData array, or Dataset of them.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -3691,6 +3722,1992 @@ voxel and requires selecting all geometry dependencies first.</p>
           –
           <div class="doc-md-description">
             <p>Rescaled array. See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply_zoom&lt;/span&gt;" href="../geometry/#voxeldata.geometry.apply_zoom">apply_zoom</a>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h3 id="voxeldata.accessors.VoxelDataDatasetAccessor" class="doc doc-heading">
+            <span class="doc doc-object-name doc-class-name">VoxelDataDatasetAccessor</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="voxeldata.accessors._GeometryAccessor">_GeometryAccessor</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a>]</code></p>
+
+
+
+        <p>VoxelData operations on a Dataset's shared grid, exposed as <code>ds.vd.&lt;name&gt;</code>.</p>
+<p>The spatial variables of a Dataset share one voxel-to-world index, so geometry is
+read once and moved once for all of them, such as the template and annotation of
+an atlas. Properties are those of
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelDataAccessor&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor">VoxelDataAccessor</a>. Methods return a
+Dataset and never touch samples; variables without every voxel dimension pass
+through unchanged. Extraction works on variables instead, as in
+<code>ds["template"].vd.extract_with_mask(mask)</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Dataset wrapped by xarray when the accessor is resolved.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Methods:</span></p>
+    <ul>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply_affine&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine">apply_affine</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Move the grid in world space by an affine, without resampling.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_geometry_coords&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords">assign_geometry_coords</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Relabel geometry dimensions, keeping every grid at its position.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_transforms&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms">assign_transforms</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Store transforms from world space to the spaces they are keyed by.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;canonicalize&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize">canonicalize</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Return a canonical, validated VoxelData Dataset.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;convert_world_units&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units">convert_world_units</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Express the geometry in another length unit, keeping physical positions.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;drop_transforms&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms">drop_transforms</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Remove the transforms to the given spaces.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;flip&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.flip&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.flip">flip</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Reflect world geometry without reversing the voxel arrays.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;get_relative_transform&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform">get_relative_transform</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Return the transform mapping this world space into <code>other</code>'s.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels">reindex_voxels</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Rebase voxel coordinates to dense positions.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels_like&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like">reindex_voxels_like</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Rebase voxel coordinates onto <code>reference</code>'s voxel labels.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;rotate&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.rotate&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.rotate">rotate</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Rotate world geometry without resampling.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_voxel_to_world&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world">set_voxel_to_world</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Attach a new voxel-to-world affine to a Dataset that already has geometry.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_world_space&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space">set_world_space</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Make a stored reference space the world space, without resampling.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_world_units&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units">set_world_units</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Relabel the world coordinate unit without rescaling the geometry.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;translate&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.translate&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.translate">translate</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Translate world geometry without resampling.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.validate&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.validate">validate</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Validate every spatial variable against the VoxelData model.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;zoom&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.zoom&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.zoom">zoom</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Rescale world geometry without resampling.</p>
+            </div>
+          </li>
+    </ul>
+
+
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;bounding_box&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.bounding_box&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.bounding_box">bounding_box</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>]]</code>)
+          –
+          <div class="doc-md-description">
+            <p>World-space bounding box enclosing every voxel across all grids.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;direction&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.direction&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.direction">direction</a></code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>World-space direction matrix.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;dt&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.dt&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.dt">dt</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a> | None</code>)
+          –
+          <div class="doc-md-description">
+            <p>Sampling interval of a shared time coordinate.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;geometry_center&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.geometry_center&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.geometry_center">geometry_center</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Midpoint of the world-space bounding box enclosing all grids.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;geometry_dims&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.geometry_dims&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.geometry_dims">geometry_dims</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, ...]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Named affine dependencies, in affine batch-axis order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;index&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.index&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.index">index</a></code></b>
+              (<code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt; (&lt;code&gt;voxeldata.index.VoxelToWorldIndex&lt;/code&gt;)" href="../voxel-to-world-index/#voxeldata.index.VoxelToWorldIndex">VoxelToWorldIndex</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Attached voxel-to-world index.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;is_axis_aligned&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.is_axis_aligned&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.is_axis_aligned">is_axis_aligned</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Whether <code>k</code>, <code>j</code>, and <code>i</code> map to <code>z</code>, <code>y</code>, and <code>x</code> respectively.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;origin&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.origin&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.origin">origin</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>World position of the first sampled voxel.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;spacing&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.spacing&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.spacing">spacing</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a> | None]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Physical sample spacing along native voxel axes only.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;transforms&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.transforms&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.transforms">transforms</a></code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>)
+          –
+          <div class="doc-md-description">
+            <p>Space transforms stored on the index, keyed by target space name.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;voxel_to_world&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.voxel_to_world&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.voxel_to_world">voxel_to_world</a></code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Voxel-to-world affine.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;world_units&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.world_units&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.world_units">world_units</a></code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Physical unit of the world coordinates.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.bounding_box" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">bounding_box</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.bounding_box" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">bounding_box</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">]]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>World-space bounding box enclosing every voxel across all grids.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>]]</code>
+          –
+          <div class="doc-md-description">
+            <p>World axis names mapped to <code>(min, max)</code> bounds in <code>.vd.world_units</code>.
+Select geometry dependencies first for grid-specific bounds.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.direction" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">direction</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.direction" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">direction</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>World-space direction matrix.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>(3, 3) numpy.ndarray</code>
+          –
+          <div class="doc-md-description">
+            <p>Unit world direction of each voxel axis; identity for axis-aligned
+data.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.dt" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">dt</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.dt" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">dt</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span> <span class="o">|</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Sampling interval of a shared time coordinate.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a> or None</code>
+          –
+          <div class="doc-md-description">
+            <p>Median time interval in the time coordinate's units, normally seconds.
+Sampling is uniform when every interval differs from the median by
+at most 1%. Irregular sampling or fewer than two timestamps returns
+<code>None</code>. Signal data is not evaluated.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If geometry or the time coordinate is missing, additional timestamp
+dependencies remain unselected, or timestamps are not finite, real,
+and strictly increasing.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.geometry_center" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">geometry_center</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.geometry_center" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">geometry_center</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Midpoint of the world-space bounding box enclosing all grids.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>]</code>
+          –
+          <div class="doc-md-description">
+            <p>Shared center keyed by world axis name, in <code>.vd.world_units</code>. Select
+geometry dependencies first for a grid-specific center.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.geometry_dims" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">geometry_dims</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.geometry_dims" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">geometry_dims</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Named affine dependencies, in affine batch-axis order.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, ...]</code>
+          –
+          <div class="doc-md-description">
+            <p>Geometry-dependent nonspatial dimension names.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.index" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">index</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.index" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">index</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt; (&lt;code&gt;voxeldata.index.VoxelToWorldIndex&lt;/code&gt;)" href="../voxel-to-world-index/#voxeldata.index.VoxelToWorldIndex">VoxelToWorldIndex</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Attached voxel-to-world index.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt; (&lt;code&gt;voxeldata.index.VoxelToWorldIndex&lt;/code&gt;)" href="../voxel-to-world-index/#voxeldata.index.VoxelToWorldIndex">VoxelToWorldIndex</a></code>
+          –
+          <div class="doc-md-description">
+            <p>The DataArray's voxel-to-world index.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If the DataArray carries no voxel-to-world index.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.is_axis_aligned" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">is_axis_aligned</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.is_axis_aligned" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">is_axis_aligned</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Whether <code>k</code>, <code>j</code>, and <code>i</code> map to <code>z</code>, <code>y</code>, and <code>x</code> respectively.</p>
+<p>Each voxel dimension may have its own scale, negative for flips. A rotation
+that permutes the axes makes this <code>False</code>.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Whether the linear part of every voxel-to-world affine is diagonal.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.origin" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">origin</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.origin" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">origin</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>World position of the first sampled voxel.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a>]</code>
+          –
+          <div class="doc-md-description">
+            <p>Spatial origin keyed by <code>z</code>, <code>y</code>, <code>x</code>, in <code>.vd.world_units</code>.
+Retained voxel labels account for cropping and striding.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If geometry is missing or geometry dependencies remain unselected.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.spacing" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">spacing</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.spacing" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">spacing</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Physical sample spacing along native voxel axes only.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a> or None]</code>
+          –
+          <div class="doc-md-description">
+            <p>World-space step lengths keyed by active voxel dimensions <code>k</code>, <code>j</code>,
+<code>i</code>. Irregular voxel labels have undefined spacing (<code>None</code>).
+Time sampling is exposed separately through <code>.vd.dt</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If geometry is missing or spatial scalings differ across geometries.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.transforms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">transforms</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.transforms" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">transforms</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Space transforms stored on the index, keyed by target space name.</p>
+<p>Each entry maps world space to the space named by its key, such as <code>"lab"</code>
+or <code>"scanner"</code>. Transforms are affine for now.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a>]</code>
+          –
+          <div class="doc-md-description">
+            <p>Read-only copy of the transforms: shared <code>(4, 4)</code> matrices or stacks in
+<code>geometry_dims</code> order, with both sides expressed in <code>world_units</code>. Use
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_transforms&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.assign_transforms"><code>assign_transforms</code></a>
+and <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;drop_transforms&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.drop_transforms"><code>drop_transforms</code></a>
+to change them.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.voxel_to_world" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">voxel_to_world</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.voxel_to_world" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">voxel_to_world</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Voxel-to-world affine.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>(4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray</code>
+          –
+          <div class="doc-md-description">
+            <p>Affine mapping active voxel dimensions to world coordinates, shared or
+stacked along <code>geometry_dims</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.world_units" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">world_units</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-property"><code>property</code></small>
+  </span>
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.world_units" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">world_units</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Physical unit of the world coordinates.</p>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>
+          –
+          <div class="doc-md-description">
+            <p>World coordinate unit.</p>
+          </div>
+        </li>
+    </ul>
+
+    </div>
+
+</div>
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">apply_affine</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">apply_affine</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;affine&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(affine)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(affine)">affine</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;geometry_dims&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(geometry_dims)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(geometry_dims)">geometry_dims</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Move the grid in world space by an affine, without resampling.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply_affine&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.apply_affine">VoxelDataAccessor.apply_affine</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(affine)" class="doc doc-heading doc-heading-parameter">              <b><code>affine</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(affine)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>(4, 4) numpy.ndarray or (*geometry_shape, 4, 4) numpy.ndarray</code>)
+          –
+          <div class="doc-md-description">
+            <p>Homogeneous world-space affine, or a stack of them.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(geometry_dims)" class="doc doc-heading doc-heading-parameter">              <b><code>geometry_dims</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(geometry_dims)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, ...]</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Named batch axes of a stacked affine.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.apply_affine(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset with updated world coordinates and space transforms.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">assign_geometry_coords</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">assign_geometry_coords</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;coords&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(coords)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(coords)">coords</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;**coords_kwargs&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(**coords_kwargs)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(**coords_kwargs)">coords_kwargs</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Relabel geometry dimensions, keeping every grid at its position.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_geometry_coords&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.assign_geometry_coords">VoxelDataAccessor.assign_geometry_coords</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(coords)" class="doc doc-heading doc-heading-parameter">              <b><code>coords</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(coords)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><span title="mapping">mapping</span>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>New labels keyed by geometry dimension.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(**coords_kwargs)" class="doc doc-heading doc-heading-parameter">              <b><code>**coords_kwargs</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_geometry_coords(**coords_kwargs)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></code>, default:
+                  <code>{}</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Keyword form of <code>coords</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset whose geometry dimensions carry the new labels.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">assign_transforms</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">assign_transforms</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;transforms&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(transforms)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(transforms)">transforms</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="o">**</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;**transforms_kwargs&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(**transforms_kwargs)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(**transforms_kwargs)">transforms_kwargs</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Store transforms from world space to the spaces they are keyed by.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;assign_transforms&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.assign_transforms">VoxelDataAccessor.assign_transforms</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(transforms)" class="doc doc-heading doc-heading-parameter">              <b><code>transforms</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(transforms)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><span title="mapping">mapping</span>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a>]</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Transforms keyed by target space name.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(**transforms_kwargs)" class="doc doc-heading doc-heading-parameter">              <b><code>**transforms_kwargs</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.assign_transforms(**transforms_kwargs)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></code>, default:
+                  <code>{}</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Keyword form of <code>transforms</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset with the new transforms.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">canonicalize</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">canonicalize</span><span class="p">(</span><span class="o">**</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;**kwargs&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize(**kwargs)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize(**kwargs)">kwargs</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return a canonical, validated VoxelData Dataset.</p>
+<p>Scalar-selected voxel dimensions are restored on spatial variables, whose
+voxel dimensions are placed last.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize(**kwargs)" class="doc doc-heading doc-heading-parameter">              <b><code>**kwargs</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.canonicalize(**kwargs)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></code>, default:
+                  <code>{}</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Forwarded to <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.validate_voxeldata">validate_voxeldata</a>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Canonical, validated Dataset.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">convert_world_units</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">convert_world_units</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;units&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(units)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(units)">units</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Express the geometry in another length unit, keeping physical positions.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;convert_world_units&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.convert_world_units">VoxelDataAccessor.convert_world_units</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(units)" class="doc doc-heading doc-heading-parameter">              <b><code>units</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(units)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Target length unit.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.convert_world_units(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset whose world coordinates and space transforms use <code>units</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">drop_transforms</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">drop_transforms</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;names&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(names)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(names)">names</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Iterable&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable">Iterable</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Remove the transforms to the given spaces.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;drop_transforms&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.drop_transforms">VoxelDataAccessor.drop_transforms</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(names)" class="doc doc-heading doc-heading-parameter">              <b><code>names</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(names)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>str or iterable of str</code>)
+          –
+          <div class="doc-md-description">
+            <p>Target space name, or names, of the transforms to remove.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.drop_transforms(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset without the transforms.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.flip" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">flip</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.flip" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">flip</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;axis&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.flip(axis)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.flip(axis)">axis</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;center&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.flip(center)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.flip(center)">center</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-type_alias-name&quot;&gt;TransformCenter&lt;/span&gt; (&lt;code&gt;voxeldata.geometry.TransformCenter&lt;/code&gt;)" href="../geometry/#voxeldata.geometry.TransformCenter">TransformCenter</a></span> <span class="o">=</span> <span class="s2">"geometry"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.flip(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.flip(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Reflect world geometry without reversing the voxel arrays.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;flip&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.flip">VoxelDataAccessor.flip</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.flip(axis)" class="doc doc-heading doc-heading-parameter">              <b><code>axis</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.flip(axis)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Distinct world axis names, such as <code>"x"</code> or <code>"yx"</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.flip(center)" class="doc doc-heading doc-heading-parameter">              <b><code>center</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.flip(center)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>(&#39;origin&#39;, &#39;geometry&#39;)</code>, default:
+                  <code>&#34;origin&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Reflection center.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.flip(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.flip(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Reflected Dataset.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">get_relative_transform</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">get_relative_transform</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;other&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(other)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(other)">other</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;via&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(via)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(via)">via</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the transform mapping this world space into <code>other</code>'s.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(other)" class="doc doc-heading doc-heading-parameter">              <b><code>other</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(other)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Target VoxelData array, or Dataset of them.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(via)" class="doc doc-heading doc-heading-parameter">              <b><code>via</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.get_relative_transform(via)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Target space name of a transform stored on both arrays.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code>(4, 4) numpy.ndarray</code>
+          –
+          <div class="doc-md-description">
+            <p>Affine mapping this DataArray's world coordinates to <code>other</code>'s. Only
+affine transforms are supported for now; once nonlinear transforms
+exist, this will return a transform object instead.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If either array lacks voxel-to-world geometry, or their world units
+differ.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError">KeyError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If either array has no transform to <code>via</code> space.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reindex_voxels</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">reindex_voxels</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Rebase voxel coordinates to dense positions.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.reindex_voxels">VoxelDataAccessor.reindex_voxels</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset with voxel coordinates <code>0, 1, ..., n - 1</code>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">reindex_voxels_like</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">reindex_voxels_like</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;reference&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(reference)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(reference)">reference</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;atol&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(atol)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(atol)">atol</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span> <span class="o">=</span> <span class="mf">1e-06</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Rebase voxel coordinates onto <code>reference</code>'s voxel labels.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels_like&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.reindex_voxels_like">VoxelDataAccessor.reindex_voxels_like</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(reference)" class="doc doc-heading doc-heading-parameter">              <b><code>reference</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(reference)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>VoxelData whose voxel labels and affine should be adopted.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(atol)" class="doc doc-heading doc-heading-parameter">              <b><code>atol</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(atol)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></code>, default:
+                  <code>1e-6</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Absolute tolerance for the world-coordinate alignment check.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.reindex_voxels_like(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset aligned on <code>reference</code>'s voxel grid.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.rotate" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">rotate</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.rotate" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">rotate</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;angle&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.rotate(angle)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(angle)">angle</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;axis&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.rotate(axis)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(axis)">axis</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;center&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.rotate(center)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(center)">center</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-type_alias-name&quot;&gt;TransformCenter&lt;/span&gt; (&lt;code&gt;voxeldata.geometry.TransformCenter&lt;/code&gt;)" href="../geometry/#voxeldata.geometry.TransformCenter">TransformCenter</a></span> <span class="o">=</span> <span class="s2">"geometry"</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;degrees&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.rotate(degrees)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(degrees)">degrees</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.rotate(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Rotate world geometry without resampling.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;rotate&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.rotate">VoxelDataAccessor.rotate</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.rotate(angle)" class="doc doc-heading doc-heading-parameter">              <b><code>angle</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(angle)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>float or (N,) array-like</code>)
+          –
+          <div class="doc-md-description">
+            <p>Angle, or one angle per axis name.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.rotate(axis)" class="doc doc-heading doc-heading-parameter">              <b><code>axis</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(axis)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>str or (3,) array-like</code>)
+          –
+          <div class="doc-md-description">
+            <p>World axis names or vector in <code>(z, y, x)</code> order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.rotate(center)" class="doc doc-heading doc-heading-parameter">              <b><code>center</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(center)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>(&#39;origin&#39;, &#39;geometry&#39;)</code>, default:
+                  <code>&#34;origin&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Rotation center.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.rotate(degrees)" class="doc doc-heading doc-heading-parameter">              <b><code>degrees</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(degrees)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>True</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to interpret angles in degrees rather than radians.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.rotate(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.rotate(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Rotated Dataset.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">set_voxel_to_world</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">set_voxel_to_world</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;voxel_to_world&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(voxel_to_world)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(voxel_to_world)">voxel_to_world</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;units&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(units)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(units)">units</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;geometry_dims&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(geometry_dims)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(geometry_dims)">geometry_dims</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;transforms&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(transforms)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(transforms)">transforms</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Attach a new voxel-to-world affine to a Dataset that already has geometry.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_voxel_to_world&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.set_voxel_to_world">VoxelDataAccessor.set_voxel_to_world</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(voxel_to_world)" class="doc doc-heading doc-heading-parameter">              <b><code>voxel_to_world</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(voxel_to_world)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Homogeneous <code>(4, 4)</code> affine, or a full stack in <code>geometry_dims</code> order.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(units)" class="doc doc-heading doc-heading-parameter">              <b><code>units</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(units)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>World coordinate unit. If not provided, keeps the existing unit.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(geometry_dims)" class="doc doc-heading doc-heading-parameter">              <b><code>geometry_dims</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(geometry_dims)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, ...]</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Ordered nonspatial dimensions indexing the affine stack.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(transforms)" class="doc doc-heading doc-heading-parameter">              <b><code>transforms</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(transforms)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><span title="mapping">mapping</span>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a>]</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Space transforms for the new geometry, keyed by target space name.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_voxel_to_world(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset carrying the new voxel-to-world geometry.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">set_world_space</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">set_world_space</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;name&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(name)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(name)">name</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Make a stored reference space the world space, without resampling.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_world_space&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.set_world_space">VoxelDataAccessor.set_world_space</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(name)" class="doc doc-heading doc-heading-parameter">              <b><code>name</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(name)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Name of a stored space transform.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_space(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset with world coordinates in <code>name</code> space.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">set_world_units</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">set_world_units</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;units&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(units)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(units)">units</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Relabel the world coordinate unit without rescaling the geometry.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;set_world_units&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.set_world_units">VoxelDataAccessor.set_world_units</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(units)" class="doc doc-heading doc-heading-parameter">              <b><code>units</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(units)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>New world coordinate unit.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.set_world_units(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Dataset with the new unit.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.translate" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">translate</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.translate" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">translate</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;translation&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.translate(translation)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.translate(translation)">translation</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.translate(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.translate(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Translate world geometry without resampling.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;translate&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.translate">VoxelDataAccessor.translate</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.translate(translation)" class="doc doc-heading doc-heading-parameter">              <b><code>translation</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.translate(translation)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>(3,) array-like</code>)
+          –
+          <div class="doc-md-description">
+            <p>World <code>(z, y, x)</code> translation in <code>.vd.world_units</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.translate(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.translate(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Translated Dataset.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.validate" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">validate</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.validate" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">validate</span><span class="p">(</span><span class="o">**</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;**kwargs&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.validate(**kwargs)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.validate(**kwargs)">kwargs</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Validate every spatial variable against the VoxelData model.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.validate(**kwargs)" class="doc doc-heading doc-heading-parameter">              <b><code>**kwargs</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.validate(**kwargs)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></code>, default:
+                  <code>{}</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Forwarded to <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;validate_voxeldata&lt;/span&gt;" href="../validation/#voxeldata.validation.validate_voxeldata">validate_voxeldata</a>
+for each variable carrying every voxel dimension.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If the Dataset has no spatial variable, a spatial variable lacks a
+geometry dimension (on its own, it would have no geometry), or a
+variable fails validation.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.zoom" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">zoom</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.zoom" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">zoom</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;zoom&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.zoom(zoom)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.zoom(zoom)">zoom</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;center&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.zoom(center)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.zoom(center)">center</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-type_alias-name&quot;&gt;TransformCenter&lt;/span&gt; (&lt;code&gt;voxeldata.geometry.TransformCenter&lt;/code&gt;)" href="../geometry/#voxeldata.geometry.TransformCenter">TransformCenter</a></span> <span class="o">=</span> <span class="s2">"geometry"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.zoom(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.zoom(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Rescale world geometry without resampling.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;zoom&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.zoom">VoxelDataAccessor.zoom</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.zoom(zoom)" class="doc doc-heading doc-heading-parameter">              <b><code>zoom</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.zoom(zoom)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>float or (3,) array-like</code>)
+          –
+          <div class="doc-md-description">
+            <p>Nonzero finite world scale factors.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.zoom(center)" class="doc doc-heading doc-heading-parameter">              <b><code>center</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.zoom(center)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>(&#39;origin&#39;, &#39;geometry&#39;)</code>, default:
+                  <code>&#34;origin&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Scaling center.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.zoom(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.zoom(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Rescaled Dataset.</p>
           </div>
         </li>
     </ul>

@@ -1568,14 +1568,14 @@ world coordinates. Stored as <code>named_transforms</code>.</p>
             <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;join&lt;/span&gt; (&lt;code&gt;voxeldata.index.VoxelToWorldIndex.join&lt;/code&gt;)" href="./#voxeldata.index.VoxelToWorldIndex.join">join</a></code></b>
             –
             <div class="doc-md-description">
-              <p>Reject implicit alignment of different world grids with a useful error.</p>
+              <p>Align indexes on the same world grid, merging their space transforms.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_like&lt;/span&gt; (&lt;code&gt;voxeldata.index.VoxelToWorldIndex.reindex_like&lt;/code&gt;)" href="./#voxeldata.index.VoxelToWorldIndex.reindex_like">reindex_like</a></code></b>
             –
             <div class="doc-md-description">
-              <p>Reject implicit reindexing of different world grids with a useful error.</p>
+              <p>Reindex onto an index of the same world grid, rejecting other grids.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -1929,6 +1929,9 @@ nonspatial coordinates retain their own indexes.</p>
     <div class="doc doc-contents ">
 
         <p>Check equality with another voxel-to-world index.</p>
+<p>Xarray only merges space transforms through <code>join</code> when indexes differ, so
+equality covers them: arrays on the same grid with different transforms are
+aligned rather than silently keeping the first array's transforms.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -1949,11 +1952,9 @@ nonspatial coordinates retain their own indexes.</p>
           –
           <div class="doc-md-description">
             <p>Dimensions to ignore, as used by Xarray's alignment machinery when
-checking whether indexes can be concatenated along one of them (e.g.
-<code>xr.concat(..., dim="view")</code> first aligns every other dimension while
-excluding <code>"view"</code> from the comparison). Excluded geometry labels and
-affine values are not compared; remaining geometry labels, units, voxel
-coordinates, and fixed voxel dimensions must still match.</p>
+checking whether indexes can be concatenated along one of them. With
+geometry dimensions excluded, space transforms are not compared:
+<code>concat</code> merges them.</p>
           </div>
         </li>
     </ul>
@@ -1965,9 +1966,8 @@ coordinates, and fixed voxel dimensions must still match.</p>
               <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>
           –
           <div class="doc-md-description">
-            <p>Whether the two indexes have equal units, affines, and wrapped transforms
-(or, with geometry dimensions excluded, matching remaining geometry).
-Space transforms are not compared.</p>
+            <p>Whether the two indexes represent the same world grid and, unless
+geometry dimensions are excluded, carry the same space transforms.</p>
           </div>
         </li>
     </ul>
@@ -2140,7 +2140,7 @@ multi-dimensional fancy index) or every active dimension would be fixed.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Reject implicit alignment of different world grids with a useful error.</p>
+        <p>Align indexes on the same world grid, merging their space transforms.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2172,7 +2172,8 @@ multi-dimensional fancy index) or every active dimension would be fixed.</p>
               <code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;VoxelToWorldIndex&lt;/span&gt; (&lt;code&gt;voxeldata.index.VoxelToWorldIndex&lt;/code&gt;)" href="./#voxeldata.index.VoxelToWorldIndex">VoxelToWorldIndex</a></code>
           –
           <div class="doc-md-description">
-            <p>This index, when <code>other</code> already represents the same world grid.</p>
+            <p>This index, carrying the union of both indexes' space transforms, when
+<code>other</code> represents the same world grid.</p>
           </div>
         </li>
     </ul>
@@ -2184,7 +2185,8 @@ multi-dimensional fancy index) or every active dimension would be fixed.</p>
               <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
             –
           <div class="doc-md-description">
-            <p>If <code>other</code> represents a different world grid.</p>
+            <p>If <code>other</code> represents a different world grid, or both indexes carry a
+transform to the same space with different values.</p>
           </div>
         </li>
     </ul>
@@ -2207,7 +2209,7 @@ multi-dimensional fancy index) or every active dimension would be fixed.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Reject implicit reindexing of different world grids with a useful error.</p>
+        <p>Reindex onto an index of the same world grid, rejecting other grids.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2229,8 +2231,9 @@ multi-dimensional fancy index) or every active dimension would be fixed.</p>
               <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Hashable&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Hashable">Hashable</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>
           –
           <div class="doc-md-description">
-            <p>Empty positional indexers when <code>other</code> already represents the same world
-grid.</p>
+            <p>Positional indexers when <code>other</code> represents the same world grid: empty
+if both carry the same space transforms, otherwise an identity indexer
+on one voxel dimension.</p>
           </div>
         </li>
     </ul>
@@ -2880,13 +2883,13 @@ reduced to a single affine before reverse world-coordinate lookup
 
 <a href="#voxeldata.index.assign_index" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">assign_index</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.index.assign_index(data)&lt;/code&gt;)" href="./#voxeldata.index.assign_index(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.index.assign_index(data)&lt;/code&gt;)" href="./#voxeldata.index.assign_index(data)">data</a></span><span class="p">:</span> <span class="n"><span title="voxeldata.index.assign_index[T]">T</span></span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;voxel_to_world&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.index.assign_index(voxel_to_world)&lt;/code&gt;)" href="./#voxeldata.index.assign_index(voxel_to_world)">voxel_to_world</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;units&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.index.assign_index(units)&lt;/code&gt;)" href="./#voxeldata.index.assign_index(units)">units</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s2">"mm"</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;transforms&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.index.assign_index(transforms)&lt;/code&gt;)" href="./#voxeldata.index.assign_index(transforms)">transforms</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Mapping&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping">Mapping</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.typing.ArrayLike&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/typing.html#numpy.typing.ArrayLike">ArrayLike</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;geometry_dims&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.index.assign_index(geometry_dims)&lt;/code&gt;)" href="./#voxeldata.index.assign_index(geometry_dims)">geometry_dims</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple">tuple</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="voxeldata.index.assign_index[T]">T</span></span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
@@ -2904,11 +2907,11 @@ correspondence to preserve for a partial dim set.</p>
     <ul>
         <li class="doc-section-item field-body">
 <h4 id="voxeldata.index.assign_index(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
-<a href="#voxeldata.index.assign_index(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+<a href="#voxeldata.index.assign_index(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>)
           –
           <div class="doc-md-description">
             <p>Input array that already carries 1D integer voxel-space coordinates on its
-native voxel dims <code>k</code>/<code>j</code>/<code>i</code>.</p>
+native voxel dims <code>k</code>/<code>j</code>/<code>i</code>, or a Dataset whose variables share them.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -2960,10 +2963,10 @@ A single affine uses <code>()</code>. Stacks always require explicit names.</p>
 <p><span class="doc-section-title">Returns:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
           –
           <div class="doc-md-description">
-            <p>A new DataArray with derived world coordinates attached. Axis-aligned
+            <p>A new object of the input type with derived world coordinates attached. Axis-aligned
 affines produce ordinary 1D coordinates; oblique affines produce lazily
 generated coordinates attached via a <code>CoordinateTransformIndex</code>.</p>
           </div>
