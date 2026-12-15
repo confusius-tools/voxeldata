@@ -1517,6 +1517,13 @@
             </div>
           </li>
           <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;permute&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.permute&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.permute">permute</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Permute world axes without transposing the voxel array.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
             <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;reindex_voxels&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.reindex_voxels&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.reindex_voxels">reindex_voxels</a></code></b>
             –
             <div class="doc-md-description">
@@ -3042,6 +3049,82 @@ differ.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="voxeldata.accessors.VoxelDataAccessor.permute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">permute</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataAccessor.permute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">permute</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;order&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.permute(order)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.permute(order)">order</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;center&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.permute(center)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.permute(center)">center</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-type_alias-name&quot;&gt;TransformCenter&lt;/span&gt; (&lt;code&gt;voxeldata.geometry.TransformCenter&lt;/code&gt;)" href="../geometry/#voxeldata.geometry.TransformCenter">TransformCenter</a></span> <span class="o">=</span> <span class="s2">"geometry"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataAccessor.permute(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataAccessor.permute(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Permute world axes without transposing the voxel array.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.permute(order)" class="doc doc-heading doc-heading-parameter">              <b><code>order</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.permute(order)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Current world axis that becomes each new <code>z</code>, <code>y</code>, and <code>x</code>, as in
+<a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/generated/numpy.transpose.html#numpy.transpose"><code>numpy.transpose</code></a>. For example, <code>"xzy"</code> moves <code>x</code>
+onto <code>z</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.permute(center)" class="doc doc-heading doc-heading-parameter">              <b><code>center</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.permute(center)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>(&#39;origin&#39;, &#39;geometry&#39;)</code>, default:
+                  <code>&#34;origin&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Shared enclosing-box center or explicit world point in <code>(z, y, x)</code>
+order (or a mapping with those keys). <code>"origin"</code> uses the first sampled
+voxel and requires selecting all geometry dependencies first. Pass
+<code>(0, 0, 0)</code> to relabel world coordinates.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataAccessor.permute(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataAccessor.permute(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the original array, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Permuted array. See
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply_permutation&lt;/span&gt;" href="../geometry/#voxeldata.geometry.apply_permutation">apply_permutation</a>.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="voxeldata.accessors.VoxelDataAccessor.reindex_voxels" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">reindex_voxels</span>
 
@@ -3845,6 +3928,13 @@ through unchanged. Extraction works on variables instead, as in
             –
             <div class="doc-md-description">
               <p>Return the transform mapping this world space into <code>other</code>'s.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;permute&lt;/span&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.permute&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.permute">permute</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Permute world axes without transposing the voxel arrays.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -5110,6 +5200,77 @@ differ.</p>
             –
           <div class="doc-md-description">
             <p>If either array has no transform to <code>via</code> space.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="voxeldata.accessors.VoxelDataDatasetAccessor.permute" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">permute</span>
+
+
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.permute" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">permute</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;order&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.permute(order)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.permute(order)">order</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;center&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.permute(center)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.permute(center)">center</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-type_alias-name&quot;&gt;TransformCenter&lt;/span&gt; (&lt;code&gt;voxeldata.geometry.TransformCenter&lt;/code&gt;)" href="../geometry/#voxeldata.geometry.TransformCenter">TransformCenter</a></span> <span class="o">=</span> <span class="s2">"geometry"</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.accessors.VoxelDataDatasetAccessor.permute(inplace)&lt;/code&gt;)" href="./#voxeldata.accessors.VoxelDataDatasetAccessor.permute(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Permute world axes without transposing the voxel arrays.</p>
+<p>See <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;permute&lt;/span&gt;" href="./#voxeldata.accessors.VoxelDataAccessor.permute">VoxelDataAccessor.permute</a>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.permute(order)" class="doc doc-heading doc-heading-parameter">              <b><code>order</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.permute(order)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Permutation of <code>"zyx"</code>, such as <code>"xzy"</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.permute(center)" class="doc doc-heading doc-heading-parameter">              <b><code>center</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.permute(center)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code>(&#39;origin&#39;, &#39;geometry&#39;)</code>, default:
+                  <code>&#34;origin&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Permutation center.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h5 id="voxeldata.accessors.VoxelDataDatasetAccessor.permute(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.accessors.VoxelDataDatasetAccessor.permute(inplace)" class="headerlink" title="Permanent link">&para;</a></h5>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the Dataset in-place, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.Dataset&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.Dataset.html#xarray.Dataset">Dataset</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Permuted Dataset.</p>
           </div>
         </li>
     </ul>

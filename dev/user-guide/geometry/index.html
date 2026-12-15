@@ -1386,8 +1386,10 @@ permutation.</p>
 <h2 id="moving-a-grid">Moving a Grid<a class="headerlink" href="#moving-a-grid" title="Permanent link">&para;</a></h2>
 <p><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;translate&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.translate"><code>.vd.translate</code></a>,
 <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;rotate&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.rotate"><code>.vd.rotate</code></a>,
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;zoom&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.zoom"><code>.vd.zoom</code></a>, and
-<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;flip&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.flip"><code>.vd.flip</code></a> move the grid in world space:</p>
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;zoom&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.zoom"><code>.vd.zoom</code></a>,
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;flip&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.flip"><code>.vd.flip</code></a>, and
+<a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;permute&lt;/span&gt;" href="../../api/accessors/#voxeldata.accessors.VoxelDataAccessor.permute"><code>.vd.permute</code></a> move the grid in world
+space:</p>
 <div class="language-pycon highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">translate</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">))</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">origin</span>  <span class="c1"># (z, y, x), in world units.</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="go">{'z': 0.0, 'y': 0.0, 'x': 1.5}</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">zoom</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span><span class="o">.</span><span class="n">vd</span><span class="o">.</span><span class="n">spacing</span>
@@ -1406,10 +1408,15 @@ permutation.</p>
 <li><strong>Zooms</strong> scale along world axes. A negative factor reflects, and unequal factors
   shear an oblique grid.</li>
 <li><strong>Flips</strong> mirror the grid along world axes.</li>
-<li><strong>Pivots</strong> for rotations, zooms, and flips default to <code>center="geometry"</code>, the middle
-  of the box enclosing every grid. <code>center="origin"</code> uses the first sampled voxel and
-  needs a single grid. You can also pass a world point, as a <code>(z, y, x)</code> sequence or a
-  mapping like <code>.vd.origin</code>.</li>
+<li><strong>Permutations</strong> reorder world axes, as in
+  <a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/generated/numpy.transpose.html#numpy.transpose"><code>numpy.transpose</code></a>: <code>permute("xzy")</code> moves <code>x</code> onto <code>z</code>, <code>z</code> onto
+  <code>y</code>, and <code>y</code> onto <code>x</code>. A cycle like this one is a rotation; swapping two axes also
+  reflects the grid.</li>
+<li><strong>Pivots</strong> for rotations, zooms, flips, and permutations default to
+  <code>center="geometry"</code>, the middle of the box enclosing every grid. <code>center="origin"</code>
+  uses the first sampled voxel and needs a single grid. You can also pass a world
+  point, as a <code>(z, y, x)</code> sequence or a mapping like <code>.vd.origin</code>. Permuting about
+  <code>(0, 0, 0)</code> relabels the world coordinates, which also moves the grid.</li>
 </ul>
 <p>These operations re-express <a href="../voxeldata/#reference-spaces">space transforms</a> in the
 new world space, so they still reach the same spaces. They return a new array, unless

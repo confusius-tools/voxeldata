@@ -954,6 +954,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#voxeldata.geometry.apply_permutation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;apply_permutation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#voxeldata.geometry.apply_rotation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1359,6 +1370,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#voxeldata.geometry.apply_permutation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-function"></code>&nbsp;apply_permutation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#voxeldata.geometry.apply_rotation" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1615,6 +1637,13 @@
             –
             <div class="doc-md-description">
               <p>Reflect world geometry without reversing or resampling the voxel array.</p>
+            </div>
+          </li>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;apply_permutation&lt;/span&gt; (&lt;code&gt;voxeldata.geometry.apply_permutation&lt;/code&gt;)" href="./#voxeldata.geometry.apply_permutation">apply_permutation</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Permute world axes without transposing or resampling the voxel array.</p>
             </div>
           </li>
           <li class="doc-section-item field-body">
@@ -1929,6 +1958,109 @@ Scalar-selected voxel dims are restored unless modifying in place.</p>
             –
           <div class="doc-md-description">
             <p>If axes are empty, repeated, or invalid, or center or geometry is invalid.
+A geometry center requires regular voxel coordinates.</p>
+          </div>
+        </li>
+    </ul>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="voxeldata.geometry.apply_permutation" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">apply_permutation</span>
+
+
+<a href="#voxeldata.geometry.apply_permutation" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">apply_permutation</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;data&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.geometry.apply_permutation(data)&lt;/code&gt;)" href="./#voxeldata.geometry.apply_permutation(data)">data</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;order&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.geometry.apply_permutation(order)&lt;/code&gt;)" href="./#voxeldata.geometry.apply_permutation(order)">order</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;center&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.geometry.apply_permutation(center)&lt;/code&gt;)" href="./#voxeldata.geometry.apply_permutation(center)">center</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-type_alias-name&quot;&gt;TransformCenter&lt;/span&gt; (&lt;code&gt;voxeldata.geometry.TransformCenter&lt;/code&gt;)" href="./#voxeldata.geometry.TransformCenter">TransformCenter</a></span> <span class="o">=</span> <span class="s2">"geometry"</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;inplace&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.geometry.apply_permutation(inplace)&lt;/code&gt;)" href="./#voxeldata.geometry.apply_permutation(inplace)">inplace</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Permute world axes without transposing or resampling the voxel array.</p>
+<p><code>order</code> names the current world axis that becomes each new <code>z</code>, <code>y</code>, and <code>x</code>, as
+in <a class="autorefs autorefs-external" href="https://numpy.org/doc/stable/reference/generated/numpy.transpose.html#numpy.transpose"><code>numpy.transpose</code></a>: <code>"xzy"</code> moves the current <code>x</code> axis onto
+<code>z</code>, <code>z</code> onto <code>y</code>, and <code>y</code> onto <code>x</code>. A cycle such as <code>"xzy"</code> is a rotation;
+swapping two axes, such as <code>"zxy"</code>, also reflects the grid.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.geometry.apply_permutation(data)" class="doc doc-heading doc-heading-parameter">              <b><code>data</code></b>
+<a href="#voxeldata.geometry.apply_permutation(data)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>VoxelData array to transform.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.geometry.apply_permutation(order)" class="doc doc-heading doc-heading-parameter">              <b><code>order</code></b>
+<a href="#voxeldata.geometry.apply_permutation(order)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Permutation of <code>"zyx"</code>, such as <code>"xzy"</code>.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.geometry.apply_permutation(center)" class="doc doc-heading doc-heading-parameter">              <b><code>center</code></b>
+<a href="#voxeldata.geometry.apply_permutation(center)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code>(<span title="origin">origin</span>, <a class="autorefs autorefs-internal" title="&lt;span class=&quot;doc doc-object-name doc-module-name&quot;&gt;geometry&lt;/span&gt; (&lt;code&gt;voxeldata.geometry&lt;/code&gt;)" href="./#voxeldata.geometry">geometry</a>)</code>, default:
+                  <code>&#34;origin&#34;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Shared pivot: the center of the box enclosing all grids, the first sampled
+voxel (<code>"origin"</code>, requiring selection of all geometry dependencies), or
+an explicit world point in <code>(z, y, x)</code> order. Mappings require <code>z</code>, <code>y</code>, <code>x</code>
+keys; extra keys are ignored. Coordinates use <code>data.vd.world_units</code>. Pass
+<code>(0, 0, 0)</code> to relabel world coordinates, which also moves the grid's
+position.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+<h4 id="voxeldata.geometry.apply_permutation(inplace)" class="doc doc-heading doc-heading-parameter">              <b><code>inplace</code></b>
+<a href="#voxeldata.geometry.apply_permutation(inplace)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
+                  <code>False</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Whether to modify the original array, requiring all native voxel dims.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Returns:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
+          –
+          <div class="doc-md-description">
+            <p>Permuted array with unchanged samples and labels, and re-expressed space
+transforms.
+Scalar-selected voxel dims are restored unless modifying in place.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If <code>order</code> is not a permutation of <code>"zyx"</code>, or center or geometry is invalid.
 A geometry center requires regular voxel coordinates.</p>
           </div>
         </li>
