@@ -862,14 +862,14 @@ class VoxelDataAccessor(_GeometryAccessor[xr.DataArray]):
         return apply_flip(self._obj, axis, center=center, inplace=inplace)
 
     def permute(self, order: str, *, inplace: bool = False) -> xr.DataArray:
-        """Rename world axes without transposing the voxel array.
+        """Permute world axes about the world origin.
 
         Parameters
         ----------
         order : str
             Current world axis that becomes each new `z`, `y`, and `x`, as in
-            [`numpy.transpose`][numpy.transpose]. For example, `"xzy"` makes the `x`
-            coordinates the new `z` coordinates.
+            [`numpy.transpose`][numpy.transpose]. For example, `"xzy"` moves `x`
+            onto `z`.
         inplace : bool, default: False
             Whether to modify the original array, requiring all native voxel dims.
 
@@ -1345,7 +1345,7 @@ class VoxelDataDatasetAccessor(_GeometryAccessor[xr.Dataset]):
         return self._move("flip", axis, inplace=inplace, center=center)
 
     def permute(self, order: str, *, inplace: bool = False) -> xr.Dataset:
-        """Rename world axes without transposing the voxel arrays.
+        """Permute world axes about the world origin.
 
         See [VoxelDataAccessor.permute][voxeldata.accessors.VoxelDataAccessor.permute].
 

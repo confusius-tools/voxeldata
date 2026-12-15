@@ -55,8 +55,10 @@ permutation.
 
 [`.vd.translate`][voxeldata.accessors.VoxelDataAccessor.translate],
 [`.vd.rotate`][voxeldata.accessors.VoxelDataAccessor.rotate],
-[`.vd.zoom`][voxeldata.accessors.VoxelDataAccessor.zoom], and
-[`.vd.flip`][voxeldata.accessors.VoxelDataAccessor.flip] move the grid in world space:
+[`.vd.zoom`][voxeldata.accessors.VoxelDataAccessor.zoom],
+[`.vd.flip`][voxeldata.accessors.VoxelDataAccessor.flip], and
+[`.vd.permute`][voxeldata.accessors.VoxelDataAccessor.permute] move the grid in world
+space:
 
 ```pycon
 >>> data.vd.translate((0, 0, 1.5)).vd.origin  # (z, y, x), in world units.
@@ -78,6 +80,10 @@ They follow these conventions:
 - **Zooms** scale along world axes. A negative factor reflects, and unequal factors
   shear an oblique grid.
 - **Flips** mirror the grid along world axes.
+- **Permutations** reorder world axes as in [`numpy.transpose`][numpy.transpose]:
+  `permute("xzy")` moves `x` onto `z`, `z` onto `y`, and `y` onto `x`. They pivot
+  about the world origin, so voxels keep their coordinate values under the new axis
+  names, for example to fix axes swapped on import.
 - **Pivots** for rotations, zooms, and flips default to `center="geometry"`, the middle
   of the box enclosing every grid. `center="origin"` uses the first sampled voxel and
   needs a single grid. You can also pass a world point, as a `(z, y, x)` sequence or a
@@ -86,13 +92,6 @@ They follow these conventions:
 These operations re-express [space transforms](voxeldata.md#reference-spaces) in the
 new world space, so they still reach the same spaces. They return a new array, unless
 you pass `inplace=True`.
-
-[`.vd.permute`][voxeldata.accessors.VoxelDataAccessor.permute] renames world axes
-instead, for example when an importer swapped them. The order follows
-[`numpy.transpose`][numpy.transpose]: `permute("xzy")` makes the `x` coordinates the
-new `z` coordinates, `z` the new `y`, and `y` the new `x`. Every voxel keeps its
-coordinate values under the new names, so the data don't move. Space transforms are
-re-expressed as above.
 
 To move the grid by any `(4, 4)` world-space affine, use
 [`.vd.apply_affine`][voxeldata.accessors.VoxelDataAccessor.apply_affine]; to make a

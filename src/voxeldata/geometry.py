@@ -715,15 +715,14 @@ def apply_flip(
 def apply_permutation(
     data: xr.DataArray, order: str, *, inplace: bool = False
 ) -> xr.DataArray:
-    """Rename world axes without transposing or resampling the voxel array.
+    """Permute world axes without transposing or resampling the voxel array.
 
     `order` names the current world axis that becomes each new `z`, `y`, and `x`, as
-    in [`numpy.transpose`][numpy.transpose]: `"xzy"` makes the current `x`
-    coordinates the new `z` coordinates, `z` the new `y`, and `y` the new `x`. Every
-    voxel keeps its coordinate values under the new names, so the data do not move,
-    for example when fixing axes an importer swapped. To move the grid in place, use
-    [apply_rotation][voxeldata.geometry.apply_rotation] or
-    [apply_flip][voxeldata.geometry.apply_flip].
+    in [`numpy.transpose`][numpy.transpose]: `"xzy"` moves `x` onto `z`, `z` onto
+    `y`, and `y` onto `x`. A cycle such as `"xzy"` is a rotation; swapping two axes
+    also reflects. Permutations pivot about the world origin, so every voxel keeps
+    its coordinate values under the new axis names, for example to fix axes swapped
+    on import.
 
     Parameters
     ----------
