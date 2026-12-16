@@ -1561,8 +1561,10 @@ a stacked layer has zero or multiple distinct ids.</p>
 installed and enabled. Dask-backed signal data remain lazy. With flox, median
 requires each group to fit within a single Dask chunk; explicitly rechunk the
 spatial dimensions when needed, otherwise the backend raises its own error
-(currently <code>pandas.errors.InvalidIndexError</code>). Label metadata are evaluated eagerly to
-determine groups. No modality-specific acquisition metadata are required.</p>
+(currently <code>pandas.errors.InvalidIndexError</code>). Label values are read into NumPy
+to determine groups; signal data keep their array backend, such as CuPy.
+Dask arrays of CuPy chunks are reduced without flox, which does not support
+them yet. No modality-specific acquisition metadata are required.</p>
 </details>
 
     </div>
@@ -1637,8 +1639,9 @@ Dimensions unlabeled on both arrays use equal-size positional correspondence.</p
               <code><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>
           –
           <div class="doc-md-description">
-            <p>Samples with mask dimensions replaced by <code>space</code>. Signal data
-remain lazy when Dask-backed; mask values are evaluated for selection.</p>
+            <p>Samples with mask dimensions replaced by <code>space</code>. Signal data keep their
+array backend, such as CuPy, and remain lazy when Dask-backed; mask values
+are read into NumPy for selection.</p>
           </div>
         </li>
     </ul>
@@ -1677,7 +1680,7 @@ Scalar-selected voxel axes are restored first.</p>
 
 <a href="#voxeldata.extract.unmask" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">unmask</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;signals&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.unmask(signals)&lt;/code&gt;)" href="./#voxeldata.extract.unmask(signals)">signals</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;signals&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.unmask(signals)&lt;/code&gt;)" href="./#voxeldata.extract.unmask(signals)">signals</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;mask&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.unmask(mask)&lt;/code&gt;)" href="./#voxeldata.extract.unmask(mask)">mask</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;new_dims&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.unmask(new_dims)&lt;/code&gt;)" href="./#voxeldata.extract.unmask(new_dims)">new_dims</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n"><a class="autorefs autorefs-internal" title="&lt;b&gt;&lt;code&gt;new_dims_coords&lt;/code&gt;&lt;/b&gt; (&lt;code&gt;voxeldata.extract.unmask(new_dims_coords)&lt;/code&gt;)" href="./#voxeldata.extract.unmask(new_dims_coords)">new_dims_coords</a></span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1695,10 +1698,11 @@ Scalar-selected voxel axes are restored first.</p>
     <ul>
         <li class="doc-section-item field-body">
 <h4 id="voxeldata.extract.unmask(signals)" class="doc doc-heading doc-heading-parameter">              <b><code>signals</code></b>
-<a href="#voxeldata.extract.unmask(signals)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;numpy.ndarray&lt;/code&gt;" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray">ndarray</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
+<a href="#voxeldata.extract.unmask(signals)" class="headerlink" title="Permanent link">&para;</a></h4>              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/library/array.html#module-array">array</a> or <a class="autorefs autorefs-external" title="&lt;code&gt;xarray.DataArray&lt;/code&gt;" href="https://docs.xarray.dev/en/stable/generated/xarray.DataArray.html#xarray.DataArray">DataArray</a></code>)
           –
           <div class="doc-md-description">
-            <p>Samples shaped <code>(..., space)</code>, one value per selected mask voxel. A
+            <p>Samples shaped <code>(..., space)</code>, one value per selected mask voxel, as a
+NumPy, CuPy, or Dask array or a DataArray wrapping one. A
 DataArray must have <code>space</code> last; its name, attributes, and every
 coordinate that does not depend on <code>space</code> are preserved.</p>
           </div>
@@ -1719,7 +1723,7 @@ any extra feature axes, units, geometry dependencies, and space transforms.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Leading dimension names for NumPy input. If not provided, use <code>dim_0</code>,
+            <p>Leading dimension names for array input. If not provided, use <code>dim_0</code>,
 <code>dim_1</code>, and so on. Ignored for DataArray input.</p>
           </div>
         </li>
@@ -1730,7 +1734,7 @@ any extra feature axes, units, geometry dependencies, and space transforms.</p>
 )
           –
           <div class="doc-md-description">
-            <p>Leading dimension coordinates for NumPy input. Missing coordinates use
+            <p>Leading dimension coordinates for array input. Missing coordinates use
 zero-based positions. Ignored for DataArray input.</p>
           </div>
         </li>
@@ -1742,7 +1746,7 @@ zero-based positions. Ignored for DataArray input.</p>
           –
           <div class="doc-md-description">
             <p>Attributes to attach to the reconstructed array. If not provided, a
-DataArray's own attributes are kept and NumPy input gets none.</p>
+DataArray's own attributes are kept and array input gets none.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
@@ -1766,7 +1770,8 @@ dtype; convert integer signals to float before filling with NaN.</p>
           –
           <div class="doc-md-description">
             <p>Samples restored into the mask's complete grid, including extra feature
-axes. Geometry dependencies and space transforms are supplied by the mask.</p>
+axes, on the signals' array backend and device. Geometry dependencies and
+space transforms are supplied by the mask.</p>
           </div>
         </li>
     </ul>
@@ -1795,8 +1800,11 @@ cannot be represented in the signal dtype.</p>
 
 <details class="note" open>
   <summary>Notes</summary>
-  <p>Reconstruction is eager, including when a DataArray holds Dask-backed signals.
-Mask and signal sample ordering must correspond; a <code>space</code> MultiIndex is not
+  <p>Only the mask is read into NumPy. Dask-backed signals stay lazy: <code>space</code> is
+merged into one chunk, and each output chunk holds the full grid for one chunk
+of the leading dimensions, so it is larger than its input chunk by the ratio
+of grid voxels to mask voxels. Rechunk the leading dimensions first if that is
+too large. Mask and signal sample ordering must correspond; a <code>space</code> MultiIndex is not
 used to realign samples automatically.</p>
 </details>
 

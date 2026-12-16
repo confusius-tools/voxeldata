@@ -701,10 +701,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#laziness" class="md-nav__link">
+  <a href="#laziness-and-gpu-arrays" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Laziness
+        Laziness and GPU Arrays
       </span>
     </span>
   </a>
@@ -1242,10 +1242,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#laziness" class="md-nav__link">
+  <a href="#laziness-and-gpu-arrays" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Laziness
+        Laziness and GPU Arrays
       </span>
     </span>
   </a>
@@ -1409,9 +1409,15 @@ therefore works only if every grid is the same. Otherwise, select one grid first
 give the mask the geometry dimension too, such as <code>(view, k, j, i)</code>. The voxels of every
 view are then extracted together, and a label map pools each region's voxels across
 views.</p>
-<h2 id="laziness">Laziness<a class="headerlink" href="#laziness" title="Permanent link">&para;</a></h2>
-<p>Extraction keeps Dask-backed data lazy; only the mask or label values are read to find
-the voxels. <code>unmask</code> computes its result eagerly.</p>
+<h2 id="laziness-and-gpu-arrays">Laziness and GPU Arrays<a class="headerlink" href="#laziness-and-gpu-arrays" title="Permanent link">&para;</a></h2>
+<p>Extraction and <code>unmask</code> keep the signals' array type: NumPy, CuPy, or Dask arrays of
+either. Dask-backed signals stay lazy and CuPy signals stay on their GPU; only the mask
+or label values are read into NumPy to find the voxels.</p>
+<p><code>unmask</code> builds the full grid, so each output chunk holds whole volumes for one chunk
+of the leading dimensions, such as <code>time</code>. It is larger than its input chunk by the
+ratio of grid voxels to mask voxels; rechunk <code>time</code> first if that is too large.
+flox does not support Dask arrays of CuPy chunks yet, so label reductions on them run
+without it.</p>
 
 
 

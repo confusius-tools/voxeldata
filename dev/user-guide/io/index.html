@@ -643,6 +643,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#gpu-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GPU Arrays
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#attributes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1242,6 +1253,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#gpu-arrays" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        GPU Arrays
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#attributes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1398,6 +1420,15 @@ share:</p>
 arrays chunked like the store, so nothing is read until you compute. Pass a <code>chunks</code>
 mapping to rechunk, or <code>chunks=None</code> to skip Dask and rely on the backend's own lazy
 indexing. Saving with <code>compute=False</code> returns a delayed write that you compute later.</p>
+<h2 id="gpu-arrays">GPU Arrays<a class="headerlink" href="#gpu-arrays" title="Permanent link">&para;</a></h2>
+<p>Saving copies CuPy data to host memory, as the storage backends require; Dask arrays of
+CuPy chunks are copied one chunk at a time as the write runs. Loading returns NumPy
+chunks; move them to the GPU explicitly:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">cupy</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">data</span> <span class="o">=</span> <span class="n">vd</span><span class="o">.</span><span class="n">load_array</span><span class="p">(</span><span class="s2">"data.zarr"</span><span class="p">)</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">gpu_data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">map_blocks</span><span class="p">(</span><span class="n">cupy</span><span class="o">.</span><span class="n">asarray</span><span class="p">))</span>
+</span></code></pre></div>
 <h2 id="attributes">Attributes<a class="headerlink" href="#attributes" title="Permanent link">&para;</a></h2>
 <p>Zarr stores attributes as JSON: VoxelData converts NumPy values and drops, with a
 warning, those it can't convert. NetCDF accepts only the attribute types its backend
