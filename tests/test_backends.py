@@ -239,9 +239,12 @@ def test_save_copies_device_samples_to_host(
     source = data if container == "array" else xr.Dataset({"v": data, "trace": trace})
     path = tmp_path / f"data{suffix}"
 
+    # Deferred writes need Dask, which an `io`-only install lacks.
+    deferred = {"compute": False} if array_backend.lazy else {}
     with forbid_computing(data):
-        task = vd.save(source, path, compute=False)
-    task.compute()
+        task = vd.save(source, path, **deferred)
+    if array_backend.lazy:
+        task.compute()
 
     if container == "array":
         with vd.load_array(path) as actual:
