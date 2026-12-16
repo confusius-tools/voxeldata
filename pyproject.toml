@@ -52,6 +52,9 @@ dev = [
     "mkdocstrings[python]>=1.0.4",
     "mike",
 ]
+# CuPy for the GPU cases of the backend tests, built for the driver's CUDA major version.
+cuda12 = ["cupy-cuda12x>=14.0; sys_platform != 'darwin'"]
+cuda13 = ["cupy-cuda13x>=14.0; sys_platform != 'darwin'"]
 
 [tool.numpydoc_validation]
 exclude = [
@@ -95,6 +98,10 @@ filterwarnings = [
     # Flox 0.11 identifies NaT using NumPy's deprecated generic timedelta dtype.
     "ignore:The 'generic' unit for NumPy timedelta is deprecated:DeprecationWarning:flox.xrdtypes",
 ]
+
+[tool.uv]
+# CuPy wheels for different CUDA versions install the same `cupy` module.
+conflicts = [[{ group = "cuda12" }, { group = "cuda13" }]]
 
 [tool.uv.sources]
 mike = { git = "https://github.com/squidfunk/mike.git" }

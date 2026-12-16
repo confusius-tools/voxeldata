@@ -119,7 +119,7 @@ def check_mask_dtype(mask: xr.DataArray, mask_name: str) -> None:
     if mask.dtype == bool:
         return
     if np.issubdtype(mask.dtype, np.integer) or np.issubdtype(mask.dtype, np.floating):
-        values = mask.values
+        values = mask.to_numpy()
         if not np.all(np.isfinite(values)):
             raise TypeError(f"{mask_name} must contain only finite binary values.")
         non_zero = np.unique(values[values != 0])

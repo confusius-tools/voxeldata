@@ -5,6 +5,7 @@ gets fresh mutable arrays.
 """
 
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
@@ -32,6 +33,79 @@ def label_backend(request: pytest.FixtureRequest) -> Iterator[bool]:
         pytest.importorskip("flox")
     with xr.set_options(use_flox=request.param):
         yield request.param
+
+
+@dataclass(frozen=True)
+class ArrayBackend:
+    """Array backend that a test moves its data to.
+
+    Attributes
+    ----------
+    name : str
+        Backend identifier.
+    convert : callable
+        Function moving a NumPy array to the backend.
+    array_type : type
+        Type of eager arrays, or of a lazy array's computed chunks.
+    lazy : bool
+        Whether arrays are Dask arrays, chunked by two along their first axis.
+    """
+
+    name: str
+    convert: Callable[[np.ndarray], Any]
+    array_type: type
+    lazy: bool
+
+
+@pytest.fixture(params=["numpy", "cupy", "dask-numpy", "dask-cupy"])
+def array_backend(request: pytest.FixtureRequest) -> ArrayBackend:
+    """Exercise NumPy and CuPy arrays, eager and wrapped in Dask.
+
+    CuPy cases are skipped without CuPy or a CUDA device, and Dask cases without
+    Dask.
+
+    Parameters
+    ----------
+    request : pytest.FixtureRequest
+        Backend identifier for this test.
+
+    Returns
+    -------
+    ArrayBackend
+        Backend converter and expected array type.
+    """
+    to_device: Callable[[np.ndarray], Any] = np.asarray
+    array_type: type = np.ndarray
+    if "cupy" in request.param:
+        cupy = pytest.importorskip("cupy")
+        try:
+            cupy.cuda.runtime.getDeviceCount()
+        except cupy.cuda.runtime.CUDARuntimeError:
+            pytest.skip("No CUDA device available.")
+        to_device, array_type = cupy.asarray, cupy.ndarray
+
+    convert = to_device
+    lazy = request.param.startswith("dask")
+    if lazy:
+        dask_array = pytest.importorskip("dask.array")
+
+        def convert(array: np.ndarray) -> Any:
+            """Wrap the array in Dask, chunked by two along its first axis.
+
+            Parameters
+            ----------
+            array : numpy.ndarray
+                Array to convert.
+
+            Returns
+            -------
+            dask.array.Array
+                Lazy array with chunks of the backend's array type.
+            """
+            chunks = (2,) + (-1,) * (array.ndim - 1)
+            return dask_array.from_array(to_device(array), chunks=chunks, asarray=False)
+
+    return ArrayBackend(request.param, convert, array_type, lazy)
 
 
 @pytest.fixture

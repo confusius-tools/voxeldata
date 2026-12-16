@@ -84,6 +84,19 @@ arrays chunked like the store, so nothing is read until you compute. Pass a `chu
 mapping to rechunk, or `chunks=None` to skip Dask and rely on the backend's own lazy
 indexing. Saving with `compute=False` returns a delayed write that you compute later.
 
+## GPU Arrays
+
+Saving copies CuPy data to host memory, as the storage backends require; Dask arrays of
+CuPy chunks are copied one chunk at a time as the write runs. Loading returns NumPy
+chunks; move them to the GPU explicitly:
+
+```python
+import cupy
+
+data = vd.load_array("data.zarr")
+gpu_data = data.copy(data=data.data.map_blocks(cupy.asarray))
+```
+
 ## Attributes
 
 Zarr stores attributes as JSON: VoxelData converts NumPy values and drops, with a

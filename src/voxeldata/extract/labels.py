@@ -1,11 +1,13 @@
 """Region aggregation."""
 
 from collections.abc import Hashable
+from contextlib import nullcontext
 from typing import Literal
 
 import numpy as np
 import xarray as xr
 
+from voxeldata._backends import is_cuda_array
 from voxeldata.masks import canonicalize_labels
 from voxeldata.validation import canonicalize_voxeldata
 
@@ -73,15 +75,21 @@ def _grouped_reduce(
         raise ValueError("labels contains no non-zero values: no regions to extract.")
 
     data_stacked = data.stack(space=spatial_dims, create_index=False)
-    # Group membership must be known without computing the signal samples.
-    labels_stacked = (
-        labels_aligned.stack(space=spatial_dims, create_index=False)
-        .rename("region")
-        .compute()
-    )
+    labels_stacked = labels_aligned.stack(
+        space=spatial_dims, create_index=False
+    ).rename("region")
     # Overlapping layers add a grouping axis absent from the signal data.
     data_stacked = xr.broadcast(data_stacked, labels_stacked)[0]
-    result = getattr(data_stacked.groupby(labels_stacked), reduction)()
+    # TODO: flox fails computing Dask arrays of CuPy chunks, passing NumPy group
+    # codes to CuPy; drop this once it supports them. See
+    # https://github.com/xarray-contrib/flox/issues/128.
+    options = (
+        xr.set_options(use_flox=False)
+        if data.chunks is not None and is_cuda_array(data.data)
+        else nullcontext()
+    )
+    with options:
+        result = getattr(data_stacked.groupby(labels_stacked), reduction)()
     return result.isel(region=result.region.values != 0)  # Drop background.
 
 
@@ -134,11 +142,16 @@ def extract_with_labels(
     installed and enabled. Dask-backed signal data remain lazy. With flox, median
     requires each group to fit within a single Dask chunk; explicitly rechunk the
     spatial dimensions when needed, otherwise the backend raises its own error
-    (currently `pandas.errors.InvalidIndexError`). Label metadata are evaluated eagerly to
-    determine groups. No modality-specific acquisition metadata are required.
+    (currently `pandas.errors.InvalidIndexError`). Label values are read into NumPy
+    to determine groups; signal data keep their array backend, such as CuPy.
+    Dask arrays of CuPy chunks are reduced without flox, which does not support
+    them yet. No modality-specific acquisition metadata are required.
     """
     data = canonicalize_voxeldata(data, allow_extra_dims=True)
     labels = canonicalize_labels(labels, data, "labels")
+    # Groupers must be NumPy: evaluate lazy labels once and copy device labels to
+    # host, without computing or moving the signal samples.
+    labels = labels.copy(deep=False, data=labels.to_numpy())
     missing = [dim for dim in labels.dims if dim != "mask" and dim not in data.dims]
     if missing:
         raise ValueError(

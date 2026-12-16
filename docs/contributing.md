@@ -53,6 +53,9 @@ uv sync
 # Run tests
 just test
 
+# Also run the CuPy tests on an NVIDIA GPU, for its CUDA major version (12 or 13)
+just test-gpu 13
+
 # Run pre-commit hooks
 just pre-commit
 ```

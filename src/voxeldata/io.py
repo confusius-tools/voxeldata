@@ -9,6 +9,7 @@ from typing import Any, Literal
 import numpy as np
 import xarray as xr
 
+from voxeldata._backends import is_cuda_array
 from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
 from voxeldata.index import assign_index
 from voxeldata.validation import canonicalize_voxeldata
@@ -25,6 +26,34 @@ _GEOMETRY_ATTRS = (*_GEOMETRY_ARRAY_ATTRS, "voxel_to_world_units")
 
 _TREE_NAME_ATTR = "__voxeldata_tree_name__"
 """Reserved root attribute preserving a DataTree's otherwise unstored name."""
+
+
+def _copy_to_host(variable: xr.Variable) -> Any | None:
+    """Copy CuPy-backed data to host memory for the storage writers.
+
+    Parameters
+    ----------
+    variable : xarray.Variable
+        Variable to write.
+
+    Returns
+    -------
+    Any or None
+        A NumPy array, or a Dask array copying each chunk to host when it is
+        written. None when the data are not on a CUDA device.
+    """
+    # Public `.data` would load lazily indexed (non-Dask) arrays and leave them
+    # cached in the caller's object; the writers read them without caching.
+    array: Any = variable._data
+    if not is_cuda_array(array):
+        return None
+    if not hasattr(array, "map_blocks"):
+        return array.get()
+    return array.map_blocks(
+        lambda block: block.get(),
+        dtype=array.dtype,
+        meta=np.empty((0,) * array.ndim, dtype=array.dtype),
+    )
 
 
 def _get_format(path: str | Path) -> Literal["zarr", "netcdf"]:
@@ -185,6 +214,9 @@ def save(
     if isinstance(data, xr.DataArray):
         prepared = canonicalize_voxeldata(data)
         prepared = _serialize_array(prepared, storage_format)
+        host = _copy_to_host(prepared.variable)
+        if host is not None:
+            prepared = prepared.copy(deep=False, data=host)
         if storage_format == "netcdf":
             return prepared.to_netcdf(path, **kwargs)
         _sanitize_zarr_attrs(prepared)
@@ -577,8 +609,13 @@ def _map_dataset(
             coords=coords,
             attrs=result.attrs,
         )
-    if not restore and storage_format == "zarr":
-        _sanitize_zarr_attrs(result)
+    if not restore:
+        for name, variable in list(result.data_vars.items()):
+            host = _copy_to_host(variable.variable)
+            if host is not None:
+                result[name] = variable.variable.copy(deep=False, data=host)
+        if storage_format == "zarr":
+            _sanitize_zarr_attrs(result)
     return result
 
 

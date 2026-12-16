@@ -112,8 +112,9 @@ def extract_with_mask(
     Returns
     -------
     xarray.DataArray
-        Samples with mask dimensions replaced by `space`. Signal data
-        remain lazy when Dask-backed; mask values are evaluated for selection.
+        Samples with mask dimensions replaced by `space`. Signal data keep their
+        array backend, such as CuPy, and remain lazy when Dask-backed; mask values
+        are read into NumPy for selection.
 
     Raises
     ------
@@ -134,7 +135,7 @@ def extract_with_mask(
 
     spatial_dims = list(mask.dims)
     data_flat = data.stack(space=spatial_dims)
-    mask_flat = mask.values.astype(bool, copy=False).ravel()
+    mask_flat = mask.to_numpy().astype(bool, copy=False).ravel()
     # Rebuild the space index from the selected voxel coordinates so unstack() uses the
     # reduced grid implied by the extracted mask.
     return data_flat.isel(space=mask_flat).set_xindex(spatial_dims)

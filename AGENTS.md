@@ -96,11 +96,16 @@ API details belong in `docs/api/` and the README, not session logs.
 - Base extraction must work without flox/Dask. Extras `accel` (flox) and `lazy`
   (Dask arrays) are independent; `all` combines runtime extras, not development
   tools. Preserve lazy signal data during extraction; masks/labels may be eager.
-  Flox median may require explicit rechunking. `unmask` is eager and positional,
+  Flox median may require explicit rechunking. `unmask` is positional,
   preserving the mask's labels, geometry dependencies, units, and space transforms, and
   the signals' name, attributes, and coordinates independent of `space`. A fill
   value the signal dtype cannot represent raises. Saving rejects user attributes
   named like persisted geometry metadata.
+- Signal data keep their array backend (NumPy, CuPy, or Dask of either) and
+  laziness through extraction and `unmask`: never call `.values` or
+  `np.asarray` on them. Read masks and labels with `to_numpy()`; geometry stays
+  NumPy. Saving copies CUDA data to host, chunk by chunk for Dask. flox is
+  disabled for Dask arrays of CuPy chunks until it supports them.
 
 ## Commands
 
@@ -109,6 +114,7 @@ Use `uv` for dependencies/environments and `just` for common tasks.
 ```bash
 uv sync
 just test                 # pytest with coverage.
+just test-gpu [12|13]     # Also run CuPy cases for that CUDA major (default 13; not in CI).
 just pre-commit           # Ruff, ty, codespell, NumPy docstrings.
 just docs                 # Strict Zensical documentation build.
 just serve-docs

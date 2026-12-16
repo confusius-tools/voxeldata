@@ -1,5 +1,7 @@
 """Masked voxel reconstruction."""
 
+from typing import Any
+
 import numpy as np
 import xarray as xr
 
@@ -9,8 +11,36 @@ from voxeldata.masks import check_mask_dtype
 from voxeldata.validation import canonicalize_voxeldata
 
 
+def _scatter_block(
+    block: Any, gather: np.ndarray, spatial_shape: tuple[int, ...], fill_value: float
+) -> Any:
+    """Place one block of samples on the full grid.
+
+    Parameters
+    ----------
+    block : Any
+        `(..., space)` NumPy or CuPy array of samples.
+    gather : numpy.ndarray
+        Flat grid-sized index of each voxel's sample, pointing past the last
+        sample for voxels outside the mask.
+    spatial_shape : tuple[int, ...]
+        Shape of the mask grid.
+    fill_value : float
+        Value assigned outside the mask, representable in the block dtype.
+
+    Returns
+    -------
+    Any
+        `(..., *spatial_shape)` array on the block's backend and device.
+    """
+    # np.pad dispatches to the block's backend, creating the fill sample on its device.
+    pad_width = [(0, 0)] * (block.ndim - 1) + [(0, 1)]
+    padded = np.pad(block, pad_width, constant_values=fill_value)
+    return padded[..., gather].reshape(*block.shape[:-1], *spatial_shape)
+
+
 def unmask(
-    signals: np.ndarray | xr.DataArray,
+    signals: Any,
     mask: xr.DataArray,
     new_dims: list[str] | None = None,
     new_dims_coords: dict[str, np.ndarray] | None = None,
@@ -21,22 +51,23 @@ def unmask(
 
     Parameters
     ----------
-    signals : numpy.ndarray or xarray.DataArray
-        Samples shaped `(..., space)`, one value per selected mask voxel. A
+    signals : array or xarray.DataArray
+        Samples shaped `(..., space)`, one value per selected mask voxel, as a
+        NumPy, CuPy, or Dask array or a DataArray wrapping one. A
         DataArray must have `space` last; its name, attributes, and every
         coordinate that does not depend on `space` are preserved.
     mask : xarray.DataArray
         Boolean or binary numeric VoxelData mask. Supplies native voxel labels,
         any extra feature axes, units, geometry dependencies, and space transforms.
     new_dims : list[str], optional
-        Leading dimension names for NumPy input. If not provided, use `dim_0`,
+        Leading dimension names for array input. If not provided, use `dim_0`,
         `dim_1`, and so on. Ignored for DataArray input.
     new_dims_coords : dict[str, numpy.ndarray], optional
-        Leading dimension coordinates for NumPy input. Missing coordinates use
+        Leading dimension coordinates for array input. Missing coordinates use
         zero-based positions. Ignored for DataArray input.
     attrs : dict, optional
         Attributes to attach to the reconstructed array. If not provided, a
-        DataArray's own attributes are kept and NumPy input gets none.
+        DataArray's own attributes are kept and array input gets none.
     fill_value : float, default: 0.0
         Value assigned outside the mask. It must be representable in the signal
         dtype; convert integer signals to float before filling with NaN.
@@ -45,7 +76,8 @@ def unmask(
     -------
     xarray.DataArray
         Samples restored into the mask's complete grid, including extra feature
-        axes. Geometry dependencies and space transforms are supplied by the mask.
+        axes, on the signals' array backend and device. Geometry dependencies and
+        space transforms are supplied by the mask.
 
     Raises
     ------
@@ -58,17 +90,19 @@ def unmask(
 
     Notes
     -----
-    Reconstruction is eager, including when a DataArray holds Dask-backed signals.
-    Mask and signal sample ordering must correspond; a `space` MultiIndex is not
+    Only the mask is read into NumPy. Dask-backed signals stay lazy: `space` is
+    merged into one chunk, and each output chunk holds the full grid for one chunk
+    of the leading dimensions, so it is larger than its input chunk by the ratio
+    of grid voxels to mask voxels. Rechunk the leading dimensions first if that is
+    too large. Mask and signal sample ordering must correspond; a `space` MultiIndex is not
     used to realign samples automatically.
     """
     mask = canonicalize_voxeldata(mask, allow_extra_dims=True)
     check_mask_dtype(mask, "mask")
-    mask_values = mask.values
+    mask_flat = mask.to_numpy().ravel() != 0
+    n_voxels_mask = int(np.count_nonzero(mask_flat))
 
-    n_voxels_mask = np.int64(np.count_nonzero(mask_values)).item()
-
-    if isinstance(signals, np.ndarray):
+    if hasattr(signals, "ndim") and not isinstance(signals, xr.DataArray):
         if signals.ndim == 0:
             raise ValueError("signals must have a sample dimension, not a scalar.")
         if signals.shape[-1] != n_voxels_mask:
@@ -125,9 +159,7 @@ def unmask(
                 f"number of masked voxels ({n_voxels_mask})"
             )
     else:
-        raise TypeError(
-            f"'signals' must be Numpy array or DataArray, got {type(signals)}"
-        )
+        raise TypeError(f"'signals' must be an array or DataArray, got {type(signals)}")
 
     # A silent cast would turn NaN into an arbitrary integer outside the mask.
     with np.errstate(invalid="ignore"):
@@ -140,31 +172,29 @@ def unmask(
 
     spatial_dims = list(mask.dims)
     spatial_shape = tuple(mask.sizes[d] for d in spatial_dims)
-    extra_dims = [d for d in signals.dims if d != "space"]
-
-    mask_flat = (mask_values != 0).flatten()
-
-    if extra_dims:
-        output_shape = tuple(signals.sizes[d] for d in extra_dims) + spatial_shape
-        output_dims = extra_dims + spatial_dims
-
-        output_data = np.full(output_shape, fill_value, dtype=signals.dtype)
-
-        n_extra = np.int64(np.prod([signals.sizes[d] for d in extra_dims])).item()
-        output_flat = output_data.reshape(n_extra, -1)
-        signals_flat = signals.values.reshape(n_extra, -1)
-        output_flat[:, mask_flat] = signals_flat
-
-        coords = {d: mask.coords[d] for d in spatial_dims}
+    output_dims = [d for d in signals.dims if d != "space"] + spatial_dims
+    # Each voxel reads its own sample; voxels outside the mask read an appended
+    # fill sample.
+    gather = np.where(mask_flat, np.cumsum(mask_flat) - 1, n_voxels_mask)
+    data = signals.data
+    if signals.chunks is None:
+        output_data = _scatter_block(data, gather, spatial_shape, fill_value)
     else:
-        output_shape = spatial_shape
-        output_dims = spatial_dims
-
-        output_data = np.full(output_shape, fill_value, dtype=signals.dtype)
-
-        output_data.flat[mask_flat] = signals.values
-
-        coords = {d: mask.coords[d] for d in spatial_dims}
+        # Filling a volume needs every sample, so each output chunk holds the full
+        # grid for one chunk of the leading dimensions.
+        data = data.rechunk({-1: -1})
+        n_leading = data.ndim - 1
+        output_data = data.map_blocks(
+            _scatter_block,
+            gather,
+            spatial_shape,
+            fill_value,
+            chunks=(*data.chunks[:-1], *((size,) for size in spatial_shape)),
+            drop_axis=n_leading,
+            new_axis=list(range(n_leading, n_leading + len(spatial_shape))),
+            meta=data._meta,
+        )
+    coords = {d: mask.coords[d] for d in spatial_dims}
 
     # Keep every signal coordinate that survives without `space`, including
     # auxiliary and scalar ones; mask coordinates define the spatial axes.

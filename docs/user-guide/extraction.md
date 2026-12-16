@@ -94,7 +94,14 @@ give the mask the geometry dimension too, such as `(view, k, j, i)`. The voxels 
 view are then extracted together, and a label map pools each region's voxels across
 views.
 
-## Laziness
+## Laziness and GPU Arrays
 
-Extraction keeps Dask-backed data lazy; only the mask or label values are read to find
-the voxels. `unmask` computes its result eagerly.
+Extraction and `unmask` keep the signals' array type: NumPy, CuPy, or Dask arrays of
+either. Dask-backed signals stay lazy and CuPy signals stay on their GPU; only the mask
+or label values are read into NumPy to find the voxels.
+
+`unmask` builds the full grid, so each output chunk holds whole volumes for one chunk
+of the leading dimensions, such as `time`. It is larger than its input chunk by the
+ratio of grid voxels to mask voxels; rechunk `time` first if that is too large.
+flox does not support Dask arrays of CuPy chunks yet, so label reductions on them run
+without it.

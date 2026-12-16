@@ -27,6 +27,10 @@ clean-docs:
 test:
     uv run pytest
 
+# Run all tests, including CuPy cases on an NVIDIA GPU with this CUDA major version.
+test-gpu cuda="13":
+    uv run --exact --group cuda{{cuda}} pytest
+
 # Run tests with verbose output.
 test-verbose:
     uv run pytest -v

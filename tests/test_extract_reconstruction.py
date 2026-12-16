@@ -98,9 +98,9 @@ def test_invalid_dataarray_sample_axis_rejected(
 
 
 def test_unsupported_signal_type_rejected(make_sample_voxeldata_mask):
-    """Signals must be a NumPy array or a DataArray."""
-    with pytest.raises(TypeError, match="Numpy array or DataArray"):
-        vd.unmask([1.0], make_sample_voxeldata_mask())  # ty: ignore[invalid-argument-type]
+    """Signals must be an array or a DataArray."""
+    with pytest.raises(TypeError, match="an array or DataArray"):
+        vd.unmask([1.0], make_sample_voxeldata_mask())
 
 
 def test_dataarray_without_leading_dimensions(make_sample_voxeldata_mask):
