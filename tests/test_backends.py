@@ -116,7 +116,9 @@ def test_extract_with_mask_keeps_signal_backend(
 
 @pytest.mark.usefixtures("label_backend")
 @pytest.mark.parametrize("reduction", ["mean", "median"])
-@pytest.mark.parametrize("labels_on_backend", [False, True], ids=["numpy-labels", "labels"])
+@pytest.mark.parametrize(
+    "labels_on_backend", [False, True], ids=["numpy-labels", "labels"]
+)
 def test_extract_with_labels_keeps_signal_backend(
     array_backend,
     labels_on_backend,
@@ -157,8 +159,8 @@ def test_overlapping_mask_layers_keep_signal_backend(
     layers = np.zeros((2, 2, 3, 4), dtype=int)
     layers[0, 0] = 7
     layers[1, :, 0] = 7
-    labels = make_sample_voxeldata_mask(int).expand_dims(mask=["A", "B"]).copy(
-        data=layers
+    labels = (
+        make_sample_voxeldata_mask(int).expand_dims(mask=["A", "B"]).copy(data=layers)
     )
     values = sample_voxeldata_3dt.values
     data = to_backend(sample_voxeldata_3dt, array_backend)
@@ -168,7 +170,9 @@ def test_overlapping_mask_layers_keep_signal_backend(
 
     assert_backend(result, array_backend)
     assert_allclose(result.sel(region="A").to_numpy(), values[:, 0].mean(axis=(-2, -1)))
-    assert_allclose(result.sel(region="B").to_numpy(), values[:, :, 0].mean(axis=(-2, -1)))
+    assert_allclose(
+        result.sel(region="B").to_numpy(), values[:, :, 0].mean(axis=(-2, -1))
+    )
 
 
 @pytest.mark.parametrize("n_selected", [0, 5, 24], ids=["empty", "partial", "full"])
