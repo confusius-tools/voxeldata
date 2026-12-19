@@ -24,6 +24,7 @@ from xarray.indexes import CoordinateTransform, CoordinateTransformIndex
 
 from voxeldata._affine import get_negligible_linear_terms, voxel_affines_match
 from voxeldata._dims import VOXEL_DIMS, WORLD_DIMS
+from voxeldata.coordinates import normalize_length_unit
 
 
 def _is_scalar_indexer(indexer: Any) -> bool:
@@ -127,12 +128,19 @@ class VoxelToWorldIndex(Index):
     voxel_to_world : numpy.typing.ArrayLike
         Homogeneous matrices in the transform's geometry dimension order.
     units : str, default: "mm"
-        Shared physical unit of the world coordinates.
+        Shared physical unit of the world coordinates: `"mm"`, `"cm"`, `"m"`,
+        `"um"`, or `"nm"`. Aliases such as `"millimeter"` or `"µm"` are stored in
+        this canonical form.
     transforms : mapping[str, numpy.typing.ArrayLike], optional
         Space transforms keyed by target space name: each entry maps world space
         to the space named by its key. Values are affine for now: shared `(4, 4)`
         matrices or full geometry-shaped stacks, expressed in `units` like the
         world coordinates. Stored as `named_transforms`.
+
+    Raises
+    ------
+    ValueError
+        If `units` is not a recognized length unit.
     """
 
     def __init__(
@@ -145,7 +153,7 @@ class VoxelToWorldIndex(Index):
         self._index = index
         # Copied so later mutation of the caller's matrix cannot move this array.
         self.voxel_to_world = np.array(voxel_to_world, dtype=np.float64)
-        self.units = units
+        self.units = normalize_length_unit(units)
         self.named_transforms = _normalize_named_transforms(
             transforms, self.voxel_to_world.shape[:-2]
         )

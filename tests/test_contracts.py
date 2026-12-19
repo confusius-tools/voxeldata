@@ -710,6 +710,28 @@ def test_convert_length_units_scales_between_named_units() -> None:
         vd.convert_length_units(1.0, "parsec")
 
 
+@pytest.mark.parametrize(
+    ("alias", "canonical"),
+    [("millimeter", "mm"), ("\u00b5m", "um"), ("\u03bcm", "um"), ("micron", "um")],
+)
+def test_world_units_are_stored_in_canonical_form(
+    plain_volume: xr.DataArray, voxel_affine: np.ndarray, alias: str, canonical: str
+) -> None:
+    """Unit aliases are normalized on creation and on relabelling."""
+    created = vd.assign_index(plain_volume, voxel_affine, units=alias)
+    relabelled = created.vd.set_world_units("m").vd.set_world_units(alias)
+
+    assert created.vd.world_units == relabelled.vd.world_units == canonical
+    # Arrays labelled with different spellings of one unit share a grid.
+    xr.align(created, created.vd.set_world_units(canonical), join="exact")
+
+
+def test_unknown_world_units_are_rejected(sample_voxeldata_3d: xr.DataArray) -> None:
+    """An unrecognized unit raises where it is set, not at a later comparison."""
+    with pytest.raises(ValueError, match="Unrecognized length unit 'pixel'"):
+        sample_voxeldata_3d.vd.set_world_units("pixel")
+
+
 def test_convert_world_units_keeps_physical_positions(
     sample_voxeldata_3d_oblique: xr.DataArray, transforms: dict[str, np.ndarray]
 ) -> None:
