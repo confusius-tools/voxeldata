@@ -648,7 +648,7 @@ class VoxelDataAccessor(_GeometryAccessor[xr.DataArray]):
         Parameters
         ----------
         units : str
-            Target length unit: `"mm"`, `"cm"`, `"m"`, `"um"`/`"µm"`, or `"nm"`.
+            Target length unit: `"mm"`, `"cm"`, `"m"`, `"um"`, or `"nm"`.
         inplace : bool, default: False
             Whether to modify the DataArray in-place, requiring all native voxel dims.
 

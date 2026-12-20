@@ -174,10 +174,50 @@ _LENGTH_UNIT_TO_MM: dict[str, float] = {
     "cm": 10.0,
     "m": 1000.0,
     "um": 1e-3,
-    "µm": 1e-3,
     "nm": 1e-6,
 }
-"""Mapping from common length-unit strings to millimeters."""
+"""Mapping from canonical length-unit strings to millimeters."""
+
+_LENGTH_UNIT_ALIASES: dict[str, str] = {
+    "millimeter": "mm",
+    "centimeter": "cm",
+    "meter": "m",
+    "micrometer": "um",
+    "micron": "um",
+    # Micro sign (U+00B5) and Greek mu (U+03BC) look alike but are distinct.
+    "\u00b5m": "um",
+    "\u03bcm": "um",
+    "nanometer": "nm",
+}
+"""Mapping from accepted length-unit spellings to their canonical string."""
+
+
+def normalize_length_unit(unit: str) -> str:
+    """Return the canonical spelling of a length unit.
+
+    Parameters
+    ----------
+    unit : str
+        Length unit, either canonical (`"mm"`, `"cm"`, `"m"`, `"um"`, `"nm"`) or a
+        known alias such as `"millimeter"`, `"micron"`, or `"µm"`.
+
+    Returns
+    -------
+    str
+        Canonical unit string.
+
+    Raises
+    ------
+    ValueError
+        If `unit` is not a recognized length unit.
+    """
+    canonical = _LENGTH_UNIT_ALIASES.get(unit, unit)
+    if canonical not in _LENGTH_UNIT_TO_MM:
+        raise ValueError(
+            f"Unrecognized length unit {unit!r}; expected one of "
+            f"{sorted(_LENGTH_UNIT_TO_MM)}."
+        )
+    return canonical
 
 
 def convert_length_units(
@@ -203,14 +243,9 @@ def convert_length_units(
     Raises
     ------
     ValueError
-        If `from_unit` or `to_unit` is not one of `"mm"`, `"cm"`, `"m"`, `"um"`/`"µm"`,
-        `"nm"`.
+        If `from_unit` or `to_unit` is not a recognized length unit.
     """
-    for unit in (from_unit, to_unit):
-        if unit not in _LENGTH_UNIT_TO_MM:
-            raise ValueError(
-                f"Unrecognized length unit {unit!r}; expected one of "
-                f"{sorted(_LENGTH_UNIT_TO_MM)}."
-            )
+    from_unit = normalize_length_unit(from_unit)
+    to_unit = normalize_length_unit(to_unit)
     values_array = np.asarray(values, dtype=np.float64)
     return values_array * (_LENGTH_UNIT_TO_MM[from_unit] / _LENGTH_UNIT_TO_MM[to_unit])
