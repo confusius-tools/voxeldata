@@ -6,10 +6,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
+
+# A new push to a pull request cancels the run of its previous push. Every other run
+# gets its own group, so a run on `main`, which a release waits for, is never cancelled.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   runtime:
@@ -71,5 +76,5 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Run pytest with coverage
+      - name: Run pytest
         run: uv run --no-sync pytest tests/
